@@ -2,89 +2,51 @@
 
 Tactical shortcuts, control tweaks and inventory QoL.
 
-## Features
+*Legend: ⌨ adds a key under `Settings > Controls > Likho's Actions`*.
 
-- **Point Shooting + Laser (Hold):** new keybind that goes straight into point shooting and turns on the laser.
-- **Flashlight (Hold/Toggle):** new keybind for the weapon light, without the radial menu. Follows the same NVG rules as the laser.
+## Weapon handling
+
+- ⌨ **Point Shooting + Laser (Hold):** goes straight into the point shooting pose without aiming, which is faster than sights at close range. It also turns on the first laser on the gun (contextual to NVG). Works best on a mouse side button.
+- ⌨ **Flashlight (Hold/Toggle):** the weapon light, without the radial menu. Follows the same NVG rules as the laser.
 - **Hold Breath:** adds hold to the vanilla toggle key. Releasing it lets the breath out, and a tap still toggles.
-- **Switch Fire Mode (Tap/Hold):** new keybind that replaces the vanilla **Switch Fire Mode**: tap to switch, hold to see the selected fire mode without switching. Unbind the vanilla key.
-- **Smart Fire Mode (Tap/Hold/Double Tap):** new keybind that selects a fire mode directly: tap for semi, double tap for burst, hold for auto. Alternative to the above.
-- **Smart Grenade (Tap/Hold/Double Tap):** new keybind that equips a grenade by type: tap for frag, hold for smoke or gas, double tap for flashbang.
-- **Smart Heal (Tap/Hold):** new keybind: tap for the fastest painkiller, hold to treat bleeds, fractures and missing health.
-- **Adrenaline/Food (Tap/Hold):** new keybind that uses items from anywhere in the inventory: tap to inject adrenaline, hold to consume the first food or drink item.
-- **Interact (Instant):** new keybind that opens containers without the hold delay. Locked containers still take the unlock time, but without holding the key. The vanilla **Interact** is unaffected.
-- **Quick sell:** `Shift+Click` sells an item in the hideout.
-- **Quick slot auto refill:** a quick slot refills with the same item type after use.
+- ⌨ **Switch Fire Mode (Tap/Hold):** tap to switch, hold to see the selected fire mode without switching. Unbind the vanilla key.
+- ⌨ **Smart Fire Mode (Tap/Hold/Double Tap):** selects a fire mode directly: tap for semi, double tap for burst, hold for auto. Alternative to the above.
 - **Magnifier binding:** mouse scroll folds and unfolds the EOTech+Magnifier combo, the same way it zooms an LPVO.
-- **Low ready by default:** the gun lowers as soon as an action ends.
-- **Sprint cancels crouch:** Sprint while crouched and moving stands you up into a full sprint. Run keeps the faster crouch walk.
-- **Objective markers:** significantly improved range and visiblity.
+
+## Grenades and consumables
+
+Items used from anywhere in the inventory unless noted.
+
+- ⌨ **Smart Heal (Tap/Hold):** tap for a painkiller, hold to treat bleed, fracture, then missing health, one problem per press.
+- ⌨ **Adrenaline/Food (Tap/Hold):** tap to inject adrenaline, hold to consume the first food or drink item.
+- ⌨ **Smart Grenade (Tap/Hold/Double Tap):** equips a grenade by type: tap for frag, hold for smoke or gas, double tap for flashbang. Like vanilla, it equips grenade only from pockets or rig.
+
+## Movement and stance
+
+- **Sprint cancels crouch:** Sprint (double tap) while crouched stands you up into a full sprint. Run keeps the faster crouch walk.
+- **Low ready by default:** the gun lowers as soon as aiming, sprinting, firing or any other action ends, instead of after vanilla's 10 second delay. Reloading and interacting keep it lowered. Turn on auto low ready in the gameplay settings to use it.
+
+## Interaction
+
+- ⌨ **Interact (Instant):** opens containers without the hold delay. Locked containers still take the unlock time, but without holding the key. The vanilla **Interact** is unaffected.
+- **Objective markers:** quest objectives get a bright blue ring instead of vanilla's pale grey one, visible from at least 10 m, so you no longer need the map to find them. Interaction markers also show through walls, so a quest item clipped into a table is still marked.
+
+## Inventory
+
+- **Quick sell:** `Shift+Click` sells an item in the hideout.
+- **Quick slot auto refill:** a quick slot refills with an item of the same type after use and shows how many single-use items you have left. `Click` a quick slot in the inventory to clear it.
 - **Item use counts and condition:** less visual clutter in the inventory. Weapon and USB hack device condition shows as a percentage.
-- **24 hour clock:** in-game clocks show 24 hour time instead of AM/PM.
+
+## HUD
+
 - **Temporary health color:** the temporary health a painkiller adds shows on the HUD health bar in its own color, clearly apart from permanent health.
+- **24 hour clock:** in-game clocks show 24 hour time instead of AM/PM.
 
-## Point Shooting
+## Configuration
 
-Point shooting is faster than gun sights at close range, but vanilla's controls make it slow to enter.
+Every feature added by this mod can be disabled in `Scripts\config.lua`.
 
-Adds **Point Shooting + Laser (Hold)** keybind, which goes straight into the point shooting pose without aiming. Hold only. Binding it to a mouse side button works well.
-
-It additionally activates the first laser module it finds equipped on the gun. Contextual to NVG:
-
-- **NVG off:** the first visible laser.
-- **NVG on:** the first IR laser. If the weapon has no IR laser, the first visible laser.
-
-## Smart Grenade
-
-New keybind **Smart Grenade (Tap/Hold/Double Tap)**, a smarter alternative to vanilla's **Grenade Equip** that lets you choose the grenade type. It only equips the grenade, so you throw it as usual.
-
-Like vanilla, it takes grenades from your rig, armored rig or pockets, and ignores the backpack. Within a type, the most expensive grenade goes first.
-
-- **Tap:** frag (RGO, F-1, then M67). It equips 200 ms after release, to tell it apart from a double tap.
-- **Hold:** smoke or gas (RGR Gas, then RGD Smoke).
-- **Double tap:** flashbang.
-
-Pressing for the type already in your hand does nothing. If you carry none of the requested type, nothing happens, so you never end up holding the wrong kind of grenade.
-
-## Smart Heal
-
-New keybind **Smart Heal (Tap/Hold)**, a smarter alternative for vanilla's **Quick Heal**, which tends to start a 14-second IV when you need a 2-second morphine shot. Uses items from anywhere in your inventory.
-
-Each press uses one item and picks the fastest one for the job. Among equally fast items it uses single-purpose items before the MFAK, and partly used items before fresh ones.
-
-**Tap** takes a painkiller: morphine, the MFAK's injection or Painkillers. It works even with a dose active, refreshing it.
-
-**Hold** treats the first that applies. Hold again for the next problem.
-
-1. Heavy bleed.
-2. Bleed.
-3. Fracture.
-4. Any health missing: the IV that best covers it.
-
-## Quick slot auto refill
-
-Less inventory management: a quick slot refills automatically with an item of the same type after use. It empties once none are left.
-
-For single-use items (injectors, bandages, grenades, etc.), the slot shows how many your inventory holds.
-
-`Click` a quick slot in the inventory screen to clear it. Its item can no longer be dragged out of the slot.
-
-## Low ready by default
-
-Vanilla auto low ready waits 10 seconds after aiming or running before lowering the gun, so it rarely engages. The mod removes that delay: the gun lowers as soon as aiming, sprinting, firing or any other action ends. Reloading and interacting keeps it lowered.
-
-Turn on auto low ready in the gameplay settings. That setting stays your switch for this feature, and your saved settings are not changed. With it on, the **Low Ready** keybind has no effect, since the gun lowers again right away.
-
-## Objective markers
-
-Quest objectives are marked with a bright blue ring instead of vanilla's pale grey one, which blends into foliage. Their marker shows from at least 10 m away, where vanilla shows some only within 3.5 m. You no longer need the map to find them. Marked:
-
-- Placement spots, where you plant a bomb, bug or similar item.
-- Mission phones.
-- Quest items to pick up, such as documents, USB drives and key cards.
-- Mission boxes, which hold or accept mission items.
-
-Every interaction marker, objective or not, shows through walls and the surface it sits on, so a quest item that clipped into a table is still marked. A marker shows only within its range as before, and `F` uses it through a wall at the usual distance. Other interaction markers keep their vanilla color and range.
+All new keybinds are optional. Simply do not bind them if you don't want to use them.
 
 # Install UE4SS (required)
 
@@ -107,5 +69,3 @@ The mod runs on the UE4SS experimental release, which is not included in the mod
 2. Launch the game and assign the new keys under Settings > Controls, in the **Likho's Actions** section at the top.
 
 To uninstall delete the `PROJECT QUARANTINE\Test_C\Binaries\Win64\ue4ss\Mods\likhos-point-and-shoot` folder.
-
-Every feature added by this mod can be disabled in `Scripts\config.lua`.
