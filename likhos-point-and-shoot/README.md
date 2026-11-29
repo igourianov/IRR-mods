@@ -2,7 +2,7 @@
 
 Tactical shortcuts, control tweaks and inventory QoL.
 
-*Legend: ⌨ adds a key under `Settings > Controls > Likho's Actions`*.
+**Legend:** ⌨ adds a key under `Settings > Controls > Likho's Actions`.
 
 ## Weapon handling
 
