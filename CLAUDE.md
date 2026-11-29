@@ -17,7 +17,7 @@ Read `CODE_GUIDE.md`. Its rules are not style preferences. Each one exists becau
 
 ## Do not fabricate game internals
 
-Class names, UFunction names and property paths must come from a UE4SS dump or Live View, and recorded only in the current task's solution doc when the task runs through solarch. Outside solarch they are not written down. There is no shared findings file. If a name is unknown, leave the `TODO_` placeholder and say so. A plausible-looking wrong name costs hours of debugging.
+Class names, UFunction names and property paths must come from a UE4SS dump, Live View or the cooked assets. Findings that hold beyond one piece of work live in `docs/modding-findings.md`, each checked against a stated game version. Read it before work that touches game internals. A solution doc keeps the recon its own work rests on, but it is not a discovery document: don't mine solution docs for game internals or cite one as a finding's source. If a name is unknown, leave the `TODO_` placeholder and say so. A plausible-looking wrong name costs hours of debugging.
 
 ## Commands
 
