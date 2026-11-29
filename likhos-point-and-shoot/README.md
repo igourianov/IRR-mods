@@ -2,24 +2,24 @@
 
 Tactical shortcuts, control tweaks and inventory QoL.
 
-**Legend:** ⌨ adds a key under `Settings > Controls > Likho's Actions`.
+**Legend:** `⌨` adds a key under *Settings > Controls > Likho's Actions*.
 
 ## Weapon handling
 
-- ⌨ **Point Aim (Hold):** goes straight into the point aim pose without ADS. Activates equipped tactical device contextual to NVG. Works best on a mouse side button.
-- ⌨ **Flashlight (Hold/Toggle):** the white weapon light, without the radial menu.
+- `⌨` **Point Aim (Hold):** goes straight into the point aim pose without ADS. Activates equipped tactical device contextual to NVG. Works best on a mouse side button.
+- `⌨` **Flashlight (Hold/Toggle):** the white weapon light, without the radial menu.
 - **Hold Breath:** enhances vanilla action with hold mode. Releasing it lets the breath out, and a tap still toggles.
-- ⌨ **Switch Fire Mode (Tap/Hold):** enhanced version of vanilla switch. Tap to switch, hold to see the selected fire mode without switching.
-- ⌨ **Smart Fire Mode (Tap/Hold/Double Tap):** selects desired fire mode directly: tap for semi, double tap for burst, hold for auto. Alternative to the above.
+- `⌨` **Switch Fire Mode (Tap/Hold):** enhanced version of vanilla switch. Tap to switch, hold to see the selected fire mode without switching.
+- `⌨` **Smart Fire Mode (Tap/Hold/Double Tap):** selects desired fire mode directly: tap for semi, double tap for burst, hold for auto. Alternative to the above.
 - **Magnifier binding:** mouse scroll folds and unfolds the EOTech+Magnifier combo, the same way it zooms an LPVO.
 
 ## Grenades and consumables
 
 Items used from anywhere in the inventory unless noted.
 
-- ⌨ **Smart Heal (Tap/Hold):** tap for a painkiller, hold to treat bleed, fracture or missing health. One problem per press.
-- ⌨ **Adrenaline/Food (Tap/Hold):** tap to inject adrenaline, hold to consume the first food or drink item.
-- ⌨ **Smart Grenade (Tap/Hold/Double Tap):** equips a grenade by type: tap for frag, hold for smoke or gas, double tap for flashbang. Like vanilla, it equips grenade only from pockets or rig.
+- `⌨` **Smart Heal (Tap/Hold):** tap for a painkiller, hold to treat bleed, fracture or missing health. One problem per press.
+- `⌨` **Adrenaline/Food (Tap/Hold):** tap to inject adrenaline, hold to consume the first food or drink item.
+- `⌨` **Smart Grenade (Tap/Hold/Double Tap):** equips a grenade by type: tap for frag, hold for smoke or gas, double tap for flashbang. Like vanilla, it equips grenade only from pockets or rig.
 
 ## Movement and stance
 
@@ -28,13 +28,13 @@ Items used from anywhere in the inventory unless noted.
 
 ## Interaction
 
-- ⌨ **Interact (Instant):** opens containers without the hold delay. Locked containers still take the unlock time, but without holding the key. The vanilla **Interact** is unaffected.
+- `⌨` **Interact (Instant):** opens containers without the hold delay. Locked containers still take the unlock time, but without holding the key. The vanilla *Interact* is unaffected.
 - **Objective markers:** quest objectives get a bright blue ring instead of vanilla's pale grey one, visible from at least 10 m, so you no longer need the map to find them. Interaction markers also show through walls, so a quest item clipped into a table is still marked.
 
 ## Inventory
 
-- **Quick sell:** `Shift+Click` sells an item in the hideout.
-- **Quick slot auto refill:** a quick slot refills with an item of the same type after use and shows how many single-use items you have left. `Click` a quick slot in the inventory to clear it.
+- **Quick sell:** *Shift+Click* sells an item in the hideout.
+- **Quick slot auto refill:** a quick slot refills with an item of the same type after use and shows how many single-use items you have left. *Click* a quick slot in the inventory to clear it.
 - **Item use counts and condition:** less visual clutter in the inventory. Weapon and USB hack device condition shows as a percentage.
 
 ## HUD
@@ -44,7 +44,7 @@ Items used from anywhere in the inventory unless noted.
 
 ## Vanilla fixes
 
-- **Right click on a keybind:** vanilla binds the right mouse button to it right away. Now `Right Click` clears the keybind to None. Right mouse button can still be bound after a `Click` on the keybind.
+- **Right click on a keybind:** vanilla binds the right mouse button to it right away. Now *Right Click* clears the keybind to None. Right mouse button can still be bound after a *Click* on the keybind.
 - **Cancel on the keybind conflict dialog:** vanilla keeps the previous key but shows the rejected one. Now the keybind shows the key it keeps.
 
 ## Configuration
@@ -71,6 +71,6 @@ The mod runs on the UE4SS experimental release, which is not included in the mod
 # Install this mod
 
 1. Extract `likhos-point-and-shoot.zip` into `PROJECT QUARANTINE\Test_C\Binaries\Win64\ue4ss\Mods\`. You should end up with a `likhos-point-and-shoot` folder there.
-2. Launch the game and assign the new keys under Settings > Controls, in the **Likho's Actions** section at the top.
+2. Launch the game and assign the new keys under Settings > Controls, in the *Likho's Actions* section at the top.
 
 To uninstall delete the `PROJECT QUARANTINE\Test_C\Binaries\Win64\ue4ss\Mods\likhos-point-and-shoot` folder.
