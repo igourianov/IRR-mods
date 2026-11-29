@@ -28,6 +28,17 @@ Never hold a `UObject` across a level load. The pawn is destroyed on every raid 
 
 Bind by name (`/Script/Test_C.SomeClass:SomeFunction`), resolved lazily. A game patch that renames a handler should log once and disable that single bind, not error out of the whole mod.
 
+## Hooks
+
+`RegisterHook` treats a function by its path (`ue4ss/Docs/lua-api/global-functions/registerhook.md`):
+
+- `/Script/...`, a native function: the first callback runs before the body, the second after it. Params written in the first callback reach the body.
+- Any other path, a Blueprint function (`/Game/...`): the first callback runs **after** the body, and the second is ignored. Nothing can run before a Blueprint function's body or change its params.
+
+`lib/hook.lua` calls its first callback `pre` either way, so on a Blueprint path that `pre` is a post callback.
+
+To act before a Blueprint function does something, hook a native function it calls before that point, such as a `/Script/` library call, and identify the caller through a param like `WorldContextObject`.
+
 ## Hot reload
 
 Executed by Ctrl + a key defind in `UE4SS-settings.ini` as `HotReloadKey` (default R).

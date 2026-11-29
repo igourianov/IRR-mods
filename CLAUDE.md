@@ -6,14 +6,6 @@ UE4SS Lua mods for **Incursion Red River** (UE 5.6, Steam, no anti-cheat).
 
 Read `CODE_GUIDE.md`. Its rules are not style preferences. Each one exists because breaking it crashes the game or silently breaks after a patch.
 
-The load-bearing ones:
-
-- `RegisterKeyBind` callbacks run **off the game thread**. Hop via `ExecuteInGameThread` before touching a UObject.
-- Never use `LoopAsync` / `ExecuteAsync`. Per-tick loops use `LoopInGameThreadWithDelay`. `LoopAsync` calling `ExecuteInGameThread` every tick corrupted the Lua state and crashed the game.
-- Never cache a UObject across a level load. Cache the PlayerController, not the pawn.
-- `util.valid(obj)`, never `if obj then`. UE4SS returns an invalid stub.
-- No memory offsets. Resolve by name through reflection, lazily.
-
 ## Layout
 
 - `likhos-<name>/`: one mod, with `mod.txt`, `Scripts/` and `README.md`. Only `main.lua` and `config.lua` sit at the root of `Scripts/`. Every other module lives in a domain folder under it and is required by its dotted path, e.g. `require("actions.devices")`. Point and Shoot's folders are `core/` (player, bind polling and dispatch), `keybinds/` (key mappings and the controls page), `actions/` (keys used in raid), `pose/` (sprint and low ready), `inventory/` (item tiles, quick sell and quick slots), `world/` and `hud/`.
