@@ -45,7 +45,7 @@ Activates equipped tactical device: IR light and laser under NVG. Vis laser othe
 		name = "LikhosSwitchFireMode",
 		display = "Switch Fire Mode (Tap/Hold)",
 		description = [[
-Replaces vanilla Switch Fire Mode. Unbind the vanilla key.
+Enhanced version of the vanilla Switch Fire Mode.
 
 Tap: switch to the next fire mode.
 
@@ -55,7 +55,7 @@ Hold: show the selected fire mode without switching.]],
 		name = "LikhosSmartFireMode",
 		display = "Smart Fire Mode (Tap/Hold/Double Tap)",
 		description = [[
-Switch straight to a fire mode instead of cycling. Shows the selected mode either way.
+Select desired fire mode instead of cycling. Shows the selected mode either way.
 
 Tap: semi.
 
@@ -67,11 +67,11 @@ Hold: auto.]],
 		name = "LikhosSmartGrenade",
 		display = "Smart Grenade (Tap/Hold/Double Tap)",
 		description = [[
-Smarter alternative to Grenade Equip. Predictable grenade type selection.
+Predictable grenade selection. Uses grenades from pockets or rig (same as vanilla).
 
 Tap: frag grenade.
 
-Hold: smoke or gas.
+Hold: gas or smoke.
 
 Double tap: flashbang.]],
 	},
@@ -79,7 +79,7 @@ Double tap: flashbang.]],
 		name = "LikhosCombatHeal",
 		display = "Smart Heal (Tap/Hold)",
 		description = [[
-Smarter alternative to Quick Heal. Predictable under pressure. Minimizes waste.
+Predictable medical item selection. Uses items from anywhere in player's inventory. Minimizes waste.
 
 Tap: consume pain medication (fastest first).
 
@@ -92,7 +92,7 @@ Hold: treat bleed/fracture conditions, otherwise consume IV if HP is missing.]],
 		description = [[
 Uses items from anywhere in player's inventory.
 
-Tap: consume Adrenaline.
+Tap: inject Adrenaline.
 
 Hold: consume food/drink.]],
 	},

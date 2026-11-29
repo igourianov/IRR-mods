@@ -8,16 +8,16 @@ Tactical shortcuts, control tweaks and inventory QoL.
 
 - ⌨ **Point Shooting + Laser (Hold):** goes straight into the point shooting pose without aiming. Activates equipped tactical device contextual to NVG. Works best on a mouse side button.
 - ⌨ **Flashlight (Hold/Toggle):** the white weapon light, without the radial menu.
-- **Hold Breath:** adds hold to the vanilla toggle key. Releasing it lets the breath out, and a tap still toggles.
-- ⌨ **Switch Fire Mode (Tap/Hold):** tap to switch, hold to see the selected fire mode without switching. Unbind the vanilla key.
-- ⌨ **Smart Fire Mode (Tap/Hold/Double Tap):** selects a fire mode directly: tap for semi, double tap for burst, hold for auto. Alternative to the above.
+- **Hold Breath:** enhances vanilla action with hold mode. Releasing it lets the breath out, and a tap still toggles.
+- ⌨ **Switch Fire Mode (Tap/Hold):** enhanced version of vanilla switch. Tap to switch, hold to see the selected fire mode without switching.
+- ⌨ **Smart Fire Mode (Tap/Hold/Double Tap):** selects desired fire mode directly: tap for semi, double tap for burst, hold for auto. Alternative to the above.
 - **Magnifier binding:** mouse scroll folds and unfolds the EOTech+Magnifier combo, the same way it zooms an LPVO.
 
 ## Grenades and consumables
 
 Items used from anywhere in the inventory unless noted.
 
-- ⌨ **Smart Heal (Tap/Hold):** tap for a painkiller, hold to treat bleed, fracture, then missing health, one problem per press.
+- ⌨ **Smart Heal (Tap/Hold):** tap for a painkiller, hold to treat bleed, fracture or missing health. One problem per press.
 - ⌨ **Adrenaline/Food (Tap/Hold):** tap to inject adrenaline, hold to consume the first food or drink item.
 - ⌨ **Smart Grenade (Tap/Hold/Double Tap):** equips a grenade by type: tap for frag, hold for smoke or gas, double tap for flashbang. Like vanilla, it equips grenade only from pockets or rig.
 
@@ -39,7 +39,7 @@ Items used from anywhere in the inventory unless noted.
 
 ## HUD
 
-- **Temporary health color:** the temporary health a painkiller adds shows on the HUD health bar in its own color, clearly apart from permanent health.
+- **Temporary health color:** recolor the temporary health added by a painkiller to be distinct from the permanent health.
 - **24 hour clock:** in-game clocks show 24 hour time instead of AM/PM.
 
 ## Configuration
