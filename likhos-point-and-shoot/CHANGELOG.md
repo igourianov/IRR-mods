@@ -1,6 +1,7 @@
 # Unreleased
 * fixed vanilla right click on a keybind binding the right mouse button. It now clears the keybind to None
 * fixed vanilla Cancel on the keybind conflict dialog showing the rejected key
+* renamed the Point Shooting + Laser (Hold) keybind to Point Aim (Hold)
 
 # 2.8.313
 * moved IR light activation from the flashlight keybind to the point shooting (as it should be IRL)

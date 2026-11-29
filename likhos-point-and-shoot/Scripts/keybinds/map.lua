@@ -29,10 +29,11 @@ local RETRY_LIMIT = 300
 -- vanilla: the row is the game's own, so the mod builds no InputAction or row for it.
 M.BINDS = {
 	{
+		-- Named before the feature became Point Aim. Kept so the saved key carries over.
 		name = "LikhosPointShootingDirect",
-		display = "Point Shooting + Laser (Hold)",
+		display = "Point Aim (Hold)",
 		description = [[
-Hold to go straight into the point shooting pose bypassing aim.
+Hold to go straight into the point aim pose bypassing aim.
 
 Activates equipped tactical device: IR light and laser under NVG. Vis laser otherwise.]],
 	},
