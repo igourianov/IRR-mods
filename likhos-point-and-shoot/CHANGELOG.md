@@ -1,5 +1,6 @@
-# Unreleased
+# 2.8.313
 * moved IR light activation from the flashlight keybind to the point shooting (as it should be IRL)
+* polished keybinds tooltips
 
 # 2.7.309
 * added feature to show ingame clocks in 24h format
