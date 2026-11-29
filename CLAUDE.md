@@ -13,8 +13,7 @@ Read `CODE_GUIDE.md`. Its rules are not style preferences. Each one exists becau
 - `lib/`: Lua modules shared by every Lua mod (`log`, `util`, `hook`). `build.ps1` and `publish.ps1` copy them into each mod's `Scripts/lib/`, required as `require("lib.log")`, so a mod never has its own `Scripts/lib/` folder. Each mod names itself for log lines with `log.setup("<Name>", config.log_level)`.
 - A pak mod (`likhos-rearmed`) has `pak=` in `mod.txt` and the JSON edit lists (`reclass`, `clone`, `retarget`, `stats`, `supported`, `loadouts`, `loot`) that `tools\pak\pak.ps1` stages the pak's files from. `build.ps1` packs it with repak into `dist\` and installs it into `Content\Paks\~mods`.
 - `tools/`: one folder per repo tool (`build/`, `publish/`, `pak/`, `gunsmith/`, `clear-keybinds/`), each holding the script and its configs. The scripts resolve paths from their own location, so they run from any directory. The tools `build.ps1` downloads (`repak/`, `UAssetGUI/`) and local backups in `tools/` are gitignored.
-- `docs/solutions/`: session level docs written by the solarch skill, one per piece of work, holding its design and its own recon. Write one only through solarch. Read another solution doc only when the user points at it.
-  A solution doc records what was done at the time and why. Do not update it when later work changes or supersedes that solution.
+- `docs/solutions/`: solution docs written by the solarch skill, one per piece of work, each holding its design and its own recon.
 
 ## Do not fabricate game internals
 
