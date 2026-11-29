@@ -23,7 +23,7 @@
 param(
 	[switch] $Unused,
 	[string[]] $Reset,
-	[string[]] $Unbind,
+	[string[]] $Unbind = @(),
 	[string] $Path = (Join-Path $env:LOCALAPPDATA 'Test_C\Saved\SaveGames\EnhancedInputUserSettings.sav')
 )
 
