@@ -64,6 +64,7 @@ local function init()
 		ExecuteInGameThreadWithDelay(1, function() util.safe("keymap register", keymap.when_live, "controller") end)
 	end)
 	require("keybinds.menu").install()
+	if config.keybind_fixes then require("keybinds.key_button").install() end
 	require("actions.point_aim").install()
 	require("actions.flashlight").install()
 	require("actions.fire_mode").install()

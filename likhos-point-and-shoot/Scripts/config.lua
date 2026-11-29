@@ -62,4 +62,8 @@ return {
 
 	-- The fire mode card shows in the magazine check card's place. Set false to keep it in the lower right.
 	fire_mode_card = true,
+
+	-- Fixes vanilla controls menu bugs: right click on a keybind clears it to None instead of binding the right mouse button, and Cancel on the keybind conflict dialog shows the kept key instead of the rejected one.
+	-- Set false to keep the vanilla bugs.
+	keybind_fixes = true,
 }

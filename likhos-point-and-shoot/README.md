@@ -42,6 +42,11 @@ Items used from anywhere in the inventory unless noted.
 - **Temporary health color:** recolor the temporary health added by a painkiller to be distinct from the permanent health.
 - **24 hour clock:** in-game clocks show 24 hour time instead of AM/PM.
 
+## Vanilla fixes
+
+- **Right click on a keybind:** vanilla binds the right mouse button to it right away. Now `Right Click` clears the keybind to None. Right mouse button can still be bound after a `Click` on the keybind.
+- **Cancel on the keybind conflict dialog:** vanilla keeps the previous key but shows the rejected one. Now the keybind shows the key it keeps.
+
 ## Configuration
 
 Every feature added by this mod can be disabled in `Scripts\config.lua`.
