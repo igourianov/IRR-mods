@@ -34,12 +34,12 @@ M.BINDS = {
 		description = [[
 Hold to go straight into the point shooting pose bypassing aim.
 
-Activates the first laser on the gun. Uses IR laser when present and NVG is on.]],
+Activates equipped tactical device: IR light and laser under NVG. Vis laser otherwise.]],
 	},
 	{
 		name = "LikhosFlashlight",
 		display = "Flashlight (Hold/Toggle)",
-		description = "Activate the first flashlight on the gun (contextual to NVG). Hold for momentary activation. Tap to toggle.",
+		description = "Activates equipped white light. Hold for momentary activation. Tap to toggle.",
 	},
 	{
 		name = "LikhosSwitchFireMode",

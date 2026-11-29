@@ -1,4 +1,5 @@
 -- actions/point_aim.lua : hold to aim straight into point sight, with the laser that suits the player's vision on, in either vanilla aim mode (docs/solutions/point-aim-bind.md).
+-- Under NVG it is also the IR unit's button, lighting its IR light along with its IR laser (docs/solutions/point-aim-ir-light.md).
 --
 -- Aim goes through the vanilla aim input, so it combines with the vanilla aim key as a second key bound to it would.
 -- Every game name here comes from docs/solutions/point-aim-bind.md (Recon), the UE4SS object dump and debug logging of the controller settings.
@@ -22,7 +23,7 @@ local CORE_COMP = "/Script/Test_C.FirstPersonCoreComponent"
 -- Non-nil while a PointAim hold is live. Plain values only, no UObjects.
 --   flipped : the mode was regular on press and this action switched it to point
 --   weapon  : full name of the weapon component the mode was flipped on
---   device  : full name of the laser this hold turned on, nil when it turned none on
+--   devices : full names of the laser and IR light this hold turned on, nil when the lookup failed
 --   inject  : "hold" presses the aim input every tick, "toggle" on press and release, nil not at all
 local hold = nil
 
@@ -67,13 +68,26 @@ local function aim_active(pawn, tag)
 	return util.valid(abilities) and abilities:IsAbilityActiveByTag(tag)
 end
 
---- Turn on the laser that suits the player's vision and return its full name.
---- Nil when the weapon has none or it was already on: a laser this action didn't light is never put out.
-local function laser_on(wc)
-	local dev = devices.pick(wc, "laser")
+--- Turn dev on and return its full name.
+--- Nil when there is none or it was already on, so release puts out only what this action lit.
+local function switch_on(dev)
 	if not dev or devices.is_on(dev) then return nil end
 	devices.set(dev, true)
 	return dev:GetFullName()
+end
+
+--- Turn on the laser that suits the player's vision and, with an IR laser, the IR light of the same unit.
+---@return string[] # full names of the devices this call turned on
+local function devices_on(wc)
+	-- Both lookups come before any switch, so one that raises leaves nothing lit and unrecorded.
+	-- Under NVG with no IR laser this falls through to the visible one. An IR light never comes without an IR laser, so it lights only with the IR one.
+	local nvg = devices.nvg_on()
+	local laser = nvg and devices.pick(wc, "laser", "ir") or devices.pick(wc, "laser", "visible")
+	local light = nvg and devices.pick(wc, "light", "ir")
+	local names = {}
+	names[#names + 1] = switch_on(laser)
+	names[#names + 1] = switch_on(light)
+	return names
 end
 
 local function press()
@@ -90,7 +104,7 @@ local function press()
 	-- TriggerPointSight works while not aimed, so aim comes up already in point sight.
 	local flipped = not wc.bIsPointSight
 	if flipped then ads:TriggerPointSight() end
-	hold = { flipped = flipped, weapon = wc:GetFullName(), device = devices.try(laser_on, wc), inject = inject }
+	hold = { flipped = flipped, weapon = wc:GetFullName(), devices = devices.try(devices_on, wc), inject = inject }
 	if inject then player.inject_press(IA_AIM) end
 end
 
@@ -112,12 +126,12 @@ local function release()
 		if tag and aim_active(pawn, tag) then player.inject_press(IA_AIM) end
 	end
 	if wc:GetFullName() ~= state.weapon then
-		log.debug("PointAim: weapon changed during hold, mode and laser not restored")
+		log.debug("PointAim: weapon changed during hold, mode and devices not restored")
 		return
 	end
 	-- The user may have switched the mode back themselves mid-hold.
 	if state.flipped and wc.bIsPointSight then ads:TriggerPointSight() end
-	if state.device then devices.try(devices.off, wc, state.device) end
+	for _, name in ipairs(state.devices or {}) do devices.try(devices.off, wc, name) end
 end
 
 --- Define the Point Aim action.

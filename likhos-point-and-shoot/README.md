@@ -6,8 +6,8 @@ Tactical shortcuts, control tweaks and inventory QoL.
 
 ## Weapon handling
 
-- ⌨ **Point Shooting + Laser (Hold):** goes straight into the point shooting pose without aiming, which is faster than sights at close range. It also turns on the first laser on the gun (contextual to NVG). Works best on a mouse side button.
-- ⌨ **Flashlight (Hold/Toggle):** the weapon light, without the radial menu. Follows the same NVG rules as the laser.
+- ⌨ **Point Shooting + Laser (Hold):** goes straight into the point shooting pose without aiming. Activates equipped tactical device contextual to NVG. Works best on a mouse side button.
+- ⌨ **Flashlight (Hold/Toggle):** the white weapon light, without the radial menu.
 - **Hold Breath:** adds hold to the vanilla toggle key. Releasing it lets the breath out, and a tap still toggles.
 - ⌨ **Switch Fire Mode (Tap/Hold):** tap to switch, hold to see the selected fire mode without switching. Unbind the vanilla key.
 - ⌨ **Smart Fire Mode (Tap/Hold/Double Tap):** selects a fire mode directly: tap for semi, double tap for burst, hold for auto. Alternative to the above.

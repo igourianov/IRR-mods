@@ -1,4 +1,4 @@
--- actions/devices.lua : which tactical device suits the player's vision (docs/solutions/flashlight-bind.md).
+-- actions/devices.lua : a weapon's tactical devices by kind and vision, and whether the player's NVG is on (docs/solutions/point-aim-ir-light.md).
 --
 -- Every game name here comes from the Recon sections of docs/solutions/point-aim-auto-laser.md (lasers) and docs/solutions/point-aim-devices.md (lights, night vision).
 -- Works on a WeaponComponent handed in by the caller and holds no UObject between calls.
@@ -44,33 +44,21 @@ local KINDS = {
 	},
 }
 
-local function nvg_on()
+function M.nvg_on()
 	-- A per-level object, so it is looked up on every call.
 	local nvg = FindFirstOf(NVG_SUBSYSTEM)
 	if not util.valid(nvg) then error(NVG_SUBSYSTEM .. " not found") end
 	return nvg:IsInfraredModeEnabledOnPlayer()
 end
 
---- The device of `kind` ("laser" or "light") that suits the player's vision.
+--- The first device on `wc` of `kind` ("laser" or "light") and `vision` ("ir" or "visible").
 ---@return UObject? # nil when the weapon has none
---- Selection is by presence, not by state: an already-on device still counts as the pick.
-function M.pick(wc, kind)
+--- Selection is by presence: an already-on device still counts as the pick.
+function M.pick(wc, kind, vision)
 	local spec = KINDS[kind]
 	local cls = StaticFindObject(spec.class)
 	if not util.valid(cls) then error(spec.class .. " not found") end
-
-	local first = {}
-	wc.TacticalAttachments:ForEach(function(_, elem)
-		local dev = elem:get()
-		if util.valid(dev) and dev:IsA(cls) then
-			local vision = spec.vision(dev)
-			if vision and not first[vision] then first[vision] = dev end
-		end
-	end)
-
-	-- Under NVG with no IR device of this kind this falls through to the visible one.
-	if nvg_on() then return first.ir or first.visible end
-	return first.visible
+	return util.find(wc.TacticalAttachments, function(dev) return dev:IsA(cls) and spec.vision(dev) == vision end)
 end
 
 --- The device on `wc` with this full name. Lets a caller reach a device it recorded earlier without holding it.

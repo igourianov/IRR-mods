@@ -1,4 +1,4 @@
--- actions/flashlight.lua : tap to leave the light that suits the player's vision on, hold to light it while held (docs/solutions/flashlight-bind.md).
+-- actions/flashlight.lua : tap to leave the white light on, hold to light it while held, NVG on or off (docs/solutions/point-aim-ir-light.md).
 --
 -- Holds no UObject between calls.
 
@@ -14,10 +14,10 @@ local M = {}
 --   weapon : full name of the weapon component that light is on
 local pressed = nil
 
---- Turn the light that suits the player's vision on, or off when it is already on, whoever turned it on.
+--- Turn the white light on, or off when it is already on, whoever turned it on.
 --- Returns its full name only when this call turned it on, so release knows there is something to put out.
 local function light_toggle(wc)
-	local dev = devices.pick(wc, "light")
+	local dev = devices.pick(wc, "light", "visible")
 	if not dev then return nil end
 	if devices.is_on(dev) then
 		devices.set(dev, false)

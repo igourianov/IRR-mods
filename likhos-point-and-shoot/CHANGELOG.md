@@ -1,3 +1,6 @@
+# Unreleased
+* moved IR light activation from the flashlight keybind to the point shooting (as it should be IRL)
+
 # 2.7.309
 * added feature to show ingame clocks in 24h format
 * temporary health from painkillers now has a more distinct color
