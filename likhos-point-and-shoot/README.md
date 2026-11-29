@@ -8,7 +8,7 @@ Tactical shortcuts, control tweaks and inventory QoL.
 
 - `⌨` **Point Aim (Hold):** goes straight into the point aim pose without ADS. Activates equipped tactical device contextual to NVG. Works best on a mouse side button.
 - `⌨` **Flashlight (Hold/Toggle):** the white weapon light, without the radial menu.
-- **Hold Breath:** enhances vanilla action with hold mode. Releasing it lets the breath out, and a tap still toggles.
+- **Hold Breath:** enhances vanilla binding with hold mode. Releasing it lets the breath out, and a tap still toggles.
 - `⌨` **Switch Fire Mode (Tap/Hold):** enhanced version of vanilla switch. Tap to switch, hold to see the selected fire mode without switching.
 - `⌨` **Smart Fire Mode (Tap/Hold/Double Tap):** selects desired fire mode directly: tap for semi, double tap for burst, hold for auto. Alternative to the above.
 - **Magnifier binding:** mouse scroll folds and unfolds the EOTech+Magnifier combo, the same way it zooms an LPVO.
@@ -47,13 +47,8 @@ Items used from anywhere in the inventory unless noted.
 - **Right click on a keybind:** vanilla binds the right mouse button to it right away. Now *Right Click* clears the keybind to None. Right mouse button can still be bound after a *Click* on the keybind.
 - **Cancel on the keybind conflict dialog:** vanilla keeps the previous key but shows the rejected one. Now the keybind shows the key it keeps.
 
-## Configuration
 
-Every feature added by this mod can be disabled in `Scripts\config.lua`.
-
-All new keybinds are optional. Simply do not bind them if you don't want to use them.
-
-# Install UE4SS (required)
+# Install UE4SS *(prerequisite)*
 
 The mod runs on the UE4SS experimental release, which is not included in the mod zip. Tested with the release of 2026-11-07 (v3.0.1-1217). The stable 3.0.1 does not work with this game. If you already have it installed for another mod, skip to the mod installation.
 
@@ -70,7 +65,12 @@ The mod runs on the UE4SS experimental release, which is not included in the mod
 
 # Install this mod
 
-1. Extract `likhos-point-and-shoot.zip` into `PROJECT QUARANTINE\Test_C\Binaries\Win64\ue4ss\Mods\`. You should end up with a `likhos-point-and-shoot` folder there.
-2. Launch the game and assign the new keys under Settings > Controls, in the *Likho's Actions* section at the top.
+Extract `likhos-point-and-shoot.zip` into `PROJECT QUARANTINE\Test_C\Binaries\Win64\ue4ss\Mods\`. You should end up with a `likhos-point-and-shoot` folder there.
 
 To uninstall delete the `PROJECT QUARANTINE\Test_C\Binaries\Win64\ue4ss\Mods\likhos-point-and-shoot` folder.
+
+# Configuration
+
+Every feature added by this mod can be disabled in `PROJECT QUARANTINE\Test_C\Binaries\Win64\ue4ss\Mods\likhos-point-and-shoot\Scripts\config.lua`.
+
+All new keybinds are optional. Assign them under *Settings > Controls > Likho's Actions* section at the top.
