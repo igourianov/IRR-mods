@@ -18,6 +18,7 @@ tools/repak/
 tools/UAssetGUI/
 tools/UE4SS-Lua-Types/
 tools/ue4ss-*/
+tools/irr-mod-merger/
 
 # Game data gunsmith.ps1 extracts, rebuilt after a game patch
 tools/gunsmith/cache/
