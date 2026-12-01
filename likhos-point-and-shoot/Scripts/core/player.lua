@@ -8,6 +8,8 @@ local M = {}
 
 local INVENTORY_LIB   = "/Script/Test_C.Default__InventoryFunctionLibrary"
 local WEAPON_COMP     = "/Script/Test_C.WeaponComponent"
+local CHARACTER       = "/Script/Test_C.IRRBaseCharacter"
+local SGA_AIM_CDO     = "/Game/Blueprints/SimpleGameplayAbilitySystem/Abilities/SGA_Aim.Default__SGA_Aim_C"
 local INPUT_SUBSYSTEM = "EnhancedInputLocalPlayerSubsystem"
 
 local controller = nil
@@ -66,6 +68,24 @@ function M.weapon_component()
 	local library = StaticFindObject(INVENTORY_LIB)
 	if not (pawn and util.valid(library)) then return nil end
 	return util.component(library:GetEquippedWeapon(pawn), WEAPON_COMP)
+end
+
+--- The aim ability's tag, Character.Abilities.Active.Aiming.
+---@return StructValue? # nil while the ability isn't loaded
+function M.aim_tag()
+	local cdo = StaticFindObject(SGA_AIM_CDO)
+	return util.valid(cdo) and cdo.TagToTriggerAbility or nil
+end
+
+--- Whether the player is aiming, whatever started the aim.
+function M.aiming()
+	local pawn = M.pawn()
+	local tag = M.aim_tag()
+	local character_class = StaticFindObject(CHARACTER)
+	-- A pawn that isn't the game's character, as outside a raid, has no abilities.
+	if not (pawn and tag and util.valid(character_class) and pawn:IsA(character_class)) then return false end
+	local abilities = pawn:GetAbilityComponent()
+	return util.valid(abilities) and abilities:IsAbilityActiveByTag(tag)
 end
 
 ---@return UObject?

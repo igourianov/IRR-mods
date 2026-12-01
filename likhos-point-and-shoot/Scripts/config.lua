@@ -15,6 +15,10 @@ return {
 	-- A single tap waits out this window, so a higher value delays every frag and every switch to semi.
 	double_tap_ms = 200,
 
+	-- Point aim turns on the weapon's tactical device and turns it off when it ends: IR light and laser under NVG, visible laser otherwise.
+	-- Applies to vanilla point aim and Point Aim (Hold). Set false to leave the devices alone.
+	point_aim_devices = true,
+
 	-- The zoom input unfolds a hybrid sight's magnifier on scroll forward and folds it on scroll back.
 	-- Set false for vanilla zoom.
 	magnifier_zoom = true,

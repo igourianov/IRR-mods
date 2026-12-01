@@ -61,12 +61,6 @@ function M.pick(wc, kind, vision)
 	return util.find(wc.TacticalAttachments, function(dev) return dev:IsA(cls) and spec.vision(dev) == vision end)
 end
 
---- The device on `wc` with this full name. Lets a caller reach a device it recorded earlier without holding it.
----@return UObject?
-function M.find(wc, name)
-	return util.find(wc.TacticalAttachments, function(dev) return dev:GetFullName() == name end)
-end
-
 function M.is_on(dev)
 	return dev.DeviceState == DEVICE_ON
 end
@@ -76,8 +70,9 @@ function M.set(dev, on)
 end
 
 --- Turn off the device on `wc` with this full name, if it is still there and on.
+--- Lets a caller reach a device it recorded earlier without holding it.
 function M.off(wc, name)
-	local dev = M.find(wc, name)
+	local dev = util.find(wc.TacticalAttachments, function(d) return d:GetFullName() == name end)
 	if dev and M.is_on(dev) then M.set(dev, false) end
 end
 

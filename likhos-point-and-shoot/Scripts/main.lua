@@ -11,6 +11,7 @@ local triggers = require("core.triggers")
 local registry = require("core.registry")
 local keymap   = require("keybinds.map")
 local magnifier = require("actions.magnifier")
+local point_aim_devices = require("actions.point_aim_devices")
 local config   = require("config")
 
 --- The binds of keybinds/map.lua whose action a feature module defined, so a feature its config flag leaves out has no bind. Binds take their keys from the controls menu and are polled from the tick loop, so they get a release event.
@@ -41,6 +42,7 @@ local function start_tick_loop(binds)
 		util.safe("tick", function()
 			input.poll(binds)
 			triggers.tick(binds)
+			if config.point_aim_devices then point_aim_devices.tick() end
 		end)
 	end)
 	log.debug("tick loop started, every frame")
@@ -59,6 +61,7 @@ local function init()
 		triggers.reset()
 		registry.reset()
 		magnifier.reset()
+		point_aim_devices.reset()
 		-- This callback runs inside the PlayerController's construction. Build and register the mod's input objects a tick later.
 		-- A hot reload needs no call: the registration lives in the engine's user settings, not in Lua.
 		ExecuteInGameThreadWithDelay(1, function() util.safe("keymap register", keymap.when_live, "controller") end)
