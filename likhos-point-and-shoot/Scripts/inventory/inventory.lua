@@ -2,6 +2,7 @@
 -- Holds no UObject between calls.
 
 local util = require("lib.util")
+local guid = require("lib.guid")
 
 local M = {}
 
@@ -43,7 +44,7 @@ function M.items(comp, grid, only)
 			if i > container_count then return nil end
 			local container = containers[i]
 			j, item_count = 0, 0
-			if not only or only[util.guid_str(container.MainContainerUID)] then
+			if not only or only[guid.str(container.MainContainerUID)] then
 				items = grid and grid_order(container) or container.ContainerItems
 				item_count = #items
 			end
@@ -53,7 +54,7 @@ function M.items(comp, grid, only)
 	end
 end
 
---- The main containers storing what the player's slots hold, as a set of util.guid_str UIDs for M.items and M.usable.
+--- The main containers storing what the player's slots hold, as a set of guid.str UIDs for M.items and M.usable.
 --- slots is a set of default container classes, like U_Rig_C. A slot with its own grid counts itself. A slot holding equipment counts the equipped item's storage, which is the main container under that item's UID.
 ---@return table<string, boolean>
 function M.slot_storage(comp, slots)
@@ -67,10 +68,10 @@ function M.slot_storage(comp, slots)
 		local outer = util.valid(settings) and settings:GetOuter() or nil
 		local kind = util.valid(outer) and slots[util.class_name(outer)] and util.class_name(settings) or nil
 		if kind == SPATIAL_SETTINGS then
-			ids[util.guid_str(container.MainContainerUID)] = true
+			ids[guid.str(container.MainContainerUID)] = true
 		elseif kind == EQUIP_SETTINGS then
 			local equipped = container.ContainerItems
-			for j = 1, #equipped do ids[util.guid_str(equipped[j].ItemUID)] = true end
+			for j = 1, #equipped do ids[guid.str(equipped[j].ItemUID)] = true end
 		end
 	end
 	return ids

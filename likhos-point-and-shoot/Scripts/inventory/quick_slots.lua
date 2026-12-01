@@ -8,6 +8,7 @@
 
 local log  = require("lib.log")
 local util = require("lib.util")
+local guid = require("lib.guid")
 local hook = require("lib.hook")
 local player = require("core.player")
 local inventory = require("inventory.inventory")
@@ -31,7 +32,7 @@ local HIT_TEST_INVISIBLE = 3
 
 local function holds(comp, uid)
 	for item in inventory.items(comp) do
-		if util.same_guid(item.ItemUID, uid) then return true end
+		if guid.equal(item.ItemUID, uid) then return true end
 	end
 	return false
 end
@@ -43,7 +44,7 @@ local function locate(comp, wanted)
 	for item in inventory.items(comp) do
 		local uid = item.ItemUID
 		for index, w in pairs(wanted) do
-			if util.same_guid(uid, w) then found[index] = item end
+			if guid.equal(uid, w) then found[index] = item end
 		end
 	end
 	return found
@@ -80,12 +81,12 @@ local EMPTY_ITEM = { ItemUID = { A = 0, B = 0, C = 0, D = 0 } }
 local function check_slot(comp, index, uid, item)
 	local record = records[index]
 	if item then
-		if record and util.same_guid(record.uid, uid) then return end
+		if record and guid.equal(record.uid, uid) then return end
 		local definition = item.ItemDefinition
 		local def = util.valid(definition) and definition:GetFullName() or nil
 		local single = single_use(definition)
 		records[index] = { uid = uid, def = def, single = single }
-		log.debug("quick slot %d bound to %s %s, single use %s", index, tostring(def), util.guid_str(uid), tostring(single))
+		log.debug("quick slot %d bound to %s %s, single use %s", index, tostring(def), guid.str(uid), tostring(single))
 		return
 	end
 
@@ -104,17 +105,17 @@ local function check_slot(comp, index, uid, item)
 		end
 	end
 	if refill then
-		local new_uid = util.guid(refill.ItemUID)
+		local new_uid = guid.copy(refill.ItemUID)
 		comp:UpdateQuickSlot(index, refill)
 		records[index] = { uid = new_uid, def = record.def, single = record.single }
-		log.debug("quick slot %d refilled with %s %s", index, record.def, util.guid_str(new_uid))
+		log.debug("quick slot %d refilled with %s %s", index, record.def, guid.str(new_uid))
 		return
 	end
 	if left then log.debug("quick slot %d empty: no %s left", index, record.def) end
 	-- An entry naming an item outside the inventory, with nothing to refill it: the item sat in a container moved to another inventory, like the stash or the floor, and the game leaves the slot bound then.
 	if not uid then return end
 	comp:UpdateQuickSlot(index, EMPTY_ITEM)
-	log.debug("quick slot %d cleared: %s is not in the inventory", index, util.guid_str(uid))
+	log.debug("quick slot %d cleared: %s is not in the inventory", index, guid.str(uid))
 end
 
 --- Show count on a quick slot tile in place of its uses.
@@ -143,7 +144,7 @@ local polls = 0
 local function tile_slot(tile, screen_path)
 	local index = item_tile.quick_slot_index(tile)
 	local record = index and records[index]
-	if not (record and util.same_guid(tile.ContainerItem.ItemUID, record.uid) and util.valid(tile:GetParent())) then return nil end
+	if not (record and guid.equal(tile.ContainerItem.ItemUID, record.uid) and util.valid(tile:GetParent())) then return nil end
 	if util.path(tile):sub(1, #screen_path + 1) ~= screen_path .. "." then return nil end
 	return index
 end
@@ -186,8 +187,8 @@ local function poll()
 	local slots = comp.QuickSlots
 	for i = 1, #slots do
 		local slot = slots[i]
-		local uid = util.guid(slot.ItemUID)
-		if not util.is_zero_guid(uid) then wanted[slot.Index] = uid end
+		local uid = guid.copy(slot.ItemUID)
+		if not guid.is_zero(uid) then wanted[slot.Index] = uid end
 	end
 	local found = locate(comp, wanted)
 	for index = 0, SLOT_COUNT - 1 do check_slot(comp, index, wanted[index], found[index]) end
@@ -227,7 +228,7 @@ local function clear_clicked(index, uid)
 	local slots = comp.QuickSlots
 	for i = 1, #slots do
 		local slot = slots[i]
-		if slot.Index == index and util.same_guid(slot.ItemUID, uid) then
+		if slot.Index == index and guid.equal(slot.ItemUID, uid) then
 			comp:UpdateQuickSlot(index, EMPTY_ITEM)
 			log.debug("quick slot %d cleared by click", index)
 			return
@@ -241,7 +242,7 @@ local function on_click(tile, mods)
 	local index = item_tile.quick_slot_index(tile)
 	-- Shift+Click sells or drops and Ctrl+Click moves the item, both vanilla.
 	if not index or mods.shift or mods.ctrl or mods.alt then return end
-	local uid = util.guid(tile.ContainerItem.ItemUID)
+	local uid = guid.copy(tile.ContainerItem.ItemUID)
 	ExecuteInGameThreadWithDelay(1, hooks.guard(function() clear_clicked(index, uid) end))
 end
 

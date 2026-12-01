@@ -6,6 +6,7 @@
 
 local log  = require("lib.log")
 local util = require("lib.util")
+local guid = require("lib.guid")
 local hook = require("lib.hook")
 local item_tile = require("inventory.item_tile")
 
@@ -16,12 +17,12 @@ local hooks = hook.new("quick sell", "Shift+Click stays vanilla")
 local SELL_CONTEXT  = "U_Sell_C"
 
 local function item_str(item)
-	return item.ItemDefinition:GetFName():ToString() .. " " .. util.guid_str(item.ItemUID)
+	return item.ItemDefinition:GetFName():ToString() .. " " .. guid.str(item.ItemUID)
 end
 
 local function sell(path, uid)
 	local tile = StaticFindObject(path)
-	if not util.valid(tile) or not util.same_guid(tile.ContainerItem.ItemUID, uid) then
+	if not util.valid(tile) or not guid.equal(tile.ContainerItem.ItemUID, uid) then
 		log.debug("quick sell: the clicked tile is gone or shows another item")
 		return
 	end
@@ -41,7 +42,7 @@ end
 local function on_click(tile, mods)
 	if not mods.shift then return end
 	local path = util.path(tile)
-	local uid = util.guid(tile.ContainerItem.ItemUID)
+	local uid = guid.copy(tile.ContainerItem.ItemUID)
 	ExecuteInGameThreadWithDelay(1, hooks.guard(function() sell(path, uid) end))
 end
 

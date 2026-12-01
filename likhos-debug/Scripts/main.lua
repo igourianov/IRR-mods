@@ -6,17 +6,13 @@
 
 local log    = require("lib.log")
 local util   = require("lib.util")
+local guid   = require("lib.guid")
 local config = require("config")
 
 local LIBRARY = "/Script/Test_C.Default__InventoryFunctionLibrary"
 local WEAPON_COMPONENT = "BP_WeaponComponent_C"
 local SLOT_PREFIX = "Inventory.Equipment Slots."
 local WEAPON_SLOTS = { "Primary", "Secondary", "Pistol" }
-local ZERO_KEY = "00000000-00000000-00000000-00000000"
-
-local function guid_key(g)
-	return string.format("%08x-%08x-%08x-%08x", g.A & 0xffffffff, g.B & 0xffffffff, g.C & 0xffffffff, g.D & 0xffffffff)
-end
 
 local function tag_name(tag)
 	return tag.TagName:ToString()
@@ -54,8 +50,8 @@ end
 local function equipped_slots(equipment)
 	local slots = {}
 	local function add(data)
-		local key = guid_key(data.Item.ItemUID)
-		if key ~= ZERO_KEY then slots[key] = tag_name(data.Slot) end
+		local uid = data.Item.ItemUID
+		if not guid.is_zero(uid) then slots[guid.str(uid)] = tag_name(data.Slot) end
 	end
 	for _, list in ipairs({ equipment.LocEquipmentData, equipment.RepEquipmentData }) do
 		for i = 1, #list do add(list[i]) end
@@ -71,7 +67,7 @@ local function slot_weapons(slots)
 	for _, wc in ipairs(FindAllOf(WEAPON_COMPONENT) or {}) do
 		if util.valid(wc) then
 			local root = wc:GetContainerItem()
-			local slot = slots[guid_key(root.ItemUID)]
+			local slot = slots[guid.str(root.ItemUID)]
 			if slot then found[slot] = { wc = wc, root = root } end
 		end
 	end
@@ -100,12 +96,12 @@ local function dump_weapon(slot, wc, root, lib)
 	-- Parts as a tree: each item's MotherUID is its parent's ItemUID.
 	-- A Lua table of LocalUnrealParam wrappers. Each struct reads through :get().
 	local items = wc:GetAttachments(true)
-	local root_key = guid_key(root.ItemUID)
+	local root_key = guid.str(root.ItemUID)
 	local children = {}
 	for i = 1, #items do
 		local item = items[i]:get()
-		local key = guid_key(item.ItemUID)
-		local parent = key == root_key and "" or guid_key(item.MotherUID)
+		local key = guid.str(item.ItemUID)
+		local parent = key == root_key and "" or guid.str(item.MotherUID)
 		children[parent] = children[parent] or {}
 		table.insert(children[parent], item)
 	end
@@ -118,7 +114,7 @@ local function dump_weapon(slot, wc, root, lib)
 			for name in pairs(sum) do sum[name] = sum[name] + (values[name] or 0) end
 			count = count + 1
 			log.info("  %s%-48s %s", string.rep("  ", depth), object_name(item.ItemDefinition), format_stats(values, order))
-			walk(guid_key(item.ItemUID), depth + 1)
+			walk(guid.str(item.ItemUID), depth + 1)
 		end
 	end
 	walk("", 0)
