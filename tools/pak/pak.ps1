@@ -7,10 +7,10 @@
 	Reads the game's own DefaultGameplayTags.ini and moves every weapon listed in reclass.json to its new class. The ini is staged only when reclass.json exists.
 	A weapon's class is the parent of its item tag (Inventory.Items.Weapons.<Class>.<Name>), so a move renames the tag.
 	The old tag leaves the tag list and a redirect maps it to the new one. The engine applies redirects when it loads cooked assets and saves, so every item definition, loadout and preset that names the old tag follows.
-	Then stages a renamed copy of every cooked asset listed in clone.json, e.g. a mag well that takes 300 BLK mags instead of 5.56 ones.
-	Then it extracts every cooked asset listed in retarget.json and points its references to one asset at another, e.g. a weapon's chamber from the 5.56 ammo set to the 300 BLK one.
+	Then stages a renamed copy of every cooked asset listed in clone.json, e.g. a slot class with one of its tags renamed.
+	Then it extracts every cooked asset listed in retarget.json and points its references to one asset at another, e.g. a weapon preset's mag from the 5.56 mag preset to the 300 BLK one.
 	Then it extracts every item definition listed in stats.json and sets its stat values, e.g. the 7.62x39 HP round's damage or the adrenaline injector's stamina recovery. A definition also listed in retarget.json gets its retarget here, since both stages write the same file.
-	Then it extracts every asset listed in supported.json and sets the tags a slot or supported-items list accepts, e.g. which muzzle devices a 5.56 barrel takes. An asset also listed in stats.json gets them in the stats stage.
+	Then it extracts every asset listed in supported.json and sets the tags a slot or supported-items list accepts, e.g. which muzzle devices a 5.56 barrel takes or which rounds a weapon's chamber and mag well take. An asset also listed in stats.json gets them in the stats stage.
 	Then it extracts every NPC loadout preset listed in loadouts.json and sets the weapon pool it picks from: the part of its faction's weighted pool that the preset selects.
 	Then it extracts every loot container preset listed in loot.json and sets its loot generation settings, e.g. how many ammo stacks an ammo box holds.
 	Last, it extracts every material instance listed in materials.json and sets scalar parameters it overrides, e.g. a scope's chromatic aberration amount.
@@ -355,19 +355,21 @@ function Get-ListTags {
 }
 
 # Changes the tags a supported-items object holds. An edit names either that object (a list class's default object, e.g. Default__UISI_Muzzle_556_C) or a slot (e.g. U_Muzzle_C_0), whose SupportedItems references the object.
+# With child, the edit sets a slot's own ChildSupportedItems instead, the filter on what an attached item may hold, e.g. which rounds a mag in a mag well may carry.
 # The edit starts from the object's current tags, or from another list class's with from, then applies keep, remove (both take wildcards) and add, so a game patch that changes a list still reaches the result.
 function Set-Supported {
 	param($Data, [string] $Asset, $Edits)
 	$exports = $Data.Exports
 	foreach ($edit in $Edits.PSObject.Properties) {
 		$keys = @($edit.Value.PSObject.Properties.Name)
-		$unknown = @($keys | Where-Object { $_ -notin 'unlink', 'from', 'keep', 'remove', 'add' })
-		if ($unknown.Count) { Write-Error "$Asset's $($edit.Name) edit has unknown keys: $($unknown -join ', '). Expected unlink, or from, keep, remove and add." }
+		$unknown = @($keys | Where-Object { $_ -notin 'unlink', 'child', 'from', 'keep', 'remove', 'add' })
+		if ($unknown.Count) { Write-Error "$Asset's $($edit.Name) edit has unknown keys: $($unknown -join ', '). Expected unlink, or child, from, keep, remove and add." }
 		if ('unlink' -in $keys -and $keys.Count -gt 1) { Write-Error "$Asset's $($edit.Name) edit combines unlink with tag edits." }
+		$name = if ($edit.Value.child) { 'ChildSupportedItems' } else { 'SupportedItems' }
 		$at = @(for ($i = 0; $i -lt $exports.Count; $i++) { if ($exports[$i].ObjectName -eq $edit.Name) { $i } })
 		if ($at.Count -ne 1) { Write-Error "$Asset has $($at.Count) exports named $($edit.Name), expected one." }
 		$target = $exports[$at[0]]
-		$property = @($target.Data | Where-Object Name -eq 'SupportedItems')
+		$property = @($target.Data | Where-Object Name -eq $name)
 
 		# unlink drops a slot's references to supported-items objects of the named list classes, e.g. UISI_Muzzle_556.
 		if ($edit.Value.unlink) {
@@ -389,12 +391,12 @@ function Set-Supported {
 			$property = @($target.Data | Where-Object Name -eq 'SupportedItems')
 		}
 		if (-not $property.Count) {
-			# An object that keeps its class's list has no SupportedItems, so the class default object's is copied in first.
+			# An object that keeps its class's list has none of its own, so the class default object's is copied in first.
 			$class = $Data.Imports[-1 - $target.ClassIndex]
 			$package = $Data.Imports[-1 - $class.OuterIndex].ObjectName
 			$source = @(Read-Assets $package -Parse)[0]
-			$template = @(@($source.Exports | Where-Object ObjectName -eq "Default__$($class.ObjectName)").Data | Where-Object Name -eq 'SupportedItems')
-			if ($template.Count -ne 1) { Write-Error "$package has no SupportedItems on Default__$($class.ObjectName)." }
+			$template = @(@($source.Exports | Where-Object ObjectName -eq "Default__$($class.ObjectName)").Data | Where-Object Name -eq $name)
+			if ($template.Count -ne 1) { Write-Error "$package has no $name on Default__$($class.ObjectName)." }
 			$property = @($template[0] | ConvertTo-Json -Depth 20 | ConvertFrom-Json)
 			# UAssetAPI writes unversioned properties in schema order, so appending is safe.
 			$target.Data = @($target.Data) + $property

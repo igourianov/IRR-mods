@@ -1,2 +1,11 @@
 {
+	"/Game/Blueprints/InventorySystem/Items/Weapons/Rifle/Sig_Sauer_MCX_Rattler/ID_Sig_Sauer_MCX_Rattler": {
+		"U_Chamber_C_0": {
+			"from": "/Game/Blueprints/InventorySystem/Objects/InventorySupportedItems/General/Ammunition/UISI_x300_Blackout"
+		},
+		"U_Mag_AR-15_C_0": {
+			"child": true,
+			"from": "/Game/Blueprints/InventorySystem/Objects/InventorySupportedItems/General/Ammunition/UISI_x300_Blackout"
+		}
+	}
 }

@@ -99,6 +99,8 @@ The mod replaces these game files:
 
 It conflicts with any other mod that replaces those files, and it needs an update after every game patch that changes them.
 
+In co-op, every player needs the same version of the mod. The game refuses a player whose item tags differ from the host's, and the mod changes weapon tags when it moves weapons between classes.
+
 ## Known issues
 
 * Vendor/Gunsmith screen shows Rattler as 0/30 ammo. Run the `ResetVendor` console command to fix.

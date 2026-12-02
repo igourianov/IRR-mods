@@ -295,6 +295,8 @@ function Get-SlotTags {
 # supported.json, the way pak.ps1 applies it: every result comes from the game's lists, so all are worked out before any is set.
 $changes = foreach ($e in (Read-EditList 'supported').PSObject.Properties) {
 	foreach ($edit in $e.Value.PSObject.Properties) {
+		# A child edit filters what an attached part holds, e.g. a mag's rounds, not which parts fit.
+		if ($edit.Value.child) { continue }
 		$listClass = $null; $slot = $null
 		if ($edit.Name -like 'Default__*') { $listClass = $edit.Name.Substring(9); $current = @(Get-ClassTags $listClass ([System.Collections.Generic.HashSet[string]]::new())) }
 		else {
