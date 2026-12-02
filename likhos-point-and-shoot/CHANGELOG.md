@@ -1,4 +1,5 @@
 # Unreleased
+* removed the fix for Cancel on the keybind conflict dialog, since the game fixed it in 1.4.0.5
 * disabled sprint crouch override feature as 1.4.0.5 broke core abilities in several ways - will wait for next patch to fix or remove it
 * tactical device activation now also applies to vanilla point aim and can be disabled with `point_aim_devices` in config.lua
 

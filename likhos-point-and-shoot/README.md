@@ -24,7 +24,6 @@ Items used from anywhere in the inventory unless noted.
 
 ## Movement and stance
 
-- **Sprint cancels crouch:** Sprint (double tap) while crouched stands you up into a full sprint. Run keeps the faster crouch walk.
 - **Low ready by default:** the gun lowers as soon as aiming, sprinting, firing or any other action ends, instead of after vanilla's 10 second delay. Reloading and interacting keep it lowered. Turn on auto low ready in the gameplay settings to use it.
 
 ## Interaction
@@ -46,7 +45,6 @@ Items used from anywhere in the inventory unless noted.
 ## Vanilla fixes
 
 - **Right click on a keybind:** vanilla binds the right mouse button to it right away. Now *Right Click* clears the keybind to None. Right mouse button can still be bound after a *Click* on the keybind.
-- **Cancel on the keybind conflict dialog:** vanilla keeps the previous key but shows the rejected one. Now the keybind shows the key it keeps.
 
 
 # Install UE4SS *(prerequisite)*
