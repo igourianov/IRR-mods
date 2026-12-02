@@ -47,7 +47,7 @@ Items used from anywhere in the inventory unless noted.
 - **Right click on a keybind:** vanilla binds the right mouse button to it right away. Now *Right Click* clears the keybind to None. Right mouse button can still be bound after a *Click* on the keybind.
 
 
-# Install UE4SS *(prerequisite)*
+# Install UE4SS (prerequisite)
 
 The mod runs on the UE4SS experimental release, which is not included in the mod zip. Tested with the release of 2026-11-07 (v3.0.1-1217). The stable 3.0.1 does not work with this game. If you already have it installed for another mod, skip to the mod installation.
 
