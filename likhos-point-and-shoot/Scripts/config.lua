@@ -29,7 +29,7 @@ return {
 
 	-- Sprint while crouched and moving stands up into a full sprint. Run keeps the crouch walk.
 	-- Set false to stay crouched on Sprint.
-	sprint_cancels_crouch = true,
+	sprint_cancels_crouch = false,
 
 	-- Quest objective markers get a colored ring and show from farther away: bomb and bug placement spots, mission phones, quest items, mission boxes and delivery boxes.
 	-- Every interaction marker shows through walls within its range, and F reaches it through them.
