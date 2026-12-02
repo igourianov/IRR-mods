@@ -477,7 +477,7 @@ function Get-SlotSettings {
 # ---------------------------------------------------------------- loadouts
 # A faction's pool is the only place weapon weights are set. Each of its presets carries the pool weapons its selection names by class (Smg) or by weapon (Rifle.AK-103), at their pool weights.
 # An NPC preset rolls its weapon from the one slot whose ItemTypeSpawnWeights map weapon tags to weights. The preset's pool replaces that map whole.
-# Tags are the staged ini's, reclass applied, so the presets don't depend on tag redirects reaching them.
+# Tags are checked against the game's tag list with this mod's own reclass applied. A mod without reclass.json names vanilla tags, which another mod's tag redirects remap at load.
 function Select-Weapons {
 	param($Weapons, [string[]] $Prefixes)
 	$Weapons | Where-Object { $name = $_.Name; @($Prefixes | Where-Object { $name -eq $_ -or $name.StartsWith("$_.") }).Count }

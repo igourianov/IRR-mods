@@ -1,22 +1,22 @@
 {
 	"IGC": {
 		"pool": {
-			"Dmr.SVDS": 2,
-			"Dmr.VSS Vintorez": 0.5,
 			"Lmg.RPK-74": 0.2,
 			"Rifle.AKS-74": 3,
 			"Rifle.AK-74M": 2,
 			"Rifle.AK-105": 1,
 			"Rifle.AK-12": 1,
 			"Rifle.AS Val": 0.5,
+			"Rifle.AKS-74U": 3,
+			"Rifle.VSS Vintorez": 0.5,
 			"Shotgun.Saiga-12K": 0.75,
-			"Smg.AKS-74U": 3,
+			"SniperRifle.SVDS": 2,
 			"Smg.PP-19 Vitayz": 3
 		},
 		"presets": {
-			"/Game/Blueprints/InventorySystem/Presets/Container/AI/IGC/DA_Inventory_AI_Patrol_IGC_A": ["Smg", "Shotgun"],
-			"/Game/Blueprints/InventorySystem/Presets/Container/AI/IGC/DA_Inventory_AI_Guard_IGC": ["Rifle", "Lmg"],
-			"/Game/Blueprints/InventorySystem/Presets/Container/AI/IGC/DA_Inventory_AI_Sniper_IGC": ["Dmr"]
+			"/Game/Blueprints/InventorySystem/Presets/Container/AI/IGC/DA_Inventory_AI_Patrol_IGC_A": ["Smg", "Shotgun", "Rifle.AKS-74U"],
+			"/Game/Blueprints/InventorySystem/Presets/Container/AI/IGC/DA_Inventory_AI_Guard_IGC": ["Rifle.AKS-74", "Rifle.AK-74M", "Rifle.AK-105", "Rifle.AK-12", "Rifle.AS Val", "Lmg"],
+			"/Game/Blueprints/InventorySystem/Presets/Container/AI/IGC/DA_Inventory_AI_Sniper_IGC": ["SniperRifle.SVDS", "Rifle.VSS Vintorez"]
 		}
 	},
 	"UICS": {
@@ -52,20 +52,20 @@
 	"VLF": {
 		"pool": {
 			"Dmr.Norinco M305": 2,
-			"Dmr.FN FAL": 0.5,
+			"Dmr.SKS": 3,
 			"Pistol.QSZ-92": 2,
+			"Rifle.FN FAL": 0.5,
 			"Rifle.STV-380": 1.5,
 			"Rifle.Norinco CQ": 3.5,
 			"Rifle.Norinco QBZ-97": 3.5,
-			"Rifle.SKS": 3,
 			"Rifle.AK-103": 1,
 			"Rifle.AK-104": 1
 		},
 		"presets": {
 			"/Game/Blueprints/InventorySystem/Presets/Container/AI/VLF/DA_Inventory_AI_Patrol_VLF_A": ["Rifle.Norinco QBZ-97", "Rifle.Norinco CQ"],
 			"/Game/Blueprints/InventorySystem/Presets/Container/AI/VLF/DA_Inventory_AI_Patrol_VLF_B": ["Pistol"],
-			"/Game/Blueprints/InventorySystem/Presets/Container/AI/VLF/DA_Inventory_AI_Guard_VLF": ["Rifle.STV-380", "Rifle.SKS", "Rifle.AK-103", "Rifle.AK-104"],
-			"/Game/Blueprints/InventorySystem/Presets/Container/AI/VLF/DA_Inventory_AI_Sniper_VLF": ["Dmr"]
+			"/Game/Blueprints/InventorySystem/Presets/Container/AI/VLF/DA_Inventory_AI_Guard_VLF": ["Rifle.STV-380", "Dmr.SKS", "Rifle.AK-103", "Rifle.AK-104"],
+			"/Game/Blueprints/InventorySystem/Presets/Container/AI/VLF/DA_Inventory_AI_Sniper_VLF": ["Dmr.Norinco M305", "Rifle.FN FAL"]
 		}
 	}
 }
