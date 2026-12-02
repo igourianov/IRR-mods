@@ -1,3 +1,6 @@
+# 2.10.325
+* re-enabled sprint cancels crouch for 1.4.0.5 hotfix: sprinting while crouched and moving stands you up into a full sprint
+
 # 2.10.324
 * removed the fix for Cancel on the keybind conflict dialog, since the game fixed it in 1.4.0.5
 * disabled sprint crouch override feature as 1.4.0.5 broke core abilities in several ways - will wait for next patch to fix or remove it

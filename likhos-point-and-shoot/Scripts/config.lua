@@ -8,11 +8,10 @@ return {
 	enabled = true,
 
 	-- Longest press that counts as a tap, milliseconds. A longer press is a hold.
-	-- Used by Flashlight, Smart Heal, Hold Breath, Switch Fire Mode (Tap/Hold), Smart Grenade, Smart Fire Mode and Adrenaline/Food.
 	tap_ms = 250,
 
-	-- Longest gap after a tap for a second press to count as a double tap, milliseconds. Used by Smart Grenade and Smart Fire Mode.
-	-- A single tap waits out this window, so a higher value delays every frag and every switch to semi.
+	-- Longest gap after a tap for a second press to count as a double tap, milliseconds.
+	-- On a key that also takes a double tap, a single tap waits out this window, so a higher value delays the tap's action.
 	double_tap_ms = 200,
 
 	-- Point aim turns on the weapon's tactical device and turns it off when it ends: IR light and laser under NVG, visible laser otherwise.
@@ -27,9 +26,9 @@ return {
 	-- Needs auto low ready on in the gameplay settings. Set false for the game's own auto low ready.
 	low_ready_default = true,
 
-	-- Sprint while crouched and moving stands up into a full sprint. Run keeps the crouch walk.
-	-- Set false to stay crouched on Sprint.
-	sprint_cancels_crouch = false,
+	-- Crouched and moving, sprint stands up into a full sprint: double tap Run with toggle run off, hold Run with toggle run on.
+	-- Other Run input keeps the crouch walk. Set false to stay crouched.
+	sprint_cancels_crouch = true,
 
 	-- Quest objective markers get a colored ring and show from farther away: bomb and bug placement spots, mission phones, quest items, mission boxes and delivery boxes.
 	-- Every interaction marker shows through walls within its range, and F reaches it through them.

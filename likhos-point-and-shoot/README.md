@@ -25,6 +25,7 @@ Items used from anywhere in the inventory unless noted.
 ## Movement and stance
 
 - **Low ready by default:** the gun lowers as soon as aiming, sprinting, firing or any other action ends, instead of after vanilla's 10 second delay. Reloading and interacting keep it lowered. Turn on auto low ready in the gameplay settings to use it.
+- **Sprint cancels crouch:** crouched and moving, sprint stands you up into a full sprint
 
 ## Interaction
 

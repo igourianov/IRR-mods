@@ -106,6 +106,10 @@ Hold: consume food/drink.]],
 		name = "IA_HoldBreath",
 		vanilla = true,
 	},
+	{
+		name = "IA_Run",
+		vanilla = true,
+	},
 }
 
 local function action_name(mapping)
