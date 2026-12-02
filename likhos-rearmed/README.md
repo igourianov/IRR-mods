@@ -99,10 +99,9 @@ The mod replaces these game files:
 
 It conflicts with any other mod that replaces those files, and it needs an update after every game patch that changes them.
 
-In co-op, every player needs the same version of the mod. The game refuses a player whose item tags differ from the host's, and the mod changes weapon tags when it moves weapons between classes.
-
 ## Known issues
 
+* In co-op, every player needs the same version of the mod. The game refuses a player whose item tags differ from the host's, and the mod changes weapon tags when it moves weapons between classes.
 * Vendor/Gunsmith screen shows Rattler as 0/30 ammo. Run the `ResetVendor` console command to fix.
 * Some devices are misnamed in the vanilla game. E.g. `P90 flash hider` is actually a muzzle brake / compensator. This mod only changes stats, not names.
 * Vanilla does a simple sum of ergonomics and recoil stats when multiple muzzle devices are equipped (e.g. a suppressor over a muzzle brake). The mod works around it for recoil, since a suppressor cancels its mount's recoil bonus, but ergonomics still add up.

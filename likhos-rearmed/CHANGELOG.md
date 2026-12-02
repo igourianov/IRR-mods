@@ -1,4 +1,4 @@
-# Unreleased
+# 2.2.108
 * rebuilt for game patch 1.4.0.5
 * the Rattler's 300 BLK conversion now follows the vanilla Honey Badger's setup, so the pak no longer adds its own mag well class
 
