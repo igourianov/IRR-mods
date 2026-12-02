@@ -53,7 +53,7 @@ General findings about modding Incursion Red River that apply beyond one piece o
 	- The vendor search still finds it by its real name.
 	- The `ResetVendor` console command doesn't change any of this.
 - A tag ini under `Test_C/Config/Tags/` in a mod pak registers nothing in the packaged game.
-- `Test_C/Config/DefaultGameplayTags.ini` in a mod pak replaces the game's whole file. Two paks that each carry it conflict, and the one that loads last decides which tags exist. `likhos-rearmed` ships it.
+- `Test_C/Config/DefaultGameplayTags.ini` in a mod pak replaces the game's whole file. Two paks that each carry it conflict, and the one that loads last decides which tags exist. `likhos-rebalance` ships it.
 
 ## Items
 

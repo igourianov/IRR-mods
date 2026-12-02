@@ -11,7 +11,7 @@
 	Needs repak and UAssetGUI in tools\ (build.ps1 fetches them on the first pak build) and the game's usmap in the UE4SS folder.
 
 .EXAMPLE
-	.\tools\gunsmith\gunsmith.ps1                        # every weapon with likhos-rearmed's edits
+	.\tools\gunsmith\gunsmith.ps1                        # every weapon with likhos-rebalance's edits
 	.\tools\gunsmith\gunsmith.ps1 -Class Rifle, Smg      # by weapon class, after reclass.json
 	.\tools\gunsmith\gunsmith.ps1 '*AK*' -Detail         # the parts of each build
 	.\tools\gunsmith\gunsmith.ps1 -Vanilla               # the game's own values
@@ -24,7 +24,7 @@ param(
 	[string[]] $Class,
 	# Attachment categories a build holds at most one of, overriding gunsmith.json. An empty string allows any number.
 	[string[]] $Unique,
-	[string] $Mod = 'likhos-rearmed',
+	[string] $Mod = 'likhos-rebalance',
 	[switch] $Vanilla,
 	[switch] $Detail,
 	[switch] $Refresh,
