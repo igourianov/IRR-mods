@@ -333,12 +333,17 @@ foreach ($it in $items.Values) {
 	foreach ($s in $it.Slots) {
 		$tags = Get-SlotTags $s
 		$blocked = @($ignore[$it.Id])
-		$children = @($tags | Select-Object -Unique | Where-Object { $_ -ne $it.Tag -and $_ -notin $it.Conflicts } | Where-Object {
+		$candidates = @($tags | Select-Object -Unique | Where-Object { $_ -ne $it.Tag -and $_ -notin $it.Conflicts } | Where-Object {
 			$t = $_; -not @($blocked | Where-Object { $t -like $_ }).Count
-		} | ForEach-Object { $byTag[$_] } | Where-Object { $_ -and $_.Category -ne 'Weapon' -and $_.Category -notin $skip })
+		} | ForEach-Object { $byTag[$_] } | Where-Object { $_ -and $_.Category -ne 'Weapon' })
+		$children = @($candidates | Where-Object Category -notin $skip)
+		# A weapon's only mag is in every build, so its ergonomics counts, e.g. the LAMG box's penalty that the LAMG's base offsets.
+		$mags = @($candidates | Where-Object Category -eq 'Mag')
+		$onlyMag = $mags.Count -eq 1 -and 'Mag' -in $skip
+		if ($onlyMag) { $children += $mags }
 		$s | Add-Member Children $children
 		$mustFill = @($required) + @($cfg.requiredSlots.($it.Id))
-		$s | Add-Member Required ([bool] @($children | Where-Object Category -in $mustFill).Count)
+		$s | Add-Member Required ($onlyMag -or [bool] @($children | Where-Object Category -in $mustFill).Count)
 	}
 }
 

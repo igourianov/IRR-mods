@@ -17,7 +17,7 @@ Rebalances weapons and attachments and moves some weapons to a weapon class that
 
 ## Recoil and ergonomics
 
-Each attachment type and weapon group has its own role instead of one do-all pick. Weapon figures are for fully built weapons.
+Each attachment type and weapon group has its own role instead of one do-all pick.
 
 ### Attachments
 
@@ -27,6 +27,8 @@ Each attachment type and weapon group has its own role instead of one do-all pic
 * Stocks are rescaled by build. Lightweight and skeletonized stocks give the most ergonomics and the least recoil reduction, heavy padded stocks the opposite. AR, MCX/MPX, AK and FAL stocks follow this scale, with MCX, MPX and FAL on the AR scale.
 * Buffer tubes, the SKS SAGE and M14 Troy SASS chassis and the QBZ-97 cheek rest lose their recoil bonuses, since they stacked with the stock mounted on them. Buffer tubes also lose some ergonomics. The cheek rest keeps its ergonomics.
 * The Stark SE3 loses ergonomics and the Troy Modular Combat Grip loses recoil reduction, so no foregrip beats the others on every stat.
+* Mags trade capacity for handling. A standard mag is neutral, short mags handle better and extended mags and drums cost more the bigger they are. A weapon's only mag is neutral.
+* Red dots handle better than iron sights. Magnified, hybrid and thermal sights cost more the bigger they are.
 
 ### Weapons
 
@@ -61,6 +63,8 @@ The mod replaces these game files:
   - Every muzzle device except the AUG RAT Worx adapter, the M14 National Match brake and the AS VAL and VSS integral suppressors
   - Buffer tubes, AR, MCX, AK and FAL stocks, the SKS SAGE and M14 Troy SASS chassis and the QBZ-97 cheek rest
   - The Stark SE3 and Troy Modular Combat Grip foregrips
+  - Every rifle, SMG, DMR and LMG mag except the AUG 30 round mag, and the QSZ-92 mag
+  - Every sight except iron sights and the CQ carry handle
 - The item definitions of these weapons (`ID_*` under `Items/Weapons`): AK-74M, AK-12, AK-105, AK-101, AK-102, AKS-74, AK-103, AK-104, M4A1, MCX Virtus, CQ, QBZ-97, AUG A3, SCAR-L, STV-380, MK-47, SKS, FAL, M14, SCAR-H, SR-25, Galil ACE, M305, RFB, SVDS, AKS-74U, PP-19 Vityaz, P90, MPX, Vector, MP5, MP5K, MP5SD, Honey Badger, KAC LAMG, RPK-74, RIA VR80, AS VAL and VSS
 
 It conflicts with any other mod that replaces those files, and it needs an update after every game patch that changes them.
@@ -71,3 +75,4 @@ It conflicts with any other mod that replaces those files, and it needs an updat
 * Vendor/Gunsmith screen shows Rattler as 0/30 ammo. Run the `ResetVendor` console command to fix.
 * Some devices are misnamed in the vanilla game. E.g. `P90 flash hider` is actually a muzzle brake / compensator. This mod only changes stats, not names.
 * Vanilla does a simple sum of ergonomics and recoil stats when multiple muzzle devices are equipped (e.g. a suppressor over a muzzle brake). The mod works around it for recoil, since a suppressor cancels its mount's recoil bonus, but ergonomics still add up.
+* Red dots on offset rails add their bonus on top of the main sight's, so a build with several red dots handles better than intended.

@@ -9,7 +9,7 @@
 	The old tag leaves the tag list and a redirect maps it to the new one. The engine applies redirects when it loads cooked assets and saves, so every item definition, loadout and preset that names the old tag follows.
 	Then stages a renamed copy of every cooked asset listed in clone.json, e.g. a slot class with one of its tags renamed.
 	Then it extracts every cooked asset listed in retarget.json and points its references to one asset at another, e.g. a weapon preset's mag from the 5.56 mag preset to the 300 BLK one.
-	Then it extracts every item definition listed in stats.json and sets its stat values, e.g. the 7.62x39 HP round's damage or the adrenaline injector's stamina recovery. A definition also listed in retarget.json gets its retarget here, since both stages write the same file.
+	Then it extracts every item definition listed in stats.json and sets its stat values, e.g. the 7.62x39 HP round's damage or the adrenaline injector's stamina recovery. An Ergonomics stat the definition doesn't carry yet is added, e.g. a red dot's. A definition also listed in retarget.json gets its retarget here, since both stages write the same file.
 	Then it extracts every asset listed in supported.json and sets the tags a slot or supported-items list accepts, e.g. which muzzle devices a 5.56 barrel takes or which rounds a weapon's chamber and mag well take. An asset also listed in stats.json gets them in the stats stage.
 	Then it extracts every NPC loadout preset listed in loadouts.json and sets the weapon pool it picks from: the part of its faction's weighted pool that the preset selects.
 	Then it extracts every loot container preset listed in loot.json and sets its loot generation settings, e.g. how many ammo stacks an ammo box holds.
@@ -293,14 +293,76 @@ for ($n = 0; $n -lt $entries.Count; $n++) {
 # ---------------------------------------------------------------- stats
 # An item definition's ItemStats entry holds the value and references a stat object exported by the same asset. Only the stat object's class tells entries apart, since their order differs between items.
 function Find-Stat {
-	param([string] $Name)
+	param([string] $Name, [switch] $Add)
 	$class = "U_${Name}_C"
 	$found = @($items | Where-Object {
 		$config = ($_.Value | Where-Object Name -eq 'StatItemConfig').Value
 		$config -gt 0 -and $data.Imports[-1 - $exports[$config - 1].ClassIndex].ObjectName -eq $class
 	})
+	if ($Add -and -not $found.Count) { return Add-Stat $Name }
 	if ($found.Count -ne 1) { Write-Error "$asset has $($found.Count) $class stat entries, expected one." }
 	$found[0]
+}
+
+# A definition without a stat has no ItemStats entry for it, not a zero one, e.g. a red dot's Ergonomics.
+# The new entry and its stat object copy the definition's Weight ones, which every item carries with the additive shape Ergonomics has too. A stat with another shape (e.g. SightingRange's Base) needs its own source.
+function Add-Stat {
+	param([string] $Name)
+	if ($Name -ne 'Ergonomics') { Write-Error "$asset has no $Name stat entry, and only Ergonomics can be added." }
+	$class = "U_${Name}_C"
+	$copy = { param($Object) $Object | ConvertTo-Json -Depth 100 | ConvertFrom-Json }
+	$weight = Find-Stat 'Weight'
+	$source = $exports[($weight.Value | Where-Object Name -eq 'StatItemConfig').Value - 1]
+	$sourceClass = $data.Imports[-1 - $source.ClassIndex]
+	$sourcePackage = $data.Imports[-1 - $sourceClass.OuterIndex]
+	# Every stat class lives next to U_Weight.
+	$package = ($sourcePackage.ObjectName -replace '/[^/]+$', '') + "/U_$Name"
+	Find-GamePak "$(Get-AssetPath $package).uasset" | Out-Null
+
+	$import = & $copy $sourcePackage
+	$import.ObjectName = $package
+	$data.Imports = @($data.Imports) + $import
+	$packageIndex = -$data.Imports.Count
+	$import = & $copy $sourceClass
+	$import.ObjectName = $class
+	$import.OuterIndex = $packageIndex
+	$data.Imports = @($data.Imports) + $import
+	$classIndex = -$data.Imports.Count
+	$import = & $copy $data.Imports[-1 - $source.TemplateIndex]
+	$import.ObjectName = "Default__$class"
+	$import.OuterIndex = $packageIndex
+	$import.ClassPackage = $package
+	$import.ClassName = $class
+	$data.Imports = @($data.Imports) + $import
+	$templateIndex = -$data.Imports.Count
+	foreach ($name in $package, $class, "Default__$class") { if ($data.NameMap -notcontains $name) { $data.NameMap += $name } }
+
+	# The stat object keeps every value of its class's default object, so it has no properties of its own.
+	$export = & $copy $source
+	$export.ObjectName = "${class}_0"
+	$export.ClassIndex = $classIndex
+	$export.TemplateIndex = $templateIndex
+	$export.Data = @()
+	$export.SerializationBeforeCreateDependencies = @($classIndex, $templateIndex)
+	$data.Exports = @($data.Exports) + $export
+	$script:exports = $data.Exports
+	$data.DependsMap = @($data.DependsMap) + , @()
+	$data.Generations[0].ExportCount = $data.Exports.Count
+	$data.Generations[0].NameCount = $data.NameMap.Count
+	# A definition is created after the subobjects its ItemStats reference.
+	$definition = $exports[$export.OuterIndex - 1]
+	$definition.CreateBeforeSerializationDependencies = @($definition.CreateBeforeSerializationDependencies) + $exports.Count
+
+	$entry = & $copy $weight
+	($entry.Value | Where-Object Name -eq 'StatItemConfig').Value = $exports.Count
+	($entry.Value | Where-Object Name -eq 'Value').Value = 0
+	$property = $definition.Data | Where-Object Name -eq 'ItemStats'
+	# Array elements are named by index.
+	$entry.Name = "$(@($property.Value).Count)"
+	$property.Value = @($property.Value) + $entry
+	$script:items = @($property.Value)
+	Write-Host "  $(($asset -split '/')[-1]): added $class"
+	$entry
 }
 
 # Some values aren't ItemStats values. They live on the effect object that the stat object's StatEffect points at, exported by the same asset.
@@ -440,7 +502,7 @@ for ($n = 0; $n -lt $entries.Count; $n++) {
 			$influence = Get-EffectProperty (Find-StatEffect 'StaminaBoost') 'StaminaBoost' 'Influence'
 			$property = @($influence.Value | Where-Object Name -eq $stat.Name)
 		} else {
-			$property = @((Find-Stat $stat.Name).Value | Where-Object Name -eq 'Value')
+			$property = @((Find-Stat $stat.Name -Add).Value | Where-Object Name -eq 'Value')
 		}
 		if ($property.Count -ne 1 -or $property[0].'$type' -notlike 'UAssetAPI.PropertyTypes.Objects.FloatPropertyData,*') { Write-Error "$asset's $($stat.Name) has no float value." }
 

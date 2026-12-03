@@ -211,6 +211,272 @@
 	"/Game/Blueprints/InventorySystem/Items/Attachments/Foregrip/Troy_Modular_Combat_Grip/ID_Troy_Modular_Combat_Grip": {
 		"Recoil": -6
 	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/AK_545x39_Bakelite_30rnd/ID_AK_545x39_Bakelite_30rnd": {
+		"Ergonomics": -1,
+		"Weight": 0.25
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/ProMag_545x39_30rd/ID_AK_545x39_PS_30rnd": {
+		"Ergonomics": 0
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/AK-12_545x39_Polymer_30Rnd/ID_AK-12_545x39_Polymer_30Rnd": {
+		"Ergonomics": 1,
+		"Weight": 0.2
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/AK_545x39_Polymer_45Rnd/ID_AK_545x39_Polymer_45Rnd": {
+		"Ergonomics": -7
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/AK_545x39_60rnd/ID_AK_545x39_60rnd": {
+		"Ergonomics": -12
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/AK_545x39_Drum_95rnd/ID_AK_545x39_Drum_95rnd": {
+		"Ergonomics": -18
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/AK_556x45_Black_30rnd/ID_AK_556x45_Black_30rnd": {
+		"Ergonomics": -0.5,
+		"Weight": 0.15
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/AK_Molot_556x45_45Rnd/ID_AK_Molot_556x45_45Rnd": {
+		"Ergonomics": -7
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/AK_762x39_Star_20Rnd/ID_AK_762x39_Star_20Rnd": {
+		"Ergonomics": 3
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/AK_762x39_Bakelite_30rnd/ID_AK_762x39_Bakelite_30rnd": {
+		"Ergonomics": -1,
+		"Weight": 0.25
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/Z111_762x39_30Rnd/ID_Z111_762x39_30Rnd": {
+		"Ergonomics": 0
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/AK_Magpul_PMAG_GEN_M3_762x39_30Rnd/ID_AK_Magpul_PMAG_GEN_M3_762x39_30Rnd": {
+		"Ergonomics": 1,
+		"Weight": 0.2
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/AK_Molot_Arms_762x39_75Rnd/ID_AK_Molot_Arms_762x39_75Rnd": {
+		"Ergonomics": -19,
+		"Weight": 0.6
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/AR-15_Colt_A2_Stanag_556x45_20Rnd/ID_AR-15_Colt_A2_Stanag_556x45_20Rnd": {
+		"Ergonomics": 3,
+		"Weight": 0.1
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/AR-15_Colt_A2_Stanag_556x45_30Rnd/ID_AR-15_Colt_A2_Stanag_556x45_30Rnd": {
+		"Ergonomics": 0
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/SCAR-L_556x45_30rnd/ID_SCAR-L_556x45_30rnd": {
+		"Ergonomics": -0.5
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/AR-15_SureFire_MAG5_Stanag_556x45_60Rnd/ID_AR-15_SureFire_MAG5_Stanag_556x45_60Rnd": {
+		"Ergonomics": -12,
+		"Weight": 0.2
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/AR-15_MagPul_PMAG_556x45_60rnd/ID_AR-15_MagPul_PMAG_556x45_60rnd": {
+		"Ergonomics": -13,
+		"Weight": 0.6
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/AUG_556x45_42rnd/ID_AUG_556x45_42rnd": {
+		"Ergonomics": -6
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/SKS_Standard_762x39_10rnd/ID_SKS_Standard_762x39_10rnd": {
+		"Ergonomics": 5
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/SKS_Tapco_762x39_20rnd/ID_SKS_Tapco_762x39_20rnd": {
+		"Ergonomics": -5,
+		"Weight": 0.15
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/SKS_Star_762x39_20rnd/ID_SKS_Star_762x39_20rnd": {
+		"Ergonomics": 1,
+		"Weight": 0.2
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/MP5_KCI_9x19_20Rnd/ID_MP5_KCI_9x19_20Rnd": {
+		"Ergonomics": 2.5,
+		"Weight": 0.15
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/HK_MP5_9x19_30rnd/ID_HK_MP5_9x19_30rnd": {
+		"Ergonomics": -0.5
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/MP5_X-Products_X-5_9x19_50Rnd/ID_MP5_X-Products_X-5_9x19_50Rnd": {
+		"Ergonomics": -12.5
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/MPX_9x19_25Rnd/ID_MPX_9x19_25Rnd": {
+		"Ergonomics": 2.5
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/MPX_9x19_35Rnd/ID_MPX_9x19_35Rnd": {
+		"Ergonomics": -3,
+		"Weight": 0.15
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/MPX_F5_9x19_50Rnd/ID_MPX_F5_9x19_50Rnd": {
+		"Ergonomics": -13,
+		"Weight": 0.7
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/PP-19_9x19_30rnd/ID_PP-19_9x19_30rnd": {
+		"Ergonomics": 0
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/PP-19_F5MFG_9mm_50Rnd/ID_PP-19_F5MFG_9mm_50Rnd": {
+		"Ergonomics": -12.5
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/KRISS_Vector_45ACP_13Rnd/ID_KRISS_Vector_45ACP_13Rnd": {
+		"Ergonomics": 5,
+		"Weight": 0.1
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/KRISS_Vector_45ACP_30rnd/ID_KRISS_Vector_45ACP_30rnd": {
+		"Ergonomics": -0.5,
+		"Weight": 0.2
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/VAL_9x39_Plum_10Rnd/ID_VAL_9x39_Plum_10Rnd": {
+		"Ergonomics": 5
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/VAL_9x39_Plum_20Rnd/ID_VAL_9x39_Plum_20Rnd": {
+		"Ergonomics": -0.5
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/FAL_762x51_20rnd/ID_FAL_762x51_20rnd": {
+		"Ergonomics": 4
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/FAL_762x51_30rnd/ID_FAL_762x51_30rnd": {
+		"Ergonomics": 0
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/FAL_762x51_50rnd/ID_FAL_762x51_50rnd": {
+		"Ergonomics": -18
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/M14_Standard_762x51_10Rnd/ID_M14_Standard_762x51_10Rnd": {
+		"Ergonomics": 4
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/M14_Standard_762x51_20Rnd/ID_M14_Standard_762x51_20Rnd": {
+		"Ergonomics": -0.5,
+		"Weight": 0.2
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/M14_X-Products_X-14_Drum_762x51_50Rnd/ID_M14_X-Products_X-14_Drum_762x51_50Rnd": {
+		"Ergonomics": -19,
+		"Weight": 1.1
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/AR-10_762x51_Stanag_20Rnd/ID_AR-10_762x51_Stanag_20Rnd": {
+		"Ergonomics": -1
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/Magpul_PMAG_20_LR_SR_762x51_20Rnd/ID_Magpul_PMAG_20_LR_SR_762x51_20Rnd": {
+		"Ergonomics": 0,
+		"Weight": 0.15
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/AR-10_X-Products_X-25_762x51_50Rnd/ID_AR-10_X-Products_X-25_762x51_50Rnd": {
+		"Ergonomics": -19,
+		"Weight": 1.15
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/SVD_762x54_10rnd/ID_SVD_762x54_10rnd": {
+		"Ergonomics": 0
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/SCAR_H_762x51_20rnd/ID_SCAR-H_762x51_20rnd": {
+		"Ergonomics": 0,
+		"Weight": 0.25
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/P90_57x28_50rnd/ID_P90_57x28_50rnd": {
+		"Ergonomics": 0,
+		"Weight": 0.15
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/LAMG_Box_556x45_150Rnd/ID_LAMG_Box_556x45_150Rnd": {
+		"Ergonomics": -25
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/QSZ-92_9x19_15Rnd/ID_QSZ-92_9x19_15Rnd": {
+		"Ergonomics": 0
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/Trijicon_RMR_Miniature_Reflex_Sight/ID_Trijicon_RMR_Miniature_Reflex_Sight": {
+		"Ergonomics": 5,
+		"Weight": 0.05
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/Aimpoint_ACRO_P2_Reflex_Sight/ID_Aimpoint_ACRO_P2_Reflex_Sight": {
+		"Ergonomics": 5,
+		"Weight": 0.05
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/Leupold_DeltaPoint_Reflex_Sight/ID_Leupold_DeltaPoint_Reflex_Sight": {
+		"Ergonomics": 5,
+		"Weight": 0.05
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/Aimpoint_Micro_T1_Sight/ID_Aimpoint_Micro_T1_Sight": {
+		"Ergonomics": 5,
+		"Weight": 0.1
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/Zenitco_BelOMO_PK-06_Reflex_Sight/ID_Zenitco_BelOMO_PK-06_Reflex_Sight": {
+		"Ergonomics": 5,
+		"Weight": 0.1
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/Trijicon_MRO_Reflex_Sight/ID_Trijicon_MRO_Reflex_Sight": {
+		"Ergonomics": 5,
+		"Weight": 0.1
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/OKP-77_Reflex_Sight/ID_OKP-77_Reflex_Sight": {
+		"Ergonomics": 4.5
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/Leupold_Carbine_Optic_Reflex_Sight/ID_Leupold_Carbine_Optic_Reflex_Sight": {
+		"Ergonomics": 4.5,
+		"Weight": 0.25
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/OKP-7_Reflex_Sight/ID_OKP-7_Reflex_Sight": {
+		"Ergonomics": 4
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/EOTECH_EXPS3_Holographic_Sight/ID_EOTECH_EXPS3_Holographic_Sight": {
+		"Ergonomics": 4,
+		"Weight": 0.3
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/Vortex_RAZOR_AMG_UH-1_Gen_II_Sight/ID_Vortex_RAZOR_AMG_UH-1_Gen_II_Sight": {
+		"Ergonomics": 4,
+		"Weight": 0.35
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/Trijicon_SkeetIR_1x_Thermal_Scope/ID_Trijicon_SkeetIR_1x_Thermal_Scope": {
+		"Ergonomics": -3,
+		"Weight": 0.25
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/EOTECH_HHS-1_Hybrid_Sight/ID_EOTECH_HHS-1_Hybrid_Sight": {
+		"Ergonomics": -4,
+		"Weight": 0.55
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/EOTech_CNVDT_1x_Thermal_Scope/ID_EOTECH_CNVDT_1x_Thermal_Scope": {
+		"Ergonomics": -4,
+		"Weight": 0.6
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/Hensoldt_Wetzlar_Fero-Z_4x24_Scope/ID_Hensoldt_Wetzlar_Fero-Z_4x24_Scope": {
+		"Ergonomics": -5
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/QBZ-97_Y-MA-95-1-600_3x_Scope/ID_QBZ-97_Y-MA-95-1-600_3x_Scope": {
+		"Ergonomics": -5
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/Leupold_HAMR_4x24_Hybrid_Scope/ID_Leupold_HAMR_4x24_Hybrid_Scope": {
+		"Ergonomics": -5,
+		"Weight": 0.35
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/SIG_Sauer_BRAVO4_4x30_Scope/ID_SIG_Sauer_BRAVO4_4x30_Scope": {
+		"Ergonomics": -5.5,
+		"Weight": 0.4
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/Trijicon_ACOG_4x24_Scope/ID_Trijicon_ACOG_4x24_Scope": {
+		"Ergonomics": -5.5,
+		"Weight": 0.4
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/PSO-1_4x24_Scope/ID_PSO-1_4x24_Scope": {
+		"Ergonomics": -6,
+		"Weight": 0.6
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/Elcan_SpecterDR_1x-4x_Scope/ID_Elcan_SpecterDR_1x-4x_Scope": {
+		"Ergonomics": -6,
+		"Weight": 0.65
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/EOTECH_Vudu_1-6x_Scope/ID_EOTECH_Vudu_1-6x_Scope": {
+		"Ergonomics": -8,
+		"Weight": 0.55
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/Schmidt_and_Bender_1-8x24_PM_II_ShortDot_Scope/ID_Schmidt_and_Bender_1-8x24_PM_II_ShortDot_Scope": {
+		"Ergonomics": -8,
+		"Weight": 0.65
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/Elcan_SpecterDR_15x_6x_Scope/ID_Elcan_SpecterDR_15x_6x_Scope": {
+		"Ergonomics": -8.5,
+		"Weight": 0.7
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/Trijicon_ACOG_6x48_Scope/ID_Trijicon_ACOG_6x48_Scope": {
+		"Ergonomics": -9,
+		"Weight": 1.05
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/Nightforce_ATACR_4-16x42_Scope/ID_Nightforce_ATACR_4-16x42_Scope": {
+		"Ergonomics": -12,
+		"Weight": 0.85
+	},
 	"/Game/Blueprints/InventorySystem/Items/Attachments/Stock/AR-15_PWS_Enhanced_Buffertube/ID_AR-15_PWS_Enhanced_Buffertube": {
 		"Recoil": 0,
 		"Ergonomics": 0
@@ -446,7 +712,8 @@
 		"Ergonomics": 63
 	},
 	"/Game/Blueprints/InventorySystem/Items/Weapons/Lmg/KAC_LAMG/ID_KAC_LAMG": {
-		"Recoil": 48
+		"Recoil": 48,
+		"Ergonomics": 59
 	},
 	"/Game/Blueprints/InventorySystem/Items/Weapons/Lmg/RPK-74/ID_RPK-74": {
 		"Recoil": 53,

@@ -1,6 +1,6 @@
 {
-	"//": "Attachment categories (folders under Items/Attachments) that carry no recoil or ergonomics worth searching.",
-	"skip": ["Sight", "Tactical", "Mag"],
+	"//": "Attachment categories (folders under Items/Attachments) left out of the search. A weapon's only mag is still mounted, since every build carries it.",
+	"skip": ["Tactical", "Mag"],
 	"//2": "A slot holding one of these categories can't stay empty.",
 	"required": ["Barrel"],
 	"//6": "Per weapon, categories its own slots can't leave empty. The AS VAL and VSS don't work without their integral suppressor.",
@@ -8,8 +8,8 @@
 		"ID_AS_Val": ["Muzzle"],
 		"ID_VSS_Vintorez": ["Muzzle"]
 	},
-	"//5": "Categories a build holds at most one of. The slot data lets a foregrip sit on every M-LOK side rail, but the game allows only one.",
-	"unique": ["Foregrip"],
+	"//5": "Categories a build holds at most one of. The slot data lets a foregrip sit on every M-LOK side rail, but the game allows only one. Red dots on offset rails may stack their ergonomics in game, but a build is counted with one sight.",
+	"unique": ["Foregrip", "Sight"],
 	"//3": "Game bugs left out of the search: item -> tags its slots accept by mistake. Wildcards allowed.",
 	"//4": "The KAC QDC eliminator takes the whole 5.56 muzzle list, so a second flash hider stacks on the first.",
 	"ignore": {
