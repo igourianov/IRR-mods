@@ -1,10 +1,8 @@
 # Unreleased
-* Rearmed now holds the NPC loadouts only. The other changes moved into their own mods:
-  * Likho's Rebalance: weapon classes, weapon and attachment recoil and ergonomics, the Rattler's 300 BLK conversion and 7.62x39 HP bleed chance
-  * Likho's Refill: ammo box and med box loot
-  * Likho's TacMed: adrenaline stamina boost
-* install all four mods to keep every change the earlier versions made
-* the NPC loadouts work with or without Likho's Rebalance
+* This mod is split into several thematic mods:
+* Likho's Rebalance: weapon classes, weapon and attachment recoil and ergonomics, and ammo changes
+* Likho's TacMed: adrenaline stamina boost and med box loot
+* Likho's Rearmed now holds the NPC loadouts and ammo box loot
 
 # 2.2.108
 * rebuilt for game patch 1.4.0.5
