@@ -21,6 +21,9 @@ General findings about modding Incursion Red River that apply beyond one piece o
 - Parallel UAssetGUI instances given the same usmap name often skip it silently. They exit 0 with every export left as `RawExport`, so each instance gets its own copy.
 - `fromjson` doesn't add names to the name map. When the JSON uses a name that isn't in the map, it exits 0 and writes no file, so every new name has to be added to the map by hand.
 - UAssetGUI is a GUI executable. The call operator doesn't wait for it, so it runs through `Start-Process -PassThru`, and its `ExitCode` reads null unless a handle was taken while it ran.
+- Checked on 1.4.0.5 (Steam build 27091646), 2026-12-03: `tojson` on the open world levels `LVL_Quarry`, `LVL_Delta` and `LVL_Outskirts` (`.uexp` of 367, 428 and 216 MB) exits 0 and writes no file. `LVL_Bunker` (`.uexp` of 77 MB) converts, to 552 MB of JSON.
+- `UAssetGUI.exe` is a .NET single-file bundle (manifest v6, entries deflate compressed) that holds `UAssetAPI.dll`, `Newtonsoft.Json.dll` and `ZstdSharp.dll`. A .NET 8 console app that references those three, extracted from the bundle, loads the open world levels with the usmap through `new UAsset(path, EngineVersion.VER_UE5_6, new Usmap(usmapPath))`.
+- In `LVL_Bunker`, the placed `BP_LootContainer_MedBox_01_C` and `_02_C` actors stay `RawExport` with the usmap, while their components and other placed Blueprint actors, such as `BP_LevelTrigger_Zone_C`, parse.
 
 ### Asset structure
 
@@ -66,7 +69,98 @@ General findings about modding Incursion Red River that apply beyond one piece o
 - The vendor reads `DT_Vendor_Old` (`/Game/Blueprints/InventorySystem/Vendor/`, `pakchunk6`) through `DA_VendorSettings`. `DefaultGame.ini` names a `DT_Vendor1` that no pak holds.
 - A row (`IRRVendorDefaultItem`) is keyed by the name in the item's culture invariant `ItemAppearance.VendorRow` text (`VendorComponent:GetVendorRowFromItemDefinition`). It holds `ItemData.ItemDefinition`, `ItemRarityTag`, stock counts and restock rate, `FactionAvailability` (faction tag, `RequiredLoyaltyLevel`) and `MarketAvailability` (`DefaultMarketPrice`, black market price, sell flags).
 - The table has rows that log an `invalid row 'None'` DataTable warning in the vanilla game too.
+- Medical rows, checked on 1.4.0.5 (Steam build 27091646), 2026-12-03. `ID_Health_Injector` has no row.
+
+	| Item definition | `ItemRarityTag` | `FactionAvailability` | `RequiredLoyaltyLevel` |
+	|---|---|---|---|
+	| `ID_Bandage` | Tier 1 | GREYFOR | 0 |
+	| `ID_Improv_Splint` | Tier 1 | GREYFOR | 0 |
+	| `ID_Painkiller` | Tier 1 | BLUEFOR | 0 |
+	| `ID_Compression_Bandage` | Tier 1 | BLUEFOR | 0 |
+	| `ID_Saline_IV` | Tier 1 | BLUEFOR | 0 |
+	| `ID_Aluminium_Splint` | Tier 2 | BLUEFOR | 25 |
+	| `ID_CAT_Tourniquet` | Tier 2 | BLUEFOR | 25 |
+	| `ID_IFAK` | Tier 2 | BLUEFOR | 25 |
+	| `ID_Blood_IV` | Tier 2 | BLUEFOR | 25 |
+	| `ID_MFAK` | Tier 3 | BLUEFOR | 50 |
+	| `ID_Adrenaline_Injector` | Tier 1 | OPFOR | 0 |
+	| `ID_Morphine_Injector` | Tier 2 | OPFOR | 25 |
+	| `ID_Revive_Syringe` | Tier 2 | OPFOR | 25 |
 - A pak mod that adds a vendor item replaces the whole table. It then conflicts with any other mod that replaces it, and it needs a rebuild after every game patch.
+
+## Maps
+
+Checked on 1.4.0.5 (Steam build 27091646), 2026-12-03.
+
+- Each map has a data asset `MD_<Map>` in `/Game/Blueprints/MissionSystem/DataAssets/Maps/` (`pakchunk0`). It holds `MapTag`, `Faction`, `Difficulty`, `Level` and `LevelName`, weather and infill locations, and no loot settings.
+- `MD_*.Faction`: Bunker GREYFOR, Quarry BLUEFOR, Outskirts BLUEFOR, Delta OPFOR.
+- Bunker is a single level, `/Game/Maps/Testing/LVL_Bunker` (`pakchunk0`).
+- Quarry, Delta and Outskirts are World Partition levels in `/Game/Maps/Gameplay/` (`pakchunk1`, `pakchunk2` and `pakchunk4`), each with a `_Generated_` folder of cells. Their loot containers, `BP_IRRLevelManager_C` and `BP_LevelTrigger_Zone_C` actors are in the persistent `LVL_<Map>.umap`. No cell names a med box or the level manager.
+
+## Loot
+
+Checked on 1.4.0.5 (Steam build 27091646), 2026-12-03.
+
+### Container presets
+
+- A loot container preset (`/Game/Blueprints/InventorySystem/Presets/Container/Final/DA_LootContainer_*`, `pakchunk6`) has `ContainerTags` and `ContainerSlots`. A slot's `LootSettings` references a `LootGenerationSettings` export of the same asset.
+- `LootGenerationSettings` in the med box presets sets `bUseCurve`, `ItemCountChanceCurve`, `MinGeneratedItems`, `MaxGeneratedItems`, `ItemTypeSpawnWeights` (tag to float), `RaritySpawnWeights` (rarity tag to float) and `LootConditions`, which references a `LootCondition_DuplicatePolicy` export.
+- The presets also hold `DefaultItemsContainers_LEGACY`, with `RandomItemParameters` that name single items in `ItemSpawnChances`.
+- `DA_LootContainer_MedBox_01` and `_02` have `ContainerTags` `Loot.Container.Medical`.
+- The med box actors `BP_LootContainer_MedBox_01` and `_02` are in `/Game/Environment/Blueprints/Gameplay/LootContainers/` (`pakchunk31`). Each one's `BP_InventoryComponent` sets `ItemsPreset`, and the Blueprint imports `DA_LootContainer_MedBox_01` or `_02` respectively.
+- No placed med box in `LVL_Bunker` or `LVL_Quarry` overrides `ItemsPreset` or any loot setting. Their inventory components set only `DefaultContainerList_LEGACY`, `DefaultStorageSetting`, the vendor, reward and gunsmith container settings and `RepMainContainers`. The levels name no `DA_LootContainer_*` asset.
+- Placed med boxes, `MedBox_01` + `MedBox_02`: Bunker 14 + 7, Quarry 50 + 42, Delta 52 + 31, Outskirts 35 + 24.
+
+### Medical item definitions
+
+- Medical item definitions (`ID_*` in `/Game/Blueprints/InventorySystem/Items/Medical/`) carry no rarity tag. Item tiers are in `DT_Vendor_Old`, listed under Hideout vendor.
+- `ItemRandomParams.ItemSpawnChances_Container` is set on `ID_Revive_Syringe` (0.5), `ID_Saline_IV` (0.5) and `ID_MFAK` (0.25). `ID_Revive_Syringe` also sets `ItemSpawnChances_Attachment` 0.5. The other medical definitions set neither.
+
+### Loot modifiers
+
+- The loot context classes are `BP_LootContext_*` in `/Game/Blueprints/InventorySystem/Objects/LootContext/` and the native `LootContextModifier`. Their fields are `RequiredContainerTags`, `BlockedContainerTags`, `RequiredQueryTags`, `ItemSpawnMultipliers`, `RaritySpawnMultipliers`, `ContainerSpawnCountMultiplier` and `AdditionalLootConditions`. `LootCondition_Faction` has `SupportedFactions`.
+- Class defaults of the contexts:
+
+	| Class | `RequiredContainerTags` | Other fields |
+	|---|---|---|
+	| `BP_LootContext_Night` | `Loot.Container`, `Loot.LooseLoot` | `RequiredQueryTags` `World.Time.Night`, `RaritySpawnMultipliers` Tier 3 2, Tier 4 2 |
+	| `BP_LootContext_IncreasedRarity` | `Loot.Container`, `Loot.LooseLoot` | `RaritySpawnMultipliers` Tier 3 1.5, Tier 4 1.5, `ContainerSpawnCountMultiplier` 1.25 |
+	| `BP_LootContext_IncreasedFood` | `Loot.Container.Crate`, `Loot.Container.Jacket`, `Loot.LooseLoot` | `ItemSpawnMultipliers` `Inventory.Items.Provisions` 10, `ContainerSpawnCountMultiplier` 1.5 |
+	| `BP_LootContext_IncreasedHousehold` | same | `Inventory.Items.Barter.Household Items` 10, 1.5 |
+	| `BP_LootContext_IncreasedTools` | same | `Inventory.Items.Barter.Tools` 10, 1.5 |
+	| `BP_LootContext_IncreasedCollectibles` | same | `Inventory.Items.Barter.Collectibles` 10, 1.5 |
+
+- A level sets modifiers in two places:
+	- Map wide: `StartupGlobalLootModifiers` of the placed `BP_IRRLevelManager_C`.
+	- Per zone: `Modifiers` of a `BP_LootModifierComponent_C` on a `BP_LevelTrigger_Zone_C`, whose `ZoneTag` is `Maps.<Map>.<Zone>`.
+	- Either holds context instances or inline `LootContextModifier` objects.
+- Map wide modifiers:
+
+	| Level | `StartupGlobalLootModifiers` |
+	|---|---|
+	| `LVL_Bunker` | `LootContextModifier`: required `Loot.LooseLoot`, `Loot.Container`; blocked `Loot.Container.Medical`; `LootCondition_Faction` GREYFOR |
+	| `LVL_Quarry` | `BP_LootContext_Night`; `LootContextModifier`: required `Loot.Container.Military`; blocked `Loot.Container.Medical`; `LootCondition_Faction` BLUEFOR |
+	| `LVL_Delta` | `BP_LootContext_Night`; `LootContextModifier`: required `Loot.LooseLoot`, `Loot.Container`; blocked `Loot.Container.Medical`; `LootCondition_Faction` OPFOR |
+	| `LVL_Outskirts` | `BP_LootContext_Night` |
+
+- Zone modifiers. Contexts are at their class defaults unless fields are listed.
+
+	| Level | Zone | Modifiers |
+	|---|---|---|
+	| `LVL_Bunker` | Med Bay, Cave | IncreasedRarity |
+	| | Food Storage, Industrial Zone | IncreasedFood |
+	| | Control Room | `LootContextModifier`: required `Loot.Container.Jacket`, `Loot.Container.Crate`, `Loot.LooseLoot.Generic`; `Inventory.Items.Barter.Collectibles` 10 |
+	| `LVL_Quarry` | Military Base | IncreasedRarity |
+	| | Factory | `LootContextModifier`: required `Loot.Container.Jacket`, `Loot.Container.Crate`; `Inventory.Items.Barter.Tools` 6; `ContainerSpawnCountMultiplier` 1.5 |
+	| | Fishing Village | `LootContextModifier`: required `Loot.Container.Jacket`, `Loot.Container.Crate`; `Inventory.Items.Barter.Household Items` 4, `Inventory.Items.Barter.Collectibles` 4 |
+	| `LVL_Delta` | Warehouse | IncreasedRarity |
+	| | School | IncreasedCollectibles |
+	| | Western Village, Eastern Village | IncreasedFood, IncreasedHousehold |
+	| `LVL_Outskirts` | Warehouse Compound | IncreasedRarity |
+	| | Bike Shop | IncreasedRarity, IncreasedCollectibles |
+	| | Train Station | IncreasedCollectibles |
+	| | Gas Station | IncreasedFood, IncreasedTools |
+	| | Construction Yard | IncreasedTools |
 
 ## Icons
 
