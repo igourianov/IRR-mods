@@ -181,10 +181,36 @@ Checked on 1.4.0.5 (Steam build 27091646), 2026-12-03.
 
 ## IRR Mod Merger
 
-- Nexus mod 160, used by 41 mods on 2026-11-29. It is the community route for mods that add items.
-- A mod ships `Test_C/Config/DefaultGameplayTags.json` and `Test_C/Content/Blueprints/InventorySystem/Vendor/DT_Vendor.json` in its pak. The player runs `irr-mod-merger.exe`, which needs .NET 8. It merges every installed mod's files into `pakchunk999-irrmm_P` in the paks folder.
-- After a mod is removed and the merger runs again, that mod's items are deleted from the save. A client without the mod can crash on them.
-- Not recorded yet: the JSON format, which comes from the files of a mod that uses it, and how the merged pak interacts with a mod that ships the whole `DefaultGameplayTags.ini`.
+- Nexus mod 160, used by 41 mods on 2026-11-29. It is the community route for mods that add items. It merges every installed mod's input files into `pakchunk999-irrmm_P` in the paks folder, so mods that add tags, vendor rows or loot don't replace each other's copies of the shared files.
+- The player runs `irr-mod-merger.exe`, which needs .NET 8, after installing, updating or removing a mod, and may need the in-game `ResetVendor` command afterwards.
+- Per its Nexus page: after a mod is removed and the merger runs again, that mod's items are deleted from the save, and leftover items can break the inventory. A mod-added item brought into a mission, or spawned there, crashes a client without the mod, and is deleted when brought into another player's raid.
+- Its Nexus page names the input files `Test_C/Config/DefaultGameplayTags.json` and `Test_C/Content/Blueprints/InventorySystem/Vendor/DT_Vendor.json`, documents no format and points authors at mods that use it.
+
+### Input format
+
+From the pak of CombatStims 1.3 (2026-07-29), a merger mod, installed as `Paks/pakchunk956-CombatStims_P.pak`, not in `~mods`:
+
+- `Test_C/Config/GameplayTags.json`: a JSON array of tag strings to add. Not `DefaultGameplayTags.json` as the page says. The format has no way to express a rename or a redirect.
+- `Test_C/Content/Blueprints/InventorySystem/Vendor/DT_Vendor.json`: an object keyed by vendor row name. Each row holds `definition` (the item definition's `/Game/...` package path), `count`, `rarity` (the tier number), `faction`, `loyalty`, `cash`, `coins`, `stock_default`, `stock_max` and `restock`. There is no field for market sell flags.
+	- `count` is the stack size sold per purchase, which matters for ammo and is 1 for other items.
+	- `faction` is a lowercase short name. `igc` is GREYFOR.
+	- `cash` is the price. `coins` is the price in the alternative currency the vendor uses in black market mode.
+- `Test_C/Config/jaq.json`: a list of `{ "uasset": "Content/...", "filter": "<file>.jaq" }`, each pointing a `Test_C/Config/<file>.jaq` filter at a game asset. A filter is a jq program the merger runs over the asset's UAssetAPI JSON, e.g. appending names to `.NameMap` and entries to a med box preset's loot spawn chances by export and property index.
+
+### Running it
+
+Version 3.7.0, checked on 1.4.0.5 (Steam build 27091646), 2026-12-04:
+
+- On first run it writes `irr-mod-merger.ini` next to the exe: `manual_mode`, `keep_temp_folder`, `log_level`, `log_to_stdout`, `save_jaq_diffs`, `game_folder` (asked through a prompt), `game_version` (`1.2`, `1.3`, `1.4` or `1.4.0.4`, default `1.4.0.4`) and `last_paks_hash`. It writes a log file per run next to the exe.
+- It bundles UAssetAPI 1.1, repak 0.2.3 and jaq 3.1.1.
+- It requires Windows long path support (`HKLM\SYSTEM\CurrentControlSet\Control\FileSystem\LongPathsEnabled`). When that is off, it restarts itself elevated to turn it on, and exits 1 if the UAC prompt is declined.
+
+Not recorded yet:
+
+- Whether it reads mod paks in `~mods` or only in `Paks/`.
+- Whether it reads `GameplayTags.json`, `DefaultGameplayTags.json` or both.
+- Which `DefaultGameplayTags.ini` it builds the merged one on: the game's own, or the highest priority one, such as `likhos-rebalance`'s. If the game's, the merged pak and a pak shipping the whole ini override each other.
+- The load order between `pakchunk999-irrmm_P` in `Paks/` and a pak in `~mods`.
 
 ## UE4SS probes
 
