@@ -377,6 +377,9 @@
 	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/QSZ-92_9x19_15Rnd/ID_QSZ-92_9x19_15Rnd": {
 		"Ergonomics": 0
 	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Rail/AK_Zenitco_B-13_Rail/ID_AK_Zenitco_B-13_Rail": {
+		"Ergonomics": -3
+	},
 	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/Trijicon_RMR_Miniature_Reflex_Sight/ID_Trijicon_RMR_Miniature_Reflex_Sight": {
 		"Ergonomics": 5,
 		"Weight": 0.05
@@ -424,7 +427,7 @@
 		"Weight": 0.25
 	},
 	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/EOTECH_HHS-1_Hybrid_Sight/ID_EOTECH_HHS-1_Hybrid_Sight": {
-		"Ergonomics": -4,
+		"Ergonomics": 1,
 		"Weight": 0.55
 	},
 	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/EOTech_CNVDT_1x_Thermal_Scope/ID_EOTECH_CNVDT_1x_Thermal_Scope": {
@@ -438,11 +441,11 @@
 		"Ergonomics": -5
 	},
 	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/Leupold_HAMR_4x24_Hybrid_Scope/ID_Leupold_HAMR_4x24_Hybrid_Scope": {
-		"Ergonomics": -5,
+		"Ergonomics": -4,
 		"Weight": 0.35
 	},
 	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/SIG_Sauer_BRAVO4_4x30_Scope/ID_SIG_Sauer_BRAVO4_4x30_Scope": {
-		"Ergonomics": -5.5,
+		"Ergonomics": -4.5,
 		"Weight": 0.4
 	},
 	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/Trijicon_ACOG_4x24_Scope/ID_Trijicon_ACOG_4x24_Scope": {
@@ -454,7 +457,7 @@
 		"Weight": 0.6
 	},
 	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/Elcan_SpecterDR_1x-4x_Scope/ID_Elcan_SpecterDR_1x-4x_Scope": {
-		"Ergonomics": -6,
+		"Ergonomics": -3.5,
 		"Weight": 0.65
 	},
 	"/Game/Blueprints/InventorySystem/Items/Attachments/Sight/EOTECH_Vudu_1-6x_Scope/ID_EOTECH_Vudu_1-6x_Scope": {
@@ -587,6 +590,18 @@
 	},
 	"/Game/Blueprints/InventorySystem/Items/Attachments/Stock/QBZ-97_Cheek_Rest/ID_QBZ-97_Cheek_Rest": {
 		"Recoil": 0
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Tactical/l3Harris_NGAL_Laser/ID_l3Harris_NGAL_Laser": {
+		"Ergonomics": -2
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Tactical/PEQ-15_LA-5_Tactical_Device/ID_PEQ-15_LA-5_Tactical_Device": {
+		"Ergonomics": -4
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Tactical/SureFire_Mini_Scout_Flashight/ID_SureFire_Mini_Scout_Flashight": {
+		"Ergonomics": -2
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Tactical/Inforce_WMLx_Flashlight/ID_Inforce_WMLx_Flashlight": {
+		"Ergonomics": -2
 	},
 	"/Game/Blueprints/InventorySystem/Items/Weapons/Rifle/AK-74M/ID_AK-74M": {
 		"Recoil": 55
