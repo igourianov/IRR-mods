@@ -1,0 +1,46 @@
+# Repo tools
+
+## build/build.ps1
+
+- Needs `tools\build\build.config.json` (gitignored, copy of `tools\build\build.config.example.json`) holding the game dir.
+- Bumps the patch number in `mod.txt` when the mod folder has uncommitted changes. For a Lua mod, a change in `lib\` also counts. A pak mod counts only its own folder, so a `tools\pak\` change bumps no mod. The bumped `mod.txt` keeps the folder dirty, so every build bumps again until committed.
+- Lua mod: copies the mod folder to `ue4ss\Mods\<mod>` and `lib\*.lua` into its `Scripts\lib\`. Fails if the mod has its own `Scripts\lib\`.
+
+## publish/publish.ps1
+
+- Mod name is required unless `tools\publish\publish.config.json` lists only one mod.
+- Needs `tools\publish\publish.config.json` (`mod_id`, `file_id` per mod) and the API key in `tools\publish\nexus-api.key` (gitignored) or `-ApiKey`.
+- Refuses a version equal to or older than the live Nexus version unless `-Force`.
+- Posts the `CHANGELOG.md` sections newer than the live version, up to the published one, as the Nexus changelog. Every heading must be a bare version (`# 1.2.38`).
+- Other switches: `-Category main|optional|miscellaneous`, `-NoArchive` (keep the previous file version unarchived), `-NoBumpModVersion` (do not update the mod page version).
+
+## gunsmith/gunsmith.ps1
+
+Layout and recon: `docs/solutions/gunsmith.md`.
+
+```powershell
+.\tools\gunsmith\gunsmith.ps1                        # every weapon with likhos-rebalance's edits
+.\tools\gunsmith\gunsmith.ps1 -Class Rifle, Smg      # by weapon class, after reclass.json
+.\tools\gunsmith\gunsmith.ps1 '*AK*' -Detail         # the parts of each build
+.\tools\gunsmith\gunsmith.ps1 -Unique ''             # lift gunsmith.json's one-per-build caps
+.\tools\gunsmith\gunsmith.ps1 'AK-74M' -Trace '*Foregrip*'   # every slot path to matching parts
+.\tools\gunsmith\gunsmith.ps1 -Vanilla               # the game's own values
+```
+
+- Extracts the item definitions and slot classes from the game paks into `tools\gunsmith\cache` (gitignored) on first run, and again when a game pak or the usmap changes or with `-Refresh`. That takes about 2 minutes; later runs take seconds.
+- Needs repak and UAssetGUI in `tools\` (fetched by the first pak build) and the usmap in the UE4SS folder.
+- `gunsmith.json` lists categories left out of the search, required slots, categories capped at one per build and game bugs to ignore.
+- Recoil is the stat sum. For full auto weapons it also shows recoil per second, stat × RPM / 700. `!` marks a build whose parts list each other as conflicting.
+
+## clear-keybinds/clear-keybinds.ps1
+
+Layout and recon: `docs/solutions/clear-keybinds.md`.
+
+```powershell
+.\tools\clear-keybinds\clear-keybinds.ps1                        # list saved mappings, mark unused Likhos* ones, then the game defaults not overridden
+.\tools\clear-keybinds\clear-keybinds.ps1 -Unused                # remove Likhos* mappings no .lua under likhos-*\Scripts mentions
+.\tools\clear-keybinds\clear-keybinds.ps1 -Reset LikhosQuickUse  # delete saved mappings by name, restoring defaults, wildcards allowed
+.\tools\clear-keybinds\clear-keybinds.ps1 -Unbind IA_ToggleAttachmentMenu   # save the key None for a saved or default mapping
+```
+
+- Default keys come from the game paks (`IM_PlayerEnhancedInputMapping`), cached in `tools\clear-keybinds\cache` (gitignored) and re-read when a game pak or the usmap changes. Needs repak, UAssetGUI and the usmap, else only saved mappings are listed.
