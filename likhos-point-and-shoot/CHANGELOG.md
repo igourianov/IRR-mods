@@ -1,3 +1,6 @@
+# 2.11.336
+* added `player_body_volume` in config.lua to lower or raise your own footsteps, breathing and hit reacts
+
 # 2.10.325
 * re-enabled sprint cancels crouch for 1.4.0.5 hotfix: sprinting while crouched and moving stands you up into a full sprint
 

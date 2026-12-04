@@ -84,6 +84,7 @@ local function init()
 	if config.quick_slot_refill then require("inventory.quick_slots").install() end
 	if config.clock_24h then require("hud.clock").install() end
 	if config.temp_health_color then require("hud.temp_health").install() end
+	if config.player_body_volume then require("audio.body").install() end
 
 	local binds = active_binds()
 	if #binds > 0 then start_tick_loop(binds) end

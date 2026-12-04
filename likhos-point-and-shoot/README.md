@@ -46,6 +46,7 @@ Items used from anywhere in the inventory unless noted.
 ## Vanilla fixes
 
 - **Right click on a keybind:** vanilla binds the right mouse button to it right away. Now *Right Click* clears the keybind to None. Right mouse button can still be bound after a *Click* on the keybind.
+- **Player body volume:** the vanilla Footsteps slider only affects enemy footsteps. Set `player_body_volume` in config.lua to alter the volume of your footsteps, breathing and hit reacts. Enemies hear you as before. Off by default.
 
 
 # Install UE4SS (prerequisite)
