@@ -7,7 +7,7 @@
 local log    = require("lib.log")
 local util   = require("lib.util")
 local guid   = require("lib.guid")
-local config = require("config")
+local config = util.load_config()
 
 local LIBRARY = "/Script/Test_C.Default__InventoryFunctionLibrary"
 local WEAPON_COMPONENT = "BP_WeaponComponent_C"

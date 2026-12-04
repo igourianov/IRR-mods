@@ -8,6 +8,7 @@
 
 ## publish/publish.ps1
 
+- Leaves `config_local.lua` out of the zip.
 - Mod name is required unless `tools\publish\publish.config.json` lists only one mod.
 - Needs `tools\publish\publish.config.json` (`mod_id`, `file_id` per mod) and the API key in `tools\publish\nexus-api.key` (gitignored) or `-ApiKey`.
 - Refuses a version equal to or older than the live Nexus version unless `-Force`.

@@ -26,5 +26,8 @@ tools/gunsmith/cache/
 # Default keys clear-keybinds.ps1 extracts, rebuilt after a game patch
 tools/clear-keybinds/cache/
 
+# Personal overrides of a mod's shipped config.lua
+config_local.lua
+
 # ephemeral bbcode conversion
 *.bbcode

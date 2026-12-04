@@ -74,6 +74,8 @@ function New-ModArchive {
 	$zip = [System.IO.Compression.ZipFile]::Open($Path, 'Create')
 	try {
 		foreach ($file in Get-ChildItem $Source -Recurse -File) {
+			# Personal overrides of the shipped config.lua, gitignored.
+			if ($file.Name -eq 'config_local.lua') { continue }
 			$entry = "$Folder/" + ($file.FullName.Substring($base.Length + 1) -replace '\\', '/')
 			[System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $file.FullName, $entry) | Out-Null
 		}

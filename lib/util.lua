@@ -15,6 +15,17 @@ function M.safe(context, fn, ...)
 	return true, res
 end
 
+--- The mod's config table, with config_local.lua's keys applied.
+--- require("config") returns this same table, so every module sees the merged values once this has run.
+--- A key set to nil in config_local.lua doesn't exist in its table and can't clear a default. Set it to false instead.
+function M.load_config()
+	local config = require("config")
+	-- Checked first so a missing file is skipped while a syntax error in a present one still raises.
+	if not package.searchpath("config_local", package.path) then return config end
+	for k, v in pairs(require("config_local")) do config[k] = v end
+	return config
+end
+
 --- UObject validity: UE4SS returns an invalid-object stub rather than nil.
 function M.valid(obj)
 	return obj ~= nil and obj.IsValid ~= nil and obj:IsValid()

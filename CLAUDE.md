@@ -8,7 +8,7 @@ Read `CODE_GUIDE.md`. Its rules are not style preferences. Each one exists becau
 
 ## Layout
 
-- `likhos-<name>/`: one mod, with `mod.txt`, `Scripts/` and `README.md`. Only `main.lua` and `config.lua` sit at the root of `Scripts/`. Every other module lives in a domain folder under it and is required by its dotted path, e.g. `require("actions.devices")`.
+- `likhos-<name>/`: one mod, with `mod.txt`, `Scripts/` and `README.md`. Only `main.lua`, `config.lua` and the gitignored `config_local.lua` sit at the root of `Scripts/`. Every other module lives in a domain folder under it and is required by its dotted path, e.g. `require("actions.devices")`.
   A mod's `README.bbcode` (gitignored) is regenerated from `README.md` before publishing. Never edit it; edit `README.md` only.
 - `lib/`: Lua modules shared by every Lua mod (`log`, `util`, `guid`, `hook`). `build.ps1` and `publish.ps1` copy them into each mod's `Scripts/lib/`, required as `require("lib.log")`, so a mod never has its own `Scripts/lib/` folder. Each mod names itself for log lines with `log.setup("<Name>", config.log_level)`.
 - A pak mod (`likhos-rebalance`, `likhos-rearmed`, `likhos-tacmed`) has `pak=` in `mod.txt`. Details are in `.claude/rules/pak-mods.md`.
@@ -77,7 +77,11 @@ The human readable game version, used in changelog entries (`1.4.0.4`), is `Proj
 .\tools\repak\repak.exe get "<game dir>\Test_C\Content\Paks\pakchunk0-Windows.pak" Test_C/Config/DefaultGame.ini | Select-String ProjectVersion
 ```
 
+## Local config
+
+A mod's `Scripts/config.lua` holds the shipped defaults. Personal settings go in `Scripts/config_local.lua` beside it, a gitignored table of only the keys to override, which `util.load_config()` writes over `config.lua`'s. Build deploys it and publish leaves it out of the zip. A `nil` there can't clear a default, so use `false`.
+
 ## Log level
 
-A mod's `Scripts/config.lua` is committed with `log_level = "info"`. Setting `"debug"` for a test in game is fine, but set it back to `"info"` before committing unless the user asks to commit another level.
+A mod's `Scripts/config.lua` is committed with `log_level = "info"`. For a test in game set `"debug"` in `config_local.lua` instead, unless the user asks to commit another level.
 

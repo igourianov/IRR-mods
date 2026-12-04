@@ -5,6 +5,8 @@
 
 local log      = require("lib.log")
 local util     = require("lib.util")
+-- Before the other modules: core.triggers reads config values when it loads.
+local config   = util.load_config()
 local player   = require("core.player")
 local input    = require("core.input")
 local triggers = require("core.triggers")
@@ -12,7 +14,6 @@ local registry = require("core.registry")
 local keymap   = require("keybinds.map")
 local magnifier = require("actions.magnifier")
 local point_aim_devices = require("actions.point_aim_devices")
-local config   = require("config")
 
 --- The binds of keybinds/map.lua whose action a feature module defined, so a feature its config flag leaves out has no bind. Binds take their keys from the controls menu and are polled from the tick loop, so they get a release event.
 local function active_binds()
