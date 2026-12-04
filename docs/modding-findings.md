@@ -162,6 +162,15 @@ Checked on 1.4.0.5 (Steam build 27091646), 2026-12-03.
 	| | Gas Station | IncreasedFood, IncreasedTools |
 	| | Construction Yard | IncreasedTools |
 
+## NPC loadouts
+
+Checked on 1.4.0.5 (Steam build 27091646), 2026-12-03.
+
+- An NPC loadout preset (`/Game/Blueprints/InventorySystem/Presets/Container/AI/<IGC|UICS|VLF>/DA_Inventory_AI_*`, class `IRRItemsPreset`) fills each of its `ContainerSlots` from a `LootGenerationSettings` export of the same asset. The weapon slot (`ContainerIndex` 0) rolls the weapon from `ItemTypeSpawnWeights` keyed by weapon tag.
+- A slot's `PostProcessors` run after it is filled. The weapon slot runs `LootPostProcessor_WeaponAttachmentBuild` and the rig slot `LootPostProcessor_AddWeaponMagToRig`. Both are native. `LootPostProcessor_AddWeaponMagToRig` exposes only `SearchContainerItemTags` and `bOnlySearchEquipToSlots`, and the presets set neither.
+- The weapon spawns with its weapon preset's mag. A 300 BLK weapon, i.e. the Honey Badger or the Rattler as Likho's Rebalance rechambers it, has a 300 BLK mag (`DA_AR-15_Colt_A2_Stanag_x300_Blackout_30Rnd`).
+- The spare mag `LootPostProcessor_AddWeaponMagToRig` puts in the rig is loaded with 5.56 for a 300 BLK weapon, as seen in game. `ID_AR-15_Colt_A2_Stanag_556x45_30Rnd` is the one AR-15 30Rnd mag item for both calibers. Its ammo container lists `UISI_556` first and `UISI_x300_Blackout` second, and the fill ignores the weapon's chamber and mag well filters. No asset sets the round, so a pak can't fix it without changing every AR-15 NPC's spare mags. Not checked: whether the fill always takes the first round or picks one at random.
+
 ## Icons
 
 - The game can render an item's icon at runtime: `/Script/Test_C.ItemSnapActor` captures the item into a render target, sized by `ItemAppearance.SnapSettings.ItemRealWorldSize` and turned by `ItemRotationOffset`. Weapons use it. An item with `bUseDefaultItemIcon` true shows the static `ItemIcon` texture instead.
