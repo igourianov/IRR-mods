@@ -1,4 +1,4 @@
-# Unreleased
+# 3.0.114
 * swapped VLF patrols/guards presets
 * removed the AK-103 and AK-104 from VLF loadouts
 * added Galil ACE and SR-25 to UICS snipers
