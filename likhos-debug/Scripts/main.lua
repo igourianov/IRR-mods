@@ -160,6 +160,46 @@ local function dump_weapons()
 	end
 end
 
+-- Reclass test through a Config/Tags ini: each weapon's definition, its vanilla tag and the tag the ini redirects it to.
+local WEAPONS_TAG = "Inventory.Items.Weapons."
+local DEFINITIONS = "/Game/Blueprints/InventorySystem/Items/Weapons/"
+local RECLASS = {
+	{ "Rifle/FN_FAL/ID_FN_FAL", "Rifle.FN FAL", "Dmr.FN FAL" },
+	{ "Rifle/AKS-74U/ID_AKS-74U", "Rifle.AKS-74U", "Smg.AKS-74U" },
+	{ "Rifle/Honey_Badger/ID_Honey_Badger", "Rifle.Honey Badger", "Smg.Honey Badger" },
+	{ "Rifle/Sig_Sauer_MCX_Rattler/ID_Sig_Sauer_MCX_Rattler", "Rifle.Sig Sauer MCX Rattler", "Smg.Sig Sauer MCX Rattler" },
+	{ "SniperRifle/Simonov_SKS/ID_Simonov_SKS", "Dmr.SKS", "Rifle.SKS" },
+	{ "DMR/SVDS/ID_SVDS", "SniperRifle.SVDS", "Dmr.SVD" },
+	{ "Rifle/VSS_Vintorez/ID_VSS_Vintorez", "Rifle.VSS Vintorez", "Dmr.VSS Vintorez" },
+}
+
+local function dump_tags()
+	local lib = StaticFindObject(LIBRARY)
+	local tags = StaticFindObject("/Script/GameplayTags.Default__BlueprintGameplayTagLibrary")
+	if not (util.valid(lib) and util.valid(tags)) then
+		log.warn("inventory or tag library not loaded")
+		return
+	end
+	local function registered(name)
+		local tag = { TagName = FName(name) }
+		return tostring(tags:MatchesTag(tag, tag, false))
+	end
+	local function resolves(name)
+		return object_name(lib:GetItemDefinitionFromTag({ TagName = FName(name) }))
+	end
+
+	for _, entry in ipairs(RECLASS) do
+		local package = DEFINITIONS .. entry[1]
+		local path = package .. "." .. package:match("[^/]+$")
+		LoadAsset(path)
+		local definition = StaticFindObject(path)
+		local old, new = WEAPONS_TAG .. entry[2], WEAPONS_TAG .. entry[3]
+		log.info("%s: carries %s", object_name(definition), util.valid(definition) and tag_name(definition.ItemIdentifier) or "?")
+		log.info("  old %s: registered %s, resolves to %s", entry[2], registered(old), resolves(old))
+		log.info("  new %s: registered %s, resolves to %s", entry[3], registered(new), resolves(new))
+	end
+end
+
 local function init()
 	log.setup("Debug", config.log_level)
 
@@ -168,7 +208,12 @@ local function init()
 		return true
 	end)
 
-	log.info("ready. console command: dbg_weapons")
+	RegisterConsoleCommandHandler("dbg_tags", function()
+		ExecuteInGameThread(function() util.safe("dbg_tags", dump_tags) end)
+		return true
+	end)
+
+	log.info("ready. console commands: dbg_weapons, dbg_tags")
 end
 
 util.safe("init", init)
