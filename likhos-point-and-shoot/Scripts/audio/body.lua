@@ -34,8 +34,8 @@ end
 function M.install()
 	local setting = config.player_body_volume
 	local percent = tonumber(setting)
-	if not (percent and percent >= 0 and percent <= 200) then
-		log.error("body volume: player_body_volume '%s' is not a number from 0 to 200, player body sounds keep the game's volume", tostring(setting))
+	if not (percent and percent >= 0 and percent <= 100) then
+		log.error("body volume: player_body_volume '%s' is not a number from 0 to 100, player body sounds keep the game's volume", tostring(setting))
 		return
 	end
 	if percent == 100 then return end

@@ -59,8 +59,8 @@ return {
 	-- Set to nil to keep vanilla color.
 	temp_health_color = "#ffaa55",
 
-	-- Volume of the sounds your body makes, percent of the game's volume from 0 to 200: your footsteps, breathing, hit reacts and other sounds that play on your character.
-	-- Use it to lower your own footsteps, since the game's Footsteps slider only affects enemy footsteps. Enemies hear you as before.
+	-- Volume of the sounds your body makes, percent of the game's volume from 0 to 100: your footsteps, breathing, hit reacts and other sounds that play on your character.
+	-- Use it to lower your own footsteps apart from enemy footsteps, which the game's Footsteps slider scales alike. Enemies hear you as before.
 	-- Set to nil to keep vanilla volume.
 	player_body_volume = nil,
 
