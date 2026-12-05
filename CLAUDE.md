@@ -2,10 +2,6 @@
 
 UE4SS Lua mods for **Incursion Red River** (UE 5.6, Steam, no anti-cheat).
 
-## Before changing code
-
-Read `CODE_GUIDE.md`. Its rules are not style preferences. Each one exists because breaking it crashes the game or silently breaks after a patch.
-
 ## Layout
 
 - `likhos-<name>/`: one mod, with `mod.txt`, `Scripts/` and `README.md`. Only `main.lua`, `config.lua` and the gitignored `config_local.lua` sit at the root of `Scripts/`. Every other module lives in a domain folder under it and is required by its dotted path, e.g. `require("actions.devices")`.

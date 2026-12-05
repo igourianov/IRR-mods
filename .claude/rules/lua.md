@@ -1,6 +1,11 @@
-# Code guide
+---
+paths:
+  - "**/*.lua"
+---
 
-Rules that exist because breaking them causes crashes or silent breakage after a game patch.
+# Lua mods
+
+Rules that exist because breaking them causes crashes or silent breakage after a game patch. They are not style preferences.
 
 ## Threading
 
