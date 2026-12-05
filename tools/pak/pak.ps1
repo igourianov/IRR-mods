@@ -11,7 +11,7 @@
 	Then it extracts every cooked asset listed in retarget.json and points its references to one asset at another, e.g. a weapon preset's mag from the 5.56 mag preset to the 300 BLK one.
 	Then it extracts every item definition listed in stats.json and sets its stat values, e.g. the 7.62x39 HP round's damage or the adrenaline injector's stamina recovery. An Ergonomics stat the definition doesn't carry yet is added, e.g. a red dot's. A definition also listed in retarget.json gets its retarget here, since both stages write the same file.
 	Then it extracts every asset listed in supported.json and sets the tags a slot or supported-items list accepts, e.g. which muzzle devices a 5.56 barrel takes or which rounds a weapon's chamber and mag well take. An asset also listed in stats.json gets them in the stats stage.
-	Then it extracts every NPC loadout preset listed in loadouts.json and sets the weapon pool it picks from: the part of its faction's weighted pool that the preset selects.
+	Then it extracts every NPC loadout preset listed in loadouts.json and sets the weapons it picks from, each with its weight.
 	Then it extracts every loot container preset listed in loot.json and sets its loot generation settings, e.g. how many ammo stacks an ammo box holds.
 	Last, it extracts every material instance listed in materials.json and sets scalar parameters it overrides, e.g. a scope's chromatic aberration amount.
 	Called by build.ps1, which packs the staged tree.
@@ -536,38 +536,17 @@ function Get-SlotSettings {
 }
 
 # ---------------------------------------------------------------- loadouts
-# A faction's pool is the only place weapon weights are set. Each of its presets carries the pool weapons its selection names by class (Smg) or by weapon (Rifle.AK-103), at their pool weights.
-# An NPC preset rolls its weapon from the one slot whose ItemTypeSpawnWeights map weapon tags to weights. The preset's pool replaces that map whole.
+# An NPC preset rolls its weapon from the one slot whose ItemTypeSpawnWeights map weapon tags to weights. The preset's listed weapons replace that map whole.
 # Tags are checked against the game's tag list with this mod's own reclass applied. A mod without reclass.json names vanilla tags, which another mod's tag redirects remap at load.
-function Select-Weapons {
-	param($Weapons, [string[]] $Prefixes)
-	$Weapons | Where-Object { $name = $_.Name; @($Prefixes | Where-Object { $name -eq $_ -or $name.StartsWith("$_.") }).Count }
-}
-
-# Keyed by preset path, so the loot stage can tell a preset is taken.
-$loadouts = [pscustomobject]@{}
-foreach ($faction in (Read-EditList 'loadouts').PSObject.Properties) {
-	$weapons = @($faction.Value.pool.PSObject.Properties)
-	$selected = [System.Collections.Generic.HashSet[string]]::new()
-	foreach ($preset in $faction.Value.presets.PSObject.Properties) {
-		foreach ($prefix in $preset.Value) {
-			if (-not @(Select-Weapons $weapons $prefix).Count) { Write-Error "$prefix in $($preset.Name)'s selection matches no $($faction.Name) weapon." }
-		}
-		if ($loadouts.PSObject.Properties[$preset.Name]) { Write-Error "$($preset.Name) is listed under two factions in loadouts.json." }
-		$carried = @(Select-Weapons $weapons $preset.Value)
-		foreach ($weapon in $carried) { $null = $selected.Add($weapon.Name) }
-		$loadouts | Add-Member $preset.Name $carried
-	}
-	foreach ($weapon in $weapons) {
-		if (-not $selected.Contains($weapon.Name)) { Write-Error "$($weapon.Name) in the $($faction.Name) pool is selected by no preset." }
-	}
-}
+$loadouts = Read-EditList 'loadouts'
 $entries = @($loadouts.PSObject.Properties)
 $assets = @(Read-Assets $entries.Name -Parse)
 for ($n = 0; $n -lt $entries.Count; $n++) {
 	$entry = $entries[$n]
 	$asset = $entry.Name
 	if ($retarget.PSObject.Properties[$asset] -or $stats.PSObject.Properties[$asset] -or $supported.PSObject.Properties[$asset]) { Write-Error "$asset is listed in loadouts.json and another stage." }
+	$weapons = @($entry.Value.PSObject.Properties)
+	if (-not $weapons.Count) { Write-Error "$asset lists no weapons in loadouts.json." }
 
 	$data = $assets[$n]
 	$pools = @(foreach ($settings in Get-SlotSettings $data $asset) {
@@ -580,7 +559,7 @@ for ($n = 0; $n -lt $entries.Count; $n++) {
 	$pool = $pools[0]
 
 	$template = $pool.Value[0] | ConvertTo-Json -Depth 100
-	$pool.Value = @(foreach ($weapon in $entry.Value) {
+	$pool.Value = @(foreach ($weapon in $weapons) {
 		$tag = "$weaponsTag.$($weapon.Name)"
 		if ((Find-Tag $tag).Count -ne 1) { Write-Error "$tag in loadouts.json is not in the staged tag list." }
 		if ($data.NameMap -notcontains $tag) { $data.NameMap += $tag }
@@ -593,8 +572,8 @@ for ($n = 0; $n -lt $entries.Count; $n++) {
 	})
 
 	Save-Asset $data (Join-Path $StageDir "$(Get-AssetPath $asset).uasset") -Parse
-	$total = ($entry.Value | Measure-Object Value -Sum).Sum
-	Write-Host "  $(($asset -split '/')[-1]): $(($entry.Value | ForEach-Object { '{0} {1:0.#}%' -f $_.Name, (100 * $_.Value / $total) }) -join ', ')"
+	$total = ($weapons | Measure-Object Value -Sum).Sum
+	Write-Host "  $(($asset -split '/')[-1]): $(($weapons | ForEach-Object { '{0} {1:0.#}%' -f $_.Name, (100 * $_.Value / $total) }) -join ', ')"
 }
 
 # ---------------------------------------------------------------- loot
