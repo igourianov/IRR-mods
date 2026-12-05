@@ -54,9 +54,10 @@ Delete `likhos_rebalance_P.pak`. Weapons, ammo and attachments already in your s
 
 ## Compatibility
 
+The mod moves weapons between classes through its own tag file, `Config/Tags/likhos-rebalance.ini`, so it works alongside mods that replace or merge `DefaultGameplayTags.ini`. It conflicts with any mod that moves the same weapons to another class.
+
 The mod replaces these game files:
 
-- `DefaultGameplayTags.ini`
 - The Rattler's item definition and preset (`ID_Sig_Sauer_MCX_Rattler`, `DA_Sig_Sauer_MCX_Rattler`)
 - The item definition of the 7.62x39 HP round (`ID_762x39_HP`)
 - The item definitions (`ID_*` under `Items/Attachments`) of:

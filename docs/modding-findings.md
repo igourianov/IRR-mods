@@ -39,8 +39,16 @@ General findings about modding Incursion Red River that apply beyond one piece o
 
 ### Gameplay tag ini
 
-- `DefaultGameplayTags.ini` lists tags as `+GameplayTagList=(Tag="...",DevComment="")` and redirects as `+GameplayTagRedirects=(OldTagName="...",NewTagName="...")`.
-- The engine applies redirects when it loads cooked assets and saves, so every asset and save that names the old tag follows the redirect. The engine rejects a tag that is also a redirect source.
+Checked on 1.4.0.5 (Steam build 27091646), 2026-12-05, against the UE 5.6.1 source and in game.
+
+- `DefaultGameplayTags.ini` lists tags as `+GameplayTagList=(Tag="...",DevComment="")` and redirects as `+GameplayTagRedirects=(OldTagName="...",NewTagName="...")`, under `[/Script/GameplayTags.GameplayTagsSettings]`.
+- The engine applies redirects when it loads cooked assets and saves, so every asset and save that names the old tag follows the redirect.
+- A redirect applies even while its old tag stays registered. It takes priority over a registered tag of the same name (`GameplayTagsManager.cpp`, `RequestGameplayTag`). Redirects are looked up in one hop.
+- The game's own `DefaultGameplayTags.ini` redirects `Dmr.SVDS` to `SniperRifle.SVDS` (under `Inventory.Items.Weapons.`), so a weapon moved to a tag named `Dmr.SVDS` resolves back to `SniperRifle.SVDS`.
+- The engine loads every ini in `Test_C/Config/Tags/` as a tag source, a file inside a mod pak in `~mods` included. The file name is free, so mods don't overwrite each other's tag files.
+	- A tag file is read as a standalone config file, which takes no `+`/`-` line prefixes: `+GameplayTagList=` is stored under the literal key `+GameplayTagList` and never read. Plain repeated `GameplayTagList=(Tag="...",DevComment="")` and `GameplayTagRedirects=(OldTagName="...",NewTagName="...")` lines each add an entry, under `[/Script/GameplayTags.GameplayTagsList]`.
+	- A tag file adds tags and redirects. It can't remove a tag or a redirect another file declares.
+- Removing a tag or redirect of `DefaultGameplayTags.ini` without replacing it takes a later layer of the same config hierarchy, whose `-GameplayTagList=` line removes an exact match. The engine fixes those file names, e.g. `Test_C/Config/GeneratedGameplayTags.ini` and `Test_C/Config/Windows/WindowsGameplayTags.ini`, so each is a single slot two mods can't share. The game ships no `BinaryConfig.ini`, so the engine looks for these files at runtime, in mounted paks too. From the source only, not checked in game.
 
 ## New assets in a mod pak
 
@@ -55,8 +63,10 @@ General findings about modding Incursion Red River that apply beyond one piece o
 	- Buying it fails with "not enough inventory space", whatever space the player has.
 	- The vendor search still finds it by its real name.
 	- The `ResetVendor` console command doesn't change any of this.
-- A tag ini under `Test_C/Config/Tags/` in a mod pak registers nothing in the packaged game.
-- `Test_C/Config/DefaultGameplayTags.ini` in a mod pak replaces the game's whole file. Two paks that each carry it conflict, and the one that loads last decides which tags exist. `likhos-rebalance` ships it.
+- A tag file under `Test_C/Config/Tags/` in a mod pak registers its tags and redirects, written without `+` prefixes (see Gameplay tag ini). `likhos-rebalance` moves weapons between classes this way.
+- `Test_C/Config/DefaultGameplayTags.ini` in a mod pak replaces the game's whole file. Two paks that each carry it conflict, and the one that loads last decides which tags exist.
+- A weapon moved to a new tag through a redirect keeps working in a save made before the move. Checked on 1.4.0.5 (Steam build 27091646), 2026-12-05, with an SVDS saved under `Dmr.SVDS` and loaded under `Dmr.SVD`.
+- At startup the game log prints the inventory tag dictionary co-op peers must match, as `LogInventoryHandler: ... inventory tag table <hash> (<count> tags)`. A peer with another dictionary is refused at join. The count was 1576 with the vanilla tag list on 1.4.0.5.
 
 ## Items
 
