@@ -16,8 +16,9 @@ UE4SS mods for **Incursion Red River** (Games of Tomorrow, UE 5.6, Steam).
 |---|---|---|
 | `likhos-point-and-shoot` | pre-alpha | Likho's Point and Shoot: tactical shortcuts, control and inventory tweaks |
 | `likhos-rebalance` | pre-alpha | Likho's Rebalance: weapon classes, recoil and ergonomics of weapons and attachments (pak mod) |
-| `likhos-rearmed` | pre-alpha | Likho's Rearmed: NPC loadouts that fit each faction, in-raid ammo box loot (pak mod) |
-| `likhos-tacmed` | pre-alpha | Likho's TacMed: adrenaline stamina boost, in-raid med box loot (pak mod) |
+| `likhos-rearmed` | pre-alpha | Likho's Rearmed: NPC loadouts that fit each faction (pak mod) |
+| `likhos-refill` | pre-alpha | Likho's Refill: in-raid ammo box and med box loot (pak mod) |
+| `likhos-tacmed` | pre-alpha | Likho's TacMed: adrenaline stamina boost (pak mod) |
 
 ## Layout
 

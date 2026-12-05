@@ -1,5 +1,5 @@
 [mod]
-version="1.0.2"
+version="1.0.4"
 ; Built pak. _P gives its files priority over the game's paks.
 pak="likhos_tacmed_P.pak"
 

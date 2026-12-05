@@ -1,8 +1,9 @@
 # Unreleased
 * This mod is split into several thematic mods:
 * Likho's Rebalance: weapon classes, weapon and attachment recoil and ergonomics, and ammo changes
-* Likho's TacMed: adrenaline stamina boost and med box loot
-* Likho's Rearmed now holds the NPC loadouts and ammo box loot
+* Likho's TacMed: adrenaline stamina boost
+* Likho's Refill: ammo box and med box loot
+* Likho's Rearmed now holds the NPC loadouts
 
 # 2.2.108
 * rebuilt for game patch 1.4.0.5

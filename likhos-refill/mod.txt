@@ -1,0 +1,9 @@
+[mod]
+version="1.0.3"
+; Built pak. _P gives its files priority over the game's paks.
+pak="likhos_refill_P.pak"
+
+[game]
+; Game build ID the pak was last built from. The pak carries the whole assets it edits from that build, so rebuild and republish after every game patch.
+game_build="27062966"
+engine_version="5.6"

@@ -2,6 +2,7 @@
 paths:
   - "likhos-rebalance/**"
   - "likhos-rearmed/**"
+  - "likhos-refill/**"
   - "likhos-tacmed/**"
   - "tools/pak/**"
 ---

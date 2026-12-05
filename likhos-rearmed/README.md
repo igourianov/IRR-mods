@@ -1,6 +1,6 @@
 # Likho's Rearmed
 
-Gives each NPC faction weapons that fit it + ammo economy.
+Gives each NPC faction weapons that fit it.
 
 ## NPC loadouts
 
@@ -23,14 +23,6 @@ Guards are the heavier tier. They carry only full rifles and LMGs. Patrols carry
 
 The loadouts work with or without Likho's Rebalance, which moves some of these weapons to another weapon class.
 
-## Ammo boxes
-
-In-raid ammo boxes now make it easier to find the ammo type your equipped gun uses. They hold more ammo and lean towards better rounds.
-
-* 2-5 stacks per box instead of 1-3.
-* 30-90 rounds per stack instead of 10-40. Stacks cap at 60, so any roll above 60 gives a full stack.
-* Tier 1 rounds (5.56 FMJ, 9x19 PSO, 5.45 PS, 12ga buckshot, 7.62x39 HP) roll about a third less often, effectively making higher tiers more common.
-
 ## Installation
 
 Extract the zip into `PROJECT QUARANTINE\Test_C\Content\Paks`. You should end up with `PROJECT QUARANTINE\Test_C\Content\Paks\~mods\likhos_rearmed_P.pak`.
@@ -43,6 +35,6 @@ Delete `likhos_rearmed_P.pak`.
 
 ## Compatibility
 
-The mod replaces eleven NPC loadout presets (`DA_Inventory_AI_*`): IGC patrol A, guard and sniper, UICS patrol A, patrol B, guard and sniper, VLF patrol A, patrol B, guard and sniper. It also replaces the loot preset of the ammo box (`DA_LootContainer_AmmoBox`).
+The mod replaces eleven NPC loadout presets (`DA_Inventory_AI_*`): IGC patrol A, guard and sniper, UICS patrol A, patrol B, guard and sniper, VLF patrol A, patrol B, guard and sniper.
 
 It conflicts with any other mod that replaces those files, and it needs an update after every game patch that changes them.
