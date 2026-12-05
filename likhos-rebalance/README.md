@@ -1,6 +1,6 @@
 # Likho's Rebalance
 
-Rebalances weapons and attachments and moves some weapons to a weapon class that fits them better.
+Rebalances weapons and attachments and fixes classification for several guns.
 
 ## Classification
 
