@@ -2,15 +2,15 @@
 	"/Game/Blueprints/InventorySystem/Presets/Container/AI/IGC/DA_Inventory_AI_Patrol_IGC_A": {
 		"Rifle.AKS-74U": 3,
 		"Shotgun.Saiga-12K": 0.75,
-		"Smg.PP-19 Vitayz": 3
+		"Smg.PP-19 Vitayz": 3,
+		"Rifle.AS Val": 0.5
 	},
 	"/Game/Blueprints/InventorySystem/Presets/Container/AI/IGC/DA_Inventory_AI_Guard_IGC": {
-		"Lmg.RPK-74": 0.2,
+		"Lmg.RPK-74": 0.5,
 		"Rifle.AKS-74": 3,
-		"Rifle.AK-74M": 2,
+		"Rifle.AK-74M": 5,
 		"Rifle.AK-105": 1,
-		"Rifle.AK-12": 1,
-		"Rifle.AS Val": 0.5
+		"Rifle.AK-12": 2
 	},
 	"/Game/Blueprints/InventorySystem/Presets/Container/AI/IGC/DA_Inventory_AI_Sniper_IGC": {
 		"Rifle.VSS Vintorez": 0.5,
@@ -43,22 +43,26 @@
 		"Dmr.FN SCAR-H": 0.75,
 		"Dmr.M14": 3,
 		"Dmr.RFB": 1,
-		"Dmr.Galil Ace": 3,
 		"Dmr.SR-25": 0.5
 	},
 	"/Game/Blueprints/InventorySystem/Presets/Container/AI/VLF/DA_Inventory_AI_Patrol_VLF_A": {
-		"Dmr.SKS": 3,
-		"Rifle.STV-380": 1.5
+		"Dmr.SKS": 1,
+		"Rifle.Norinco CQ": 1.5
 	},
 	"/Game/Blueprints/InventorySystem/Presets/Container/AI/VLF/DA_Inventory_AI_Patrol_VLF_B": {
-		"Pistol.QSZ-92": 2
+		"Pistol.QSZ-92": 1
 	},
 	"/Game/Blueprints/InventorySystem/Presets/Container/AI/VLF/DA_Inventory_AI_Guard_VLF": {
-		"Rifle.Norinco CQ": 3.5,
-		"Rifle.Norinco QBZ-97": 3.5
+		"Rifle.Norinco QBZ-97": 3,
+		"Rifle.STV-380": 5,
+		"Rifle.AK-101": 1,
+		"Rifle.AK-102": 1,
+		"Rifle.AK-103": 1,
+		"Rifle.AK-104": 1
 	},
 	"/Game/Blueprints/InventorySystem/Presets/Container/AI/VLF/DA_Inventory_AI_Sniper_VLF": {
 		"Dmr.Norinco M305": 2,
+		"Dmr.Galil Ace": 1,
 		"Rifle.FN FAL": 0.5
 	}
 }

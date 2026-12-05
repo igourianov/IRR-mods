@@ -1,7 +1,10 @@
-# 3.0.114
-* swapped VLF patrols/guards presets
-* removed the AK-103 and AK-104 from VLF loadouts
-* added Galil ACE and SR-25 to UICS snipers
+# 3.0.117
+* VLF patrols now carry the SKS and Norinco CQ
+* VLF guards: QBZ-97, STV-380 and AK-101 to AK-104
+* added the Galil ACE to VLF snipers
+* added the SR-25 to UICS snipers, M14 more common
+* moved the AS Val from IGC guards to patrols
+* AK-74M, AK-12 and RPK more common among IGC guards
 
 # 3.0.112
 * This mod is split into several thematic mods:
