@@ -1,6 +1,6 @@
 # Likho's Rearmed
 
-Gives each NPC faction weapons that fit it.
+Give each NPC faction lore correct weapons. 
 
 ## NPC loadouts
 
@@ -20,8 +20,6 @@ Guards are the heavier tier. They carry only full rifles and LMGs. Patrols carry
   * Patrols: QBZ-97 and CQ.
   * Guards: STV-380, SKS, AK-103 and AK-104.
   * Snipers: M305 and FAL.
-
-The loadouts work with or without Likho's Rebalance, which moves some of these weapons to another weapon class.
 
 ## Installation
 
