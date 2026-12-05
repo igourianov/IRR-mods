@@ -264,12 +264,12 @@ foreach ($e in (Read-EditList 'stats').PSObject.Properties) {
 	if ($null -ne $e.Value.Ergonomics) { $it.Ergo = [double] $e.Value.Ergonomics }
 }
 
-# A weapon's class is the parent of its tag, Inventory.Items.Weapons.<Class>.<Name>.
+# A weapon's class is the parent of its tag, Inventory.Items.Weapons.<Class>.<Name>. A reclass.json value is <Class> or <Class>.<Name>.
 $reclass = Read-EditList 'reclass'
 foreach ($it in $items.Values | Where-Object Category -eq 'Weapon') {
 	if ($it.Tag -notmatch '^Inventory\.Items\.Weapons\.([^.]+)\.(.+)$') { continue }
 	$moved = $reclass.PSObject.Properties["$($Matches[1]).$($Matches[2])"]
-	$it.Class = if ($moved) { $moved.Value } else { $Matches[1] }
+	$it.Class = if ($moved) { ($moved.Value -split '\.', 2)[0] } else { $Matches[1] }
 }
 
 # ---------------------------------------------------------------- slots

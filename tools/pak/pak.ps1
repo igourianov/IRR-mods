@@ -4,9 +4,9 @@
 
 .DESCRIPTION
 	Each stage below runs only when the mod folder has its edit list, so a mod stages only the edits it lists.
-	Reads the game's own DefaultGameplayTags.ini and moves every weapon listed in reclass.json to its new class. The ini is staged only when reclass.json exists.
+	Moves every weapon listed in reclass.json to its new class, checked against the game's own DefaultGameplayTags.ini.
 	A weapon's class is the parent of its item tag (Inventory.Items.Weapons.<Class>.<Name>), so a move renames the tag.
-	The old tag leaves the tag list and a redirect maps it to the new one. The engine applies redirects when it loads cooked assets and saves, so every item definition, loadout and preset that names the old tag follows.
+	The new tag and a redirect from the old one go into the mod's own tag file, Config/Tags/<mod folder>.ini, which the engine loads beside every other tag file. The engine applies redirects when it loads cooked assets and saves, so every item definition, loadout and preset that names the old tag follows. The old tag stays registered, since a tag file can't remove one.
 	Then stages a renamed copy of every cooked asset listed in clone.json, e.g. a slot class with one of its tags renamed.
 	Then it extracts every cooked asset listed in retarget.json and points its references to one asset at another, e.g. a weapon preset's mag from the 5.56 mag preset to the 300 BLK one.
 	Then it extracts every item definition listed in stats.json and sets its stat values, e.g. the 7.62x39 HP round's damage or the adrenaline injector's stamina recovery. An Ergonomics stat the definition doesn't carry yet is added, e.g. a red dot's. A definition also listed in retarget.json gets its retarget here, since both stages write the same file.
@@ -82,12 +82,9 @@ $work = Join-Path ([System.IO.Path]::GetTempPath()) "$(Split-Path $ModDir -Leaf)
 New-Item -ItemType Directory $work | Out-Null
 
 # ---------------------------------------------------------------- reclass
-# The loadouts stage reads the tag list too, so the ini is read even without reclass.json, but only staged with it.
+# The loadouts stage reads the tag list too, so the ini is read even without reclass.json.
 Expand-GameFiles $iniPath $work
-$file = Join-Path $work $iniPath
-$bytes = [System.IO.File]::ReadAllBytes($file)
-$bom = $bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF
-$text = [System.IO.File]::ReadAllText($file)
+$text = [System.IO.File]::ReadAllText((Join-Path $work $iniPath))
 $eol = if ($text.Contains("`r`n")) { "`r`n" } else { "`n" }
 $lines = [System.Collections.Generic.List[string]]($text -split $eol)
 
@@ -101,35 +98,37 @@ function Find-Tag {
 	Find-Lines "^\+GameplayTagList=\(Tag=`"$([regex]::Escape($Tag))`","
 }
 
+# A value of <Class> keeps the weapon's name, <Class>.<Name> renames it. A new name is needed when the game already redirects the kept one elsewhere, as it does Dmr.SVDS.
 $reclass = Read-EditList 'reclass'
+$tagList = [System.Collections.Generic.List[string]]::new()
+$tagRedirects = [System.Collections.Generic.List[string]]::new()
 foreach ($entry in $reclass.PSObject.Properties) {
 	$name = ($entry.Name -split '\.', 2)[1]
+	$class, $newName = $entry.Value -split '\.', 2
+	if (-not $newName) { $newName = $name }
 	$old = "$weaponsTag.$($entry.Name)"
-	$new = "$weaponsTag.$($entry.Value).$name"
+	$new = "$weaponsTag.$class.$newName"
 
 	if (-not $name) { Write-Error "reclass.json key '$($entry.Name)' is not <Class>.<Name>." }
-	if ((Find-Tag "$weaponsTag.$($entry.Value)").Count -ne 1) { Write-Error "Unknown weapon class '$($entry.Value)' for $old." }
+	if ((Find-Tag "$weaponsTag.$class").Count -ne 1) { Write-Error "Unknown weapon class '$class' for $old." }
+	if ((Find-Tag $old).Count -ne 1) { Write-Error "$old is not in the game's tag list." }
 	if ((Find-Tag $new).Count) { Write-Error "$new already exists." }
-	# A tag that is also a redirect source is rejected by the engine. A game redirect from the new tag to the old one is the developers' own reclass being reverted, so it goes.
-	$reverse = Find-Lines "^\+GameplayTagRedirects=\(OldTagName=`"$([regex]::Escape($new))`",NewTagName=`"$([regex]::Escape($old))`"\)$"
-	foreach ($i in $reverse) { $lines.RemoveAt($i) }
-	if ((Find-Lines "^\+GameplayTagRedirects=\(OldTagName=`"$([regex]::Escape($new))`"").Count) { Write-Error "$new is already redirected elsewhere." }
+	# A redirect wins over the tag it leaves from, so a new tag the game redirects elsewhere would resolve to that.
+	if ((Find-Lines "^\+GameplayTagRedirects=\(OldTagName=`"$([regex]::Escape($new))`"").Count) { Write-Error "The game redirects $new elsewhere. Give the weapon a new name in reclass.json: <Class>.<Name>." }
 
-	$at = Find-Tag $old
-	if ($at.Count -ne 1) { Write-Error "$old is not in the game's tag list." }
-	$lines[$at[0]] = $lines[$at[0]].Replace("Tag=`"$old`"", "Tag=`"$new`"")
+	# The loadouts stage checks its tags against this list.
+	$lines.Add("+GameplayTagList=(Tag=`"$new`",DevComment=`"`")")
+	# A tag file is read as a standalone config file, which takes no +/- prefixes. A repeated key adds an entry.
+	$tagList.Add("GameplayTagList=(Tag=`"$new`",DevComment=`"`")")
+	$tagRedirects.Add("GameplayTagRedirects=(OldTagName=`"$old`",NewTagName=`"$new`")")
 
-	$redirects = Find-Lines '^\+GameplayTagRedirects='
-	$insertAt = if ($redirects.Count) { $redirects[-1] + 1 } else { (Find-Lines '^\+GameplayTagList=')[0] }
-	$lines.Insert($insertAt, "+GameplayTagRedirects=(OldTagName=`"$old`",NewTagName=`"$new`")")
-
-	Write-Host "  $($entry.Name) -> $($entry.Value)"
+	Write-Host "  $($entry.Name) -> $class.$newName"
 }
 
-if (Test-Path (Join-Path $ModDir 'reclass.json')) {
-	$staged = Join-Path $StageDir $iniPath
+if ($tagList.Count) {
+	$staged = Join-Path $StageDir "Test_C/Config/Tags/$(Split-Path $ModDir -Leaf).ini"
 	New-Item -ItemType Directory -Force (Split-Path $staged) | Out-Null
-	[System.IO.File]::WriteAllText($staged, ($lines -join $eol), [System.Text.UTF8Encoding]::new($bom))
+	[System.IO.File]::WriteAllText($staged, ((@('[/Script/GameplayTags.GameplayTagsList]') + $tagList + $tagRedirects) -join $eol) + $eol, [System.Text.UTF8Encoding]::new($false))
 }
 
 # ---------------------------------------------------------------- assets
