@@ -19,6 +19,7 @@ tools/UAssetGUI/
 tools/UE4SS-Lua-Types/
 tools/ue4ss-*/
 tools/irr-mod-merger/
+tools/UE-5.6/
 
 # Game data gunsmith.ps1 extracts, rebuilt after a game patch
 tools/gunsmith/cache/
