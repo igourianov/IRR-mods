@@ -22,8 +22,10 @@
 	"UICS": {
 		"pool": {
 			"Dmr.FN SCAR-H": 0.75,
-			"Dmr.M14": 2,
+			"Dmr.M14": 3,
 			"Dmr.RFB": 1,
+			"Dmr.Galil Ace": 3,
+			"Dmr.SR-25": 0.5,
 			"Lmg.KAC LAMG": 0.5,
 			"Pistol.Glock 19": 1,
 			"Pistol.P320": 1,
@@ -57,14 +59,12 @@
 			"Rifle.FN FAL": 0.5,
 			"Rifle.STV-380": 1.5,
 			"Rifle.Norinco CQ": 3.5,
-			"Rifle.Norinco QBZ-97": 3.5,
-			"Rifle.AK-103": 1,
-			"Rifle.AK-104": 1
+			"Rifle.Norinco QBZ-97": 3.5
 		},
 		"presets": {
-			"/Game/Blueprints/InventorySystem/Presets/Container/AI/VLF/DA_Inventory_AI_Patrol_VLF_A": ["Rifle.Norinco QBZ-97", "Rifle.Norinco CQ"],
+			"/Game/Blueprints/InventorySystem/Presets/Container/AI/VLF/DA_Inventory_AI_Patrol_VLF_A": ["Rifle.STV-380", "Dmr.SKS"],
 			"/Game/Blueprints/InventorySystem/Presets/Container/AI/VLF/DA_Inventory_AI_Patrol_VLF_B": ["Pistol"],
-			"/Game/Blueprints/InventorySystem/Presets/Container/AI/VLF/DA_Inventory_AI_Guard_VLF": ["Rifle.STV-380", "Dmr.SKS", "Rifle.AK-103", "Rifle.AK-104"],
+			"/Game/Blueprints/InventorySystem/Presets/Container/AI/VLF/DA_Inventory_AI_Guard_VLF": ["Rifle.Norinco QBZ-97", "Rifle.Norinco CQ"],
 			"/Game/Blueprints/InventorySystem/Presets/Container/AI/VLF/DA_Inventory_AI_Sniper_VLF": ["Dmr.Norinco M305", "Rifle.FN FAL"]
 		}
 	}

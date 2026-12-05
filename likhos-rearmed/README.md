@@ -15,10 +15,10 @@ Guards are the heavier tier. They carry only full rifles and LMGs. Patrols carry
 * UICS: mostly M4 and the MP5 family, low chance of exotic NATO weapons.
   * Patrols: MP5 family, MPX, P90, Vector and shotguns.
   * Guards: M4A1, AUG, SCAR-L, MCX Virtus and KAC LAMG.
-  * Snipers: M14, RFB and SCAR-H.
+  * Snipers: M14, RFB, Galil ACE, SR-25 and SCAR-H.
 * VLF: 7.62x39 rifles and Chinese 5.56 rifles.
-  * Patrols: QBZ-97 and CQ.
-  * Guards: STV-380, SKS, AK-103 and AK-104.
+  * Patrols: STV-380 and SKS.
+  * Guards: QBZ-97 and CQ.
   * Snipers: M305 and FAL.
 
 ## Installation

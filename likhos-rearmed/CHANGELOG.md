@@ -1,3 +1,8 @@
+# Unreleased
+* swapped VLF patrols/guards presets
+* removed the AK-103 and AK-104 from VLF loadouts
+* added Galil ACE and SR-25 to UICS snipers
+
 # 3.0.112
 * This mod is split into several thematic mods:
 * Likho's Rebalance: weapon classes, weapon and attachment recoil and ergonomics, and ammo changes
