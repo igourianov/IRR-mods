@@ -13,6 +13,12 @@ __pycache__/
 # Distribution zips, rebuilt on every build
 dist/
 
+# Pak mod files staged for packing, kept until that mod's next build
+stage/
+
+# Game data pak builds read, rebuilt after a game patch
+cache/
+
 # Tools build.ps1 downloads on first use, local tool installs and backups
 tools/repak/
 tools/UAssetGUI/

@@ -14,7 +14,8 @@
 	Then it extracts every NPC loadout preset listed in loadouts.json and sets the weapons it picks from, each with its weight.
 	Then it extracts every loot container preset listed in loot.json and sets its loot generation settings, e.g. how many ammo stacks an ammo box holds.
 	Last, it extracts every material instance listed in materials.json and sets scalar parameters it overrides, e.g. a scope's chromatic aberration amount.
-	Called by build.ps1, which packs the staged tree.
+	Every read of game data goes through the cache build.ps1 passes in: the tag ini as extracted and each asset as UAssetGUI's JSON, stored only once its unedited round trip reproduces the game's bytes. A cached read runs neither repak nor UAssetGUI. Each edited asset UAssetGUI writes is kept there too, by the hash of its JSON, so an edit that gives the same JSON as before is copied into the staged tree instead of rebuilt.
+	Called by build.ps1, which keeps the cache valid for the game build and packs the staged tree.
 #>
 [CmdletBinding()]
 param(
@@ -25,7 +26,9 @@ param(
 	# Names of copies of the game's usmap in UAssetGUI's mappings folder, one per parallel UAssetGUI instance.
 	[Parameter(Mandatory)] [string[]] $Mappings,
 	[Parameter(Mandatory)] [string] $PaksDir,
-	[Parameter(Mandatory)] [string] $StageDir
+	[Parameter(Mandatory)] [string] $StageDir,
+	# Game data cache for the current game build, usmap and UAssetGUI.
+	[Parameter(Mandatory)] [string] $CacheDir
 )
 
 $ErrorActionPreference = 'Stop'
@@ -78,13 +81,16 @@ function Read-EditList {
 	if (Test-Path $path) { Get-Content $path -Raw | ConvertFrom-Json } else { [pscustomobject]@{} }
 }
 
-$work = Join-Path ([System.IO.Path]::GetTempPath()) "$(Split-Path $ModDir -Leaf).$([System.IO.Path]::GetRandomFileName().Split('.')[0])"
+# Inside the cache, on its drive, so a filled asset enters the cache by a rename instead of a copy. Kept after a failed build for inspection and wiped by the mod's next one.
+$work = Join-Path $CacheDir "work\$(Split-Path $ModDir -Leaf)"
+if (Test-Path $work) { Remove-Item $work -Recurse -Force }
 New-Item -ItemType Directory $work | Out-Null
 
 # ---------------------------------------------------------------- reclass
 # The loadouts stage reads the tag list too, so the ini is read even without reclass.json.
-Expand-GameFiles $iniPath $work
-$text = [System.IO.File]::ReadAllText((Join-Path $work $iniPath))
+$cachedIni = Join-Path $CacheDir $iniPath
+if (-not (Test-Path $cachedIni)) { Expand-GameFiles $iniPath $CacheDir }
+$text = [System.IO.File]::ReadAllText($cachedIni)
 $eol = if ($text.Contains("`r`n")) { "`r`n" } else { "`n" }
 $lines = [System.Collections.Generic.List[string]]($text -split $eol)
 
@@ -160,12 +166,28 @@ function Invoke-UAssetGUI {
 $writes = [System.Collections.Generic.List[hashtable]]::new()
 
 function Save-Asset {
-	param($Data, [string] $Path, [switch] $Parse, [string] $Original)
-	$json = Join-Path $work "$([System.IO.Path]::GetRandomFileName()).json"
-	[System.IO.File]::WriteAllText($json, ($Data | ConvertTo-Json -Depth 100), [System.Text.UTF8Encoding]::new($false))
-	Remove-Item $Path, ($Path -replace '\.uasset$', '.uexp') -ErrorAction SilentlyContinue
+	param($Data, [string] $Path, [switch] $Parse, [hashtable] $Read)
+	$text = $Data | ConvertTo-Json -Depth 100
+	$uexp = $Path -replace '\.uasset$', '.uexp'
+	Remove-Item $Path, $uexp -ErrorAction SilentlyContinue
 	New-Item -ItemType Directory -Force (Split-Path $Path) | Out-Null
-	$writes.Add(@{ Arguments = @('fromjson', $json, $Path); Parse = [bool] $Parse; Path = $Path; Original = $Original })
+
+	# An edited asset is kept by the hash of its JSON, so an edit that gives the same JSON as a previous build is copied instead of rebuilt by UAssetGUI.
+	# The parse flag is part of the key, since it decides whether UAssetGUI writes with the usmap.
+	$built = $null
+	if (-not $Read) {
+		$built = Join-Path $CacheDir "built\$([Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData([System.Text.Encoding]::UTF8.GetBytes("$([bool] $Parse)`n$text"))))"
+		# The uexp enters the cache last, so an entry with its uexp is whole.
+		if (Test-Path "$built.uexp") {
+			Copy-Item "$built.uasset" $Path
+			Copy-Item "$built.uexp" $uexp
+			return
+		}
+	}
+
+	$json = Join-Path $work "$([System.IO.Path]::GetRandomFileName()).json"
+	[System.IO.File]::WriteAllText($json, $text, [System.Text.UTF8Encoding]::new($false))
+	$writes.Add(@{ Arguments = @('fromjson', $json, $Path); Parse = [bool] $Parse; Path = $Path; Read = $Read; Built = $built })
 }
 
 function Save-QueuedAssets {
@@ -173,29 +195,49 @@ function Save-QueuedAssets {
 	foreach ($write in $writes) {
 		# UAssetGUI exits 0 without writing anything when the JSON names an FName that isn't in the name map.
 		if (-not (Test-Path $write.Path)) { Write-Error "UAssetGUI wrote no $($write.Path). A name the edit uses may be missing from the name map." }
-		if (-not $write.Original) { continue }
+		if ($write.Built) {
+			New-Item -ItemType Directory -Force (Split-Path $write.Built) | Out-Null
+			# Copied under a temporary name and renamed, so an interrupted copy leaves no truncated entry.
+			foreach ($ext in 'uasset', 'uexp') {
+				Copy-Item ($write.Path -replace '\.uasset$', ".$ext") "$($write.Built).$ext.tmp" -Force
+				Move-Item "$($write.Built).$ext.tmp" "$($write.Built).$ext" -Force
+			}
+			continue
+		}
+		$read = $write.Read
 		foreach ($ext in 'uasset', 'uexp') {
-			if ((Get-FileHash ($write.Original -replace '\.uasset$', ".$ext")).Hash -ne (Get-FileHash ($write.Path -replace '\.uasset$', ".$ext")).Hash) {
-				Write-Error "UAssetGUI doesn't round-trip $($write.Original -replace '\.uasset$', ".$ext") unchanged."
+			if ((Get-FileHash ($read.Uasset -replace '\.uasset$', ".$ext")).Hash -ne (Get-FileHash ($write.Path -replace '\.uasset$', ".$ext")).Hash) {
+				Write-Error "UAssetGUI doesn't round-trip $($read.Uasset -replace '\.uasset$', ".$ext") unchanged."
 			}
 		}
+		# A rename within one drive, so an interrupted build never leaves a truncated entry that later builds read as a hit.
+		New-Item -ItemType Directory -Force (Split-Path $read.Cache) | Out-Null
+		Move-Item $read.Json $read.Cache -Force
 	}
 }
 
 function Read-Assets {
 	param([string[]] $Packages, [switch] $Parse)
+	# A parsed and an unparsed read of one asset give different JSON.
+	$kind = if ($Parse) { 'parsed' } else { 'raw' }
 	$reads = @(foreach ($package in $Packages) {
 		$path = Get-AssetPath $package
-		@{ Path = $path; Uasset = Join-Path $work "$path.uasset"; Json = Join-Path $work "$([System.IO.Path]::GetRandomFileName()).json" }
+		$cache = Join-Path $CacheDir "$path.$kind.json"
+		@{ Path = $path; Uasset = Join-Path $work "$path.uasset"; Json = Join-Path $work "$([System.IO.Path]::GetRandomFileName()).json"; Cache = $cache; Hit = Test-Path $cache }
 	})
-	Expand-GameFiles @($reads | ForEach-Object { "$($_.Path).uasset"; "$($_.Path).uexp" }) $work
-	Invoke-UAssetGUI @($reads | ForEach-Object { @{ Arguments = @('tojson', $_.Uasset, $_.Json, $engineVersion); Parse = [bool] $Parse } })
+	$misses = @($reads | Where-Object { -not $_.Hit })
+	Expand-GameFiles @($misses | ForEach-Object { "$($_.Path).uasset"; "$($_.Path).uexp" }) $work
+	Invoke-UAssetGUI @($misses | ForEach-Object { @{ Arguments = @('tojson', $_.Uasset, $_.Json, $engineVersion); Parse = [bool] $Parse } })
 
 	foreach ($read in $reads) {
+		if ($read.Hit) {
+			Get-Content $read.Cache -Raw | ConvertFrom-Json
+			continue
+		}
 		$data = Get-Content $read.Json -Raw | ConvertFrom-Json
 		if ($Parse -and -not @($data.Exports | Where-Object '$type' -notlike 'UAssetAPI.ExportTypes.RawExport,*').Count) { Write-Error "UAssetGUI left every export of $($read.Path) unparsed. The usmap didn't load." }
 		# An unedited round trip through UAssetGUI and ConvertTo-Json must reproduce the game's bytes, or the edited asset can't be trusted.
-		Save-Asset $data ($read.Json -replace '\.json$', '.uasset') -Parse:$Parse -Original $read.Uasset
+		Save-Asset $data ($read.Json -replace '\.json$', '.uasset') -Parse:$Parse -Read $read
 		$data
 	}
 }

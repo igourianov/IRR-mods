@@ -5,9 +5,10 @@
 .DESCRIPTION
 	A build bumps the patch segment of the mod's version in mod.txt when the mod folder has uncommitted changes.
 	A Lua mod gets the shared modules in lib\ copied into its Scripts\lib folder, and a change to lib\ counts as a change to every Lua mod. A pak mod counts only its own folder, since a version stands for a change to the mod's own edits.
-	A mod whose mod.txt names a pak is a pak mod. tools\pak\pak.ps1 stages its files from the edit lists in its folder, repak packs them into dist\<pak> and the pak is copied into Content\Paks\~mods.
+	A mod whose mod.txt names a pak is a pak mod. tools\pak\pak.ps1 stages its files from the edit lists in its folder into stage\<mod>, which stays until that mod's next build, repak packs them into dist\<pak> and the pak is copied into Content\Paks\~mods.
 	The pinned tools a pak build needs, repak and UAssetGUI, are downloaded into tools\<name> on first use.
 	A pak build also needs the game's usmap, which UE4SS generates in game into its own folder.
+	pak.ps1 caches the game data it reads in cache\, stamped with the game's Steam build ID and the usmap and UAssetGUI it was made with. A different stamp empties the cache. A new build ID first needs a usmap generated after the update, or the build stops.
 	Packaging and release live in publish.ps1.
 
 .EXAMPLE
@@ -47,6 +48,7 @@ Install UE4SS first, launch the game once, and confirm UE4SS.log appears.
 
 $paksDir = Join-Path $gameDir "$($cfg.game.module)\Content\Paks"
 $distDir = Join-Path $root 'dist'
+$steamAppId = 2116120
 
 # ---------------------------------------------------------------- tools
 # Pinned so a pak build is reproducible. $pakVersion must match the game's own paks (repak info on a game pak).
@@ -131,30 +133,62 @@ foreach ($m in $Mods) {
 
 	if ($pakMatch.Success) {
 		$pak = $pakMatch.Groups[1].Value
-		$repak = Get-Tool repak
-		$stage = Join-Path ([System.IO.Path]::GetTempPath()) "$m.$([System.IO.Path]::GetRandomFileName().Split('.')[0])"
+
+		# Once per run, before the first pak mod.
+		if (-not $cacheDir) {
+			$repak = Get-Tool repak
+			$uassetGui = Get-Tool UAssetGUI
+
+			# UAssetGUI reads a usmap only from its own mappings folder, by name. UE4SS names its usmap after a hash, so the newest one is the current game build's.
+			$ue4ssDir = Split-Path $modsDir
+			$usmap = Get-ChildItem $ue4ssDir -Filter *.usmap -File | Sort-Object LastWriteTime | Select-Object -Last 1
+			if (-not $usmap) { Write-Error "No usmap in $ue4ssDir. Generate one in game with UE4SS's mappings dump key after every game patch." }
+			# pak.ps1 runs UAssetGUI in parallel, and parallel instances sharing one usmap file often skip it silently, so each one gets its own copy. Still so in v1.1.1, by name or by full path.
+			$mappingsDir = Join-Path $env:LOCALAPPDATA 'UAssetGUI\Mappings'
+			New-Item -ItemType Directory -Force $mappingsDir | Out-Null
+			$mappings = @(foreach ($i in 1..[Environment]::ProcessorCount) {
+				$name = "$($cfg.game.module)-$i"
+				$copy = Join-Path $mappingsDir "$name.usmap"
+				# Copy-Item keeps the modified time, so a copy with the usmap's size and time is already current.
+				$existing = Get-Item $copy -ErrorAction SilentlyContinue
+				if (-not $existing -or $existing.Length -ne $usmap.Length -or $existing.LastWriteTimeUtc -ne $usmap.LastWriteTimeUtc) { Copy-Item $usmap.FullName $copy -Force }
+				$name
+			})
+
+			# The cache holds what UAssetGUI made of the game's assets, so it is valid for one game build, usmap and UAssetGUI only.
+			# The game's Steam manifest sits in the library's steamapps folder, two levels above the game dir.
+			$manifest = Join-Path (Split-Path (Split-Path $gameDir)) "appmanifest_$steamAppId.acf"
+			if (-not (Test-Path $manifest)) { Write-Error "No Steam manifest at $manifest. The pak cache needs the game's build ID." }
+			$manifestText = [System.IO.File]::ReadAllText($manifest)
+			$buildId = [regex]::Match($manifestText, '"buildid"\s+"(\d+)"').Groups[1].Value
+			$updated = [regex]::Match($manifestText, '"LastUpdated"\s+"(\d+)"').Groups[1].Value
+			if (-not $buildId -or -not $updated) { Write-Error "$manifest has no buildid or LastUpdated." }
+
+			$cacheDir = Join-Path $root 'cache'
+			$stampPath = Join-Path $cacheDir 'stamp.txt'
+			$stamp = "$buildId`n$((Get-FileHash $usmap.FullName).Hash)`n$((Get-FileHash $uassetGui).Hash)"
+			$oldStamp = if (Test-Path $stampPath) { [System.IO.File]::ReadAllText($stampPath) }
+			if ($stamp -ne $oldStamp) {
+				# UE4SS doesn't rename the usmap for a new game build, so only its time tells whether it was regenerated after the update. The cache is kept until it is, so a stopped build loses nothing.
+				$updatedAt = [DateTimeOffset]::FromUnixTimeSeconds([long] $updated).LocalDateTime
+				if (($oldStamp -split "`n")[0] -ne $buildId -and $usmap.LastWriteTime -le $updatedAt) { Write-Error "The game updated to build $buildId at $($updatedAt.ToString('yyyy-MM-dd HH:mm')), after $($usmap.Name) was generated. Regenerate the usmap in game with UE4SS's mappings dump key." }
+				if (Test-Path $cacheDir) { Remove-Item $cacheDir -Recurse -Force }
+				New-Item -ItemType Directory $cacheDir | Out-Null
+				[System.IO.File]::WriteAllText($stampPath, $stamp)
+			}
+		}
+
+		# Kept after the build so the staged files can be inspected. Wiped here because pak.ps1 stages only what the edit lists name, and a leftover file would be packed.
+		$stage = Join-Path $root "stage\$m"
+		if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 		New-Item -ItemType Directory $stage | Out-Null
 
-		# UAssetGUI reads a usmap only from its own mappings folder, by name. UE4SS names its usmap after a hash, so the newest one is the current game build's.
-		$ue4ssDir = Split-Path $modsDir
-		$usmap = Get-ChildItem $ue4ssDir -Filter *.usmap -File | Sort-Object LastWriteTime | Select-Object -Last 1
-		if (-not $usmap) { Write-Error "No usmap in $ue4ssDir. Generate one in game with UE4SS's mappings dump key after every game patch." }
-		# pak.ps1 runs UAssetGUI in parallel, and parallel instances sharing one usmap file often skip it silently, so each one gets its own copy.
-		$mappingsDir = Join-Path $env:LOCALAPPDATA 'UAssetGUI\Mappings'
-		New-Item -ItemType Directory -Force $mappingsDir | Out-Null
-		$mappings = @(foreach ($i in 1..[Environment]::ProcessorCount) {
-			$name = "$($cfg.game.module)-$i"
-			Copy-Item $usmap.FullName (Join-Path $mappingsDir "$name.usmap") -Force
-			$name
-		})
-
-		& (Join-Path $root 'tools\pak\pak.ps1') -ModDir $src -Repak $repak -UAssetGUI (Get-Tool UAssetGUI) -Mappings $mappings -PaksDir $paksDir -StageDir $stage
+		& (Join-Path $root 'tools\pak\pak.ps1') -ModDir $src -Repak $repak -UAssetGUI $uassetGui -Mappings $mappings -PaksDir $paksDir -StageDir $stage -CacheDir $cacheDir
 
 		New-Item -ItemType Directory -Force $distDir | Out-Null
 		$pakPath = Join-Path $distDir $pak
 		& $repak pack -q --version $pakVersion --mount-point '../../../' $stage $pakPath
 		if ($LASTEXITCODE) { Write-Error "repak failed to pack $pakPath from $stage." }
-		Remove-Item $stage -Recurse -Force
 
 		$pakDest = Join-Path $paksDir '~mods'
 		New-Item -ItemType Directory -Force $pakDest | Out-Null
