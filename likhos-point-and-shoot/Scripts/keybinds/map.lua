@@ -77,6 +77,14 @@ Hold: gas or smoke.
 Double tap: flashbang.]],
 	},
 	{
+		name = "LikhosMagRefill",
+		display = "Refill Magazine (Toggle)",
+		description = [[
+Loads the fullest magazine in the rig or pockets one round at a time, from ammo anywhere in player's inventory. Never mixes calibers.
+
+Press again to stop.]],
+	},
+	{
 		name = "LikhosCombatHeal",
 		display = "Smart Heal (Tap/Hold)",
 		description = [[

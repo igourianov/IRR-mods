@@ -49,6 +49,12 @@ return {
 	-- false: whole player inventory
 	restrict_medical_source = false,
 
+	-- Refill Magazine: milliseconds to load one round.
+	mag_refill_round_ms = 350,
+	-- Refill Magazine: which ammo type goes in first when the magazine's caliber has several in the inventory.
+	-- "best": the highest penetration first. "worst": the lowest first.
+	mag_refill_ammo = "best",
+
 	-- Shift+Click sells an item in the hideout.
 	quick_sell = true,
 

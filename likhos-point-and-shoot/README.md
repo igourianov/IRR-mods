@@ -19,6 +19,7 @@ Tactical shortcuts, control tweaks and inventory QoL.
 - `⌨` **Smart Heal (Tap/Hold):** tap for a painkiller, hold to treat bleed, fracture or missing health. One problem per press.
 - `⌨` **Adrenaline/Food (Tap/Hold):** tap to inject adrenaline, hold to consume the first food or drink item.
 - `⌨` **Smart Grenade (Tap/Hold/Double Tap):** equips a grenade by type: tap for frag, hold for smoke or gas, double tap for flashbang.
+- `⌨` **Refill Magazine (Toggle):** loads the fullest magazine in your rig or pockets one round at a time from loose ammo anywhere in the inventory, like the SKS loads. The magazine and the ammo in use are locked until it's done. The ammo with the highest penetration goes in first, never mixing calibers. Press again to stop. Set `mag_refill_round_ms` and `mag_refill_ammo` in `config.lua` for the pace and the ammo order.
 
 Items are used from anywhere in the inventory. Smart Grenade, like vanilla, equips grenades only from the rig or pockets. Set `restrict_medical_source = true` in `config.lua` for Smart Heal and the adrenaline tap to use only the medical items in your rig, pockets and the pouches in them.
 

@@ -1,5 +1,6 @@
 # Unreleased
 * added integration for Likho's TacMed mod
+* added Refill Magazine (Toggle) keybind: loads the fullest magazine in the rig or pockets round by round from ammo anywhere in the inventory
 
 # 2.11.336
 * added `player_body_volume` in config.lua to lower your own footsteps, breathing and hit reacts
