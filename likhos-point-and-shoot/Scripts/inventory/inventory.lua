@@ -15,6 +15,12 @@ M.USES_CONFIG = "U_Content_C"
 local SPATIAL_SETTINGS = "InventorySpatialContainerSettings"
 local EQUIP_SETTINGS   = "InventoryEquipToContainerSettings"
 
+-- The default containers of the rig, armored or not, and the pockets.
+local RIG_AND_POCKETS = { U_Rig_C = true, U_Belt_C = true }
+
+-- Likho's TacMed turns this definition into a container. The vanilla one has no ItemContainers.
+local IFAK = "/Game/Blueprints/InventorySystem/Items/Medical/IFAK/ID_IFAK.ID_IFAK"
+
 --- The main container's items sorted by sub-grid ascending, then by slot descending.
 --- ContainerItems is not kept in grid order, so walking it as is picks an item seemingly at random.
 local function grid_order(container)
@@ -31,7 +37,7 @@ end
 
 --- Every item of comp, nested storage included: `for item in inventory.items(comp, grid, only)`.
 --- MainContainers is flat and holds each container item's storage as its own entry. With grid, each container's items come in grid order, else in ContainerItems order.
---- With only, a set from M.slot_storage, just the items directly in those containers.
+--- With only, a set from M.rig_and_pockets, just the items directly in those containers.
 --- The items are the ones read from the property, so they can be passed to a use context. A ContainerItem returned by one UFunction crashes the game when passed to another, still on UE4SS 1217, and UE4SS before 1217 crashes converting a returned ContainerItem to Lua.
 function M.items(comp, grid, only)
 	local containers = comp.MainContainers
@@ -54,27 +60,58 @@ function M.items(comp, grid, only)
 	end
 end
 
---- The main containers storing what the player's slots hold, as a set of guid.str UIDs for M.items and M.usable.
---- slots is a set of default container classes, like U_Rig_C. A slot with its own grid counts itself. A slot holding equipment counts the equipped item's storage, which is the main container under that item's UID.
+--- The main containers storing what the rig and pockets carry, at any depth, as a set of guid.str UIDs for M.items and M.usable.
+--- A slot with its own grid counts itself. A slot holding equipment counts the equipped item's storage. Any item in a counted container counts its own storage, so a pouch in the rig counts.
+--- An item's storage is the main container under that item's UID.
 ---@return table<string, boolean>
-function M.slot_storage(comp, slots)
-	local ids = {}
+function M.rig_and_pockets(comp)
 	local containers = comp.MainContainers
+	local by_uid = {}
+	local pending = {}
 	for i = 1, #containers do
 		local container = containers[i]
+		local uid = guid.str(container.MainContainerUID)
+		by_uid[uid] = container
 		local elements = container.ContainerElements
 		-- MainContainers interleaves each slot with the storage of what it holds, so a slot is told by its one element, whose settings are a subobject of the slot's default container.
 		local settings = #elements == 1 and elements[1].ContainerSettings or nil
 		local outer = util.valid(settings) and settings:GetOuter() or nil
-		local kind = util.valid(outer) and slots[util.class_name(outer)] and util.class_name(settings) or nil
+		local kind = util.valid(outer) and RIG_AND_POCKETS[util.class_name(outer)] and util.class_name(settings) or nil
 		if kind == SPATIAL_SETTINGS then
-			ids[guid.str(container.MainContainerUID)] = true
+			pending[#pending + 1] = uid
 		elseif kind == EQUIP_SETTINGS then
 			local equipped = container.ContainerItems
-			for j = 1, #equipped do ids[guid.str(equipped[j].ItemUID)] = true end
+			for j = 1, #equipped do pending[#pending + 1] = guid.str(equipped[j].ItemUID) end
+		end
+	end
+
+	local ids = {}
+	while #pending > 0 do
+		local uid = table.remove(pending)
+		local container = by_uid[uid]
+		-- Most items have no storage, so most UIDs find nothing.
+		if container and not ids[uid] then
+			ids[uid] = true
+			local items = container.ContainerItems
+			for j = 1, #items do pending[#pending + 1] = guid.str(items[j].ItemUID) end
 		end
 	end
 	return ids
+end
+
+local tacmed_installed = nil
+
+--- Whether Likho's TacMed is installed, from whether its IFAK definition is a container. A pak can't change during a session, so the first answer is kept.
+--- Game thread.
+function M.tacmed()
+	if tacmed_installed == nil then
+		-- StaticFindObject only finds a loaded asset.
+		if not util.valid(StaticFindObject(IFAK)) then LoadAsset(IFAK) end
+		local ifak = StaticFindObject(IFAK)
+		if not util.valid(ifak) then return false end
+		tacmed_installed = #ifak.ItemContainers > 0
+	end
+	return tacmed_installed
 end
 
 function M.item_id(definition)
@@ -86,7 +123,7 @@ function M.has_prefix(definition, prefix)
 end
 
 --- The items of comp in grid order whose ItemIdentifier starts with one of prefixes and that have uses left: `for item, uses in inventory.usable(comp, prefixes, only)`.
---- only limits them to the containers of a set from M.slot_storage.
+--- only limits them to the containers of a set from M.rig_and_pockets.
 function M.usable(comp, prefixes, only)
 	local next_item = M.items(comp, true, only)
 	return function()

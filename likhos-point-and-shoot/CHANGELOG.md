@@ -1,3 +1,6 @@
+# Unreleased
+* added integration for Likho's TacMed mod
+
 # 2.11.336
 * added `player_body_volume` in config.lua to lower your own footsteps, breathing and hit reacts
 

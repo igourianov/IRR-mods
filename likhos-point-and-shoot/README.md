@@ -16,11 +16,11 @@ Tactical shortcuts, control tweaks and inventory QoL.
 
 ## Grenades and consumables
 
-Items used from anywhere in the inventory unless noted.
-
 - `⌨` **Smart Heal (Tap/Hold):** tap for a painkiller, hold to treat bleed, fracture or missing health. One problem per press.
 - `⌨` **Adrenaline/Food (Tap/Hold):** tap to inject adrenaline, hold to consume the first food or drink item.
-- `⌨` **Smart Grenade (Tap/Hold/Double Tap):** equips a grenade by type: tap for frag, hold for smoke or gas, double tap for flashbang. Like vanilla, it equips grenade only from pockets or rig.
+- `⌨` **Smart Grenade (Tap/Hold/Double Tap):** equips a grenade by type: tap for frag, hold for smoke or gas, double tap for flashbang.
+
+Items are used from anywhere in the inventory. Smart Grenade, like vanilla, equips grenades only from the rig or pockets. With Likho's TacMed installed, Smart Heal and the adrenaline tap use only the medical items in your rig, pockets and the pouches in them. Configre using `medical_source` var in `config.lua`.
 
 ## Movement and stance
 
@@ -37,6 +37,7 @@ Items used from anywhere in the inventory unless noted.
 - **Quick sell:** *Shift+Click* sells an item in the hideout.
 - **Quick slot auto refill:** a quick slot refills with an item of the same type after use and shows how many single-use items you have left. *Click* a quick slot in the inventory to clear it.
 - **Item use counts and condition:** less visual clutter in the inventory. Weapon and USB hack device condition shows as a percentage.
+- **Likho's TacMed kits:** an IFAK or MFAK from before you installed Likho's TacMed becomes a pouch the next time you enter the hideout. After TacMed is removed, pouches become first aid kits again in the hideout, and anything left in them is lost.
 
 ## HUD
 

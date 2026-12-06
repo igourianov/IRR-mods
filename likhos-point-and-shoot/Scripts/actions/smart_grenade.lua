@@ -1,4 +1,4 @@
--- actions/smart_grenade.lua : the Smart Grenade key equips a grenade by category from the rig or pockets: tap for frag, hold for smoke, double tap for flashbang (docs/solutions/smart-grenade.md).
+-- actions/smart_grenade.lua : the Smart Grenade key equips a grenade by category from the rig or pockets, containers in them included: tap for frag, hold for smoke, double tap for flashbang (docs/solutions/smart-grenade.md).
 --
 -- Every game name here comes from docs/solutions/smart-grenade.md (Recon).
 -- A gesture for the category already in hand does nothing.
@@ -15,8 +15,6 @@ local M = {}
 
 local USE_CONTEXT = "U_UseGadget_C"
 local GRENADES    = { "Inventory.Items.Grenades." }
--- The default containers grenades are taken from: the rig, armored or not, and the pockets.
-local SLOTS       = { U_Rig_C = true, U_Belt_C = true }
 
 --- Category -> ItemIdentifier tags, most expensive first by the vendor table's default market price.
 local CATEGORIES = {
@@ -69,7 +67,7 @@ local function equip(category)
 	end
 
 	local by_id = {}
-	for item in inventory.usable(comp, GRENADES, inventory.slot_storage(comp, SLOTS)) do
+	for item in inventory.usable(comp, GRENADES, inventory.rig_and_pockets(comp)) do
 		local id = inventory.item_id(item.ItemDefinition)
 		local same = by_id[id]
 		if same then same[#same + 1] = item else by_id[id] = { item } end

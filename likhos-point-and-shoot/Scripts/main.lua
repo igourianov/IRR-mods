@@ -83,6 +83,7 @@ local function init()
 	if config.whole_uses then require("inventory.tile_counts").install() end
 	if config.quick_sell then require("inventory.quick_sell").install() end
 	if config.quick_slot_refill then require("inventory.quick_slots").install() end
+	require("inventory.container_refresh").install()
 	if config.clock_24h then require("hud.clock").install() end
 	if config.temp_health_color then require("hud.temp_health").install() end
 	if config.player_body_volume then require("audio.body").install() end

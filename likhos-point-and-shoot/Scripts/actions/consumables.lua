@@ -12,6 +12,7 @@
 
 local log       = require("lib.log")
 local util      = require("lib.util")
+local config    = require("config")
 local player    = require("core.player")
 local inventory = require("inventory.inventory")
 local registry  = require("core.registry")
@@ -150,11 +151,13 @@ local function resolve(bind)
 	return pawn, comp
 end
 
---- Every medical item with uses left that gives at least one treatment.
+--- Every medical item with uses left that gives at least one treatment, from where config.medical_source says.
 local function collect(comp)
+	local source = config.medical_source
+	local rig = source == "rig" or (source == "tacmed" and inventory.tacmed())
 	local candidates = {}
 	-- In grid order: a full tie in pick goes to the first candidate collected.
-	for item, uses in inventory.usable(comp, MEDICAL) do
+	for item, uses in inventory.usable(comp, MEDICAL, rig and inventory.rig_and_pockets(comp) or nil) do
 		local treatments, count = item_treatments(item.ItemDefinition)
 		if count > 0 then
 			candidates[#candidates + 1] = { item = item, time = inventory.stat(item, USE_TIME_TAG) or math.huge, uses = uses, treatments = treatments, count = count }
