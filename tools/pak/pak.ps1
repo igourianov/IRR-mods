@@ -811,7 +811,10 @@ Remove-Item $work -Recurse -Force
 # ---------------------------------------------------------------- pack
 $distDir = New-Item -ItemType Directory -Force (Join-Path $root 'dist')
 $pakPath = Join-Path $distDir $PakName
-& $Repak pack -q --version $pakVersion --mount-point '../../../' $StageDir $pakPath
+# repak writes each entry's data as its thread finishes, so with more than one rayon thread the same stage packs to different bytes. Restored after, so the limit reaches no other tool.
+$threads = $env:RAYON_NUM_THREADS
+$env:RAYON_NUM_THREADS = 1
+try { & $Repak pack -q --version $pakVersion --mount-point '../../../' $StageDir $pakPath } finally { $env:RAYON_NUM_THREADS = $threads }
 if ($LASTEXITCODE) { Write-Error "repak failed to pack $pakPath from $StageDir." }
 
 $pakDest = New-Item -ItemType Directory -Force (Join-Path $PaksDir '~mods')
