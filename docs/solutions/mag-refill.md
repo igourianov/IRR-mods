@@ -59,7 +59,7 @@ Context only: `core/input.lua`, `core/triggers.lua` and `core/registry.lua` (bin
 
 ### Bind
 
-`LikhosMagRefill`, row "Refill Magazine (Toggle)", unbound by default, placed after Smart Grenade in `keymap.BINDS`. Its description says a press starts loading the fullest magazine in the rig or pockets from ammo anywhere in the inventory, and another press stops it.
+`LikhosMagRefill`, row "Refill Magazine", unbound by default, placed after Smart Grenade in `keymap.BINDS`. Its description says a press starts loading the fullest magazine in the rig or pockets from ammo anywhere in the inventory, and another press stops it.
 
 The action defines `press` only: a press with no refill running starts one at once, a press during one ends it. Level load ends it through the action's `reset`. The refill advances from `main.lua`'s every-frame tick loop, beside `point_aim_devices.tick`, since the bind's own phases only run while the key is down.
 
