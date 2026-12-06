@@ -5,6 +5,16 @@
 - Needs `tools\build\build.config.json` (gitignored, copy of `tools\build\build.config.example.json`) holding the game dir.
 - Bumps the patch number in `mod.txt` when the mod folder has uncommitted changes. For a Lua mod, a change in `lib\` also counts. A pak mod counts only its own folder, so a `tools\pak\` change bumps no mod. The bumped `mod.txt` keeps the folder dirty, so every build bumps again until committed.
 - Lua mod: copies the mod folder to `ue4ss\Mods\<mod>` and `lib\*.lua` into its `Scripts\lib\`. Fails if the mod has its own `Scripts\lib\`.
+- Pak mod (`pak=` in `mod.txt`): hands the mod to `pak\pak.ps1` after the version bump.
+
+## pak/pak.ps1
+
+Called only by `build.ps1`, once per pak mod. It builds and installs that mod.
+
+- Downloads the pinned repak and UAssetGUI into `tools\repak\` and `tools\UAssetGUI\` on first use.
+- Needs the usmap in the UE4SS folder, generated in game with the UE4SS mappings dump key after every game patch. Copies it into UAssetGUI's mappings folder, one copy per processor.
+- Caches the game data it reads in `cache\`, stamped with the Steam build ID, the usmap and UAssetGUI. A different stamp empties the cache. After a game update the build stops until the usmap is regenerated.
+- Stages the files from the mod's edit lists into `stage\<mod>`, kept until that mod's next build. Packs them into `dist\<pak>` and copies that into `Content\Paks\~mods`.
 
 ## publish/publish.ps1
 

@@ -1,8 +1,13 @@
 <#
 .SYNOPSIS
-	Stage the files of a pak mod from the edit lists in its folder.
+	Build one pak mod from the edit lists in its folder and install it.
 
 .DESCRIPTION
+	Called by build.ps1 after it bumps the mod's version, so the pak is always newer than the mod.txt publish.ps1 compares it with. Not meant to be run on its own.
+	The pinned tools a pak build needs, repak and UAssetGUI, are downloaded into tools\<name> on first use.
+	A pak build also needs the game's usmap, which UE4SS generates in game into its own folder.
+	The game data the build reads is cached in cache\, stamped with the game's Steam build ID and the usmap and UAssetGUI it was made with. A different stamp empties the cache. A new build ID first needs a usmap generated after the update, or the build stops.
+	The mod's files are staged into stage\<mod>, which stays until that mod's next build, packed by repak into dist\<pak> and copied into Content\Paks\~mods. Returns the installed pak's path.
 	Each stage below runs only when the mod folder has its edit list, so a mod stages only the edits it lists.
 	Moves every weapon listed in reclass.json to its new class, checked against the game's own DefaultGameplayTags.ini.
 	A weapon's class is the parent of its item tag (Inventory.Items.Weapons.<Class>.<Name>), so a move renames the tag.
@@ -14,24 +19,104 @@
 	Then it extracts every NPC loadout preset listed in loadouts.json and sets the weapons it picks from, each with its weight.
 	Then it extracts every loot container preset listed in loot.json and sets its loot generation settings, e.g. how many ammo stacks an ammo box holds.
 	Last, it extracts every material instance listed in materials.json and sets scalar parameters it overrides, e.g. a scope's chromatic aberration amount.
-	Every read of game data goes through the cache build.ps1 passes in: the tag ini as extracted and each asset as UAssetGUI's JSON, stored only once its unedited round trip reproduces the game's bytes. A cached read runs neither repak nor UAssetGUI. Each edited asset UAssetGUI writes is kept there too, by the hash of its JSON, so an edit that gives the same JSON as before is copied into the staged tree instead of rebuilt.
-	Called by build.ps1, which keeps the cache valid for the game build and packs the staged tree.
+	Every read of game data goes through the cache: the tag ini as extracted and each asset as UAssetGUI's JSON, stored only once its unedited round trip reproduces the game's bytes. A cached read runs neither repak nor UAssetGUI. Each edited asset UAssetGUI writes is kept there too, by the hash of its JSON, so an edit that gives the same JSON as before is copied into the staged tree instead of rebuilt.
 #>
 [CmdletBinding()]
 param(
 	# The pak mod's folder, holding any of reclass.json, clone.json, retarget.json, stats.json, supported.json, loadouts.json, loot.json and materials.json.
 	[Parameter(Mandatory)] [string] $ModDir,
-	[Parameter(Mandatory)] [string] $Repak,
-	[Parameter(Mandatory)] [string] $UAssetGUI,
-	# Names of copies of the game's usmap in UAssetGUI's mappings folder, one per parallel UAssetGUI instance.
-	[Parameter(Mandatory)] [string[]] $Mappings,
-	[Parameter(Mandatory)] [string] $PaksDir,
-	[Parameter(Mandatory)] [string] $StageDir,
-	# Game data cache for the current game build, usmap and UAssetGUI.
-	[Parameter(Mandatory)] [string] $CacheDir
+	# The pak's file name, from pak= in mod.txt.
+	[Parameter(Mandatory)] [string] $PakName,
+	[Parameter(Mandatory)] [string] $GameDir,
+	# The game's module folder under GameDir, e.g. Test_C.
+	[Parameter(Mandatory)] [string] $Module,
+	# The UE4SS folder, where UE4SS writes the usmap.
+	[Parameter(Mandatory)] [string] $Ue4ssDir
 )
 
 $ErrorActionPreference = 'Stop'
+$root = Split-Path (Split-Path $PSScriptRoot)
+$PaksDir = Join-Path $GameDir "$Module\Content\Paks"
+$steamAppId = 2116120
+
+# ---------------------------------------------------------------- tools
+# Pinned so a pak build is reproducible. $pakVersion must match the game's own paks (repak info on a game pak).
+$tools = @{
+	repak     = @{ Url = 'https://github.com/trumank/repak/releases/download/v0.2.3/repak_cli-x86_64-pc-windows-msvc.zip'; Sha256 = '6720d602144d75df477a99d5bedb6ea780997546afc335901d4937cafeaa73fa'; Exe = 'repak.exe' }
+	UAssetGUI = @{ Url = 'https://github.com/atenfyr/UAssetGUI/releases/download/v1.1.0/UAssetGUI.exe'; Sha256 = 'b7d75c0893f1a60e565853ae638bc21f2416cd12c2d9d854e297abb87ceb3263'; Exe = 'UAssetGUI.exe' }
+}
+$pakVersion = 'V11'
+
+function Get-Tool {
+	param([string] $Name)
+	$tool = $tools[$Name]
+	$dir = Join-Path $root "tools\$Name"
+	$exe = Join-Path $dir $tool.Exe
+	if (Test-Path $exe) { return $exe }
+
+	$download = Join-Path $root "tmp.$([System.IO.Path]::GetRandomFileName().Split('.')[0])$([System.IO.Path]::GetExtension($tool.Url))"
+	$ProgressPreference = 'SilentlyContinue'
+	Invoke-WebRequest $tool.Url -OutFile $download
+	$hash = (Get-FileHash $download -Algorithm SHA256).Hash
+	if ($hash -ne $tool.Sha256) { Write-Error "$($tool.Url) has SHA256 $hash, expected $($tool.Sha256). Left at $download." }
+	New-Item -ItemType Directory -Force $dir | Out-Null
+	if ($download.EndsWith('.zip')) {
+		Expand-Archive $download $dir -Force
+		Remove-Item $download
+	} else {
+		Move-Item $download $exe
+	}
+	Write-Host "fetched  $Name -> $dir"
+	return $exe
+}
+
+$Repak = Get-Tool repak
+$UAssetGUI = Get-Tool UAssetGUI
+
+# ---------------------------------------------------------------- usmap
+# UAssetGUI reads a usmap only from its own mappings folder, by name. UE4SS names its usmap after a hash, so the newest one is the current game build's.
+$usmap = Get-ChildItem $Ue4ssDir -Filter *.usmap -File | Sort-Object LastWriteTime | Select-Object -Last 1
+if (-not $usmap) { Write-Error "No usmap in $Ue4ssDir. Generate one in game with UE4SS's mappings dump key after every game patch." }
+# UAssetGUI runs in parallel, and parallel instances sharing one usmap file often skip it silently, so each one gets its own copy. Still so in v1.1.1, by name or by full path.
+$mappingsDir = Join-Path $env:LOCALAPPDATA 'UAssetGUI\Mappings'
+New-Item -ItemType Directory -Force $mappingsDir | Out-Null
+$Mappings = @(foreach ($i in 1..[Environment]::ProcessorCount) {
+	$name = "$Module-$i"
+	$copy = Join-Path $mappingsDir "$name.usmap"
+	# Copy-Item keeps the modified time, so a copy with the usmap's size and time is already current.
+	$existing = Get-Item $copy -ErrorAction SilentlyContinue
+	if (-not $existing -or $existing.Length -ne $usmap.Length -or $existing.LastWriteTimeUtc -ne $usmap.LastWriteTimeUtc) { Copy-Item $usmap.FullName $copy -Force }
+	$name
+})
+
+# ---------------------------------------------------------------- cache
+# The cache holds what UAssetGUI made of the game's assets, so it is valid for one game build, usmap and UAssetGUI only.
+# The game's Steam manifest sits in the library's steamapps folder, two levels above the game dir.
+$manifest = Join-Path (Split-Path (Split-Path $GameDir)) "appmanifest_$steamAppId.acf"
+if (-not (Test-Path $manifest)) { Write-Error "No Steam manifest at $manifest. The pak cache needs the game's build ID." }
+$manifestText = [System.IO.File]::ReadAllText($manifest)
+$buildId = [regex]::Match($manifestText, '"buildid"\s+"(\d+)"').Groups[1].Value
+$updated = [regex]::Match($manifestText, '"LastUpdated"\s+"(\d+)"').Groups[1].Value
+if (-not $buildId -or -not $updated) { Write-Error "$manifest has no buildid or LastUpdated." }
+
+$CacheDir = Join-Path $root 'cache'
+$stampPath = Join-Path $CacheDir 'stamp.txt'
+$stamp = "$buildId`n$((Get-FileHash $usmap.FullName).Hash)`n$((Get-FileHash $UAssetGUI).Hash)"
+$oldStamp = if (Test-Path $stampPath) { [System.IO.File]::ReadAllText($stampPath) }
+if ($stamp -ne $oldStamp) {
+	# UE4SS doesn't rename the usmap for a new game build, so only its time tells whether it was regenerated after the update. The cache is kept until it is, so a stopped build loses nothing.
+	$updatedAt = [DateTimeOffset]::FromUnixTimeSeconds([long] $updated).LocalDateTime
+	if (($oldStamp -split "`n")[0] -ne $buildId -and $usmap.LastWriteTime -le $updatedAt) { Write-Error "The game updated to build $buildId at $($updatedAt.ToString('yyyy-MM-dd HH:mm')), after $($usmap.Name) was generated. Regenerate the usmap in game with UE4SS's mappings dump key." }
+	if (Test-Path $CacheDir) { Remove-Item $CacheDir -Recurse -Force }
+	New-Item -ItemType Directory $CacheDir | Out-Null
+	[System.IO.File]::WriteAllText($stampPath, $stamp)
+}
+
+# ---------------------------------------------------------------- stage
+# Kept after the build so the staged files can be inspected. Wiped here because only what the edit lists name is staged, and a leftover file would be packed.
+$StageDir = Join-Path $root "stage\$(Split-Path $ModDir -Leaf)"
+if (Test-Path $StageDir) { Remove-Item $StageDir -Recurse -Force }
+New-Item -ItemType Directory $StageDir | Out-Null
 
 $contentDir = 'Test_C/Content'
 $iniPath = 'Test_C/Config/DefaultGameplayTags.ini'
@@ -722,3 +807,13 @@ for ($n = 0; $n -lt $entries.Count; $n++) {
 
 Save-QueuedAssets
 Remove-Item $work -Recurse -Force
+
+# ---------------------------------------------------------------- pack
+$distDir = New-Item -ItemType Directory -Force (Join-Path $root 'dist')
+$pakPath = Join-Path $distDir $PakName
+& $Repak pack -q --version $pakVersion --mount-point '../../../' $StageDir $pakPath
+if ($LASTEXITCODE) { Write-Error "repak failed to pack $pakPath from $StageDir." }
+
+$pakDest = New-Item -ItemType Directory -Force (Join-Path $PaksDir '~mods')
+Copy-Item $pakPath $pakDest -Force
+Join-Path $pakDest $PakName

@@ -8,7 +8,7 @@ UE4SS Lua mods for **Incursion Red River** (UE 5.6, Steam, no anti-cheat).
   A mod's `README.bbcode` (gitignored) is regenerated from `README.md` before publishing. Never edit it; edit `README.md` only.
 - `lib/`: Lua modules shared by every Lua mod (`log`, `util`, `guid`, `hook`). `build.ps1` and `publish.ps1` copy them into each mod's `Scripts/lib/`, required as `require("lib.log")`, so a mod never has its own `Scripts/lib/` folder. Each mod names itself for log lines with `log.setup("<Name>", config.log_level)`.
 - A pak mod (`likhos-rebalance`, `likhos-rearmed`, `likhos-refill`, `likhos-tacmed`) has `pak=` in `mod.txt`. Details are in `.claude/rules/pak-mods.md`.
-- `tools/`: one folder per repo tool (`build/`, `publish/`, `pak/`, `gunsmith/`, `clear-keybinds/`), each holding the script and its configs. The scripts resolve paths from their own location, so they run from any directory. The tools `build.ps1` downloads (`repak/`, `UAssetGUI/`) and local backups in `tools/` are gitignored.
+- `tools/`: one folder per repo tool (`build/`, `publish/`, `pak/`, `gunsmith/`, `clear-keybinds/`), each holding the script and its configs. The scripts resolve paths from their own location, so they run from any directory. The tools `pak.ps1` downloads (`repak/`, `UAssetGUI/`) and local backups in `tools/` are gitignored.
 - `docs/solutions/`: solution docs written by the solarch skill, one per piece of work, each holding its design and its own recon.
 
 ## Do not fabricate game internals
