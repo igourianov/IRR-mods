@@ -72,6 +72,12 @@ Checked on 1.4.0.5 (Steam build 27091646), 2026-12-05, against the UE 5.6.1 sour
 
 - An item definition with no `ItemProperties.DefaultDimensions` override takes 1 × 1. Keys have none. `ID_Key_Intel_Case` overrides it with `X` (-1, 1) and `Y` (-1, 1), which is 2 × 2.
 - A container's accepted items are the `SupportedItems` instances of each `ItemContainers` entry (`InventorySpatialContainerSettings`). Each instance is a `UISI_*` class that carries a default tag list, and an instance can override that list.
+- Container items, checked on 1.4.0.5 (Steam build 27091646), 2026-12-06, with the IFAK and MFAK turned into containers by a pak:
+	- At runtime an inventory component's `MainContainers` holds each container item's storage as its own `FMainContainer`, whose `MainContainerUID` is the item's `ItemUID`. Its `ContainerElements` hold one element per entry of the definition's `ItemContainers`.
+	- The save keeps each item's state, so a definition change doesn't reach items already saved. An IFAK saved before the pak loads with no storage under its UID and keeps its old `CurrentStats` (weight, uses as `Inventory.Stats.Durability`, usage time).
+	- Comparing each item's definition `ItemContainers` count with its storage's `ContainerElements` count flags only the converted items: no weapon, rig, case or other item in a player inventory of 37 main containers and a stash of 144 differed.
+	- Rebuilding an item in place fixes it: `InventoryComponent:RemoveItem(item, true, true)` with the item read from `MainContainers`, then `AddDefaultItem` with a Lua table default item (`ItemType` 1, Manual, plus `ItemDefinition` and `Count`), the holder's index from `GetMainContainerIndexByUID`, the old `ContainerIndex`, `SlotIndex` and `bRotated`, and the old `ItemUID`. The item comes back in the same slot under the same UID, with storage built from the current definition, in both the player inventory and the stash. The save keeps it across a restart.
+	- A container item spawned after the pak, e.g. bought from the vendor, has its storage from the start.
 - Keys sit under `Inventory.Items.Keys`, including the three HAS keycards. Quest items, including `Key Card A` and the `USB Drive`, sit under `Inventory.Items.Quest`, and the USB hacking devices sit under `Inventory.Items.Barter.Electronics`.
 
 ## Hideout vendor
