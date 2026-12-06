@@ -18,9 +18,6 @@ local EQUIP_SETTINGS   = "InventoryEquipToContainerSettings"
 -- The default containers of the rig, armored or not, and the pockets.
 local RIG_AND_POCKETS = { U_Rig_C = true, U_Belt_C = true }
 
--- Likho's TacMed turns this definition into a container. The vanilla one has no ItemContainers.
-local IFAK = "/Game/Blueprints/InventorySystem/Items/Medical/IFAK/ID_IFAK.ID_IFAK"
-
 --- The main container's items sorted by sub-grid ascending, then by slot descending.
 --- ContainerItems is not kept in grid order, so walking it as is picks an item seemingly at random.
 local function grid_order(container)
@@ -97,21 +94,6 @@ function M.rig_and_pockets(comp)
 		end
 	end
 	return ids
-end
-
-local tacmed_installed = nil
-
---- Whether Likho's TacMed is installed, from whether its IFAK definition is a container. A pak can't change during a session, so the first answer is kept.
---- Game thread.
-function M.tacmed()
-	if tacmed_installed == nil then
-		-- StaticFindObject only finds a loaded asset.
-		if not util.valid(StaticFindObject(IFAK)) then LoadAsset(IFAK) end
-		local ifak = StaticFindObject(IFAK)
-		if not util.valid(ifak) then return false end
-		tacmed_installed = #ifak.ItemContainers > 0
-	end
-	return tacmed_installed
 end
 
 function M.item_id(definition)

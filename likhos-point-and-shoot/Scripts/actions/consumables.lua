@@ -151,13 +151,11 @@ local function resolve(bind)
 	return pawn, comp
 end
 
---- Every medical item with uses left that gives at least one treatment, from where config.medical_source says.
+--- Every medical item with uses left that gives at least one treatment, from the rig and pockets when config.restrict_medical_source is set.
 local function collect(comp)
-	local source = config.medical_source
-	local rig = source == "rig" or (source == "tacmed" and inventory.tacmed())
 	local candidates = {}
 	-- In grid order: a full tie in pick goes to the first candidate collected.
-	for item, uses in inventory.usable(comp, MEDICAL, rig and inventory.rig_and_pockets(comp) or nil) do
+	for item, uses in inventory.usable(comp, MEDICAL, config.restrict_medical_source and inventory.rig_and_pockets(comp) or nil) do
 		local treatments, count = item_treatments(item.ItemDefinition)
 		if count > 0 then
 			candidates[#candidates + 1] = { item = item, time = inventory.stat(item, USE_TIME_TAG) or math.huge, uses = uses, treatments = treatments, count = count }

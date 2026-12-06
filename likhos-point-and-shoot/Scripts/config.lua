@@ -44,10 +44,10 @@ return {
 	-- Set false for vanilla decimals.
 	whole_uses = true,
 
-	-- Where Smart Heal and the Adrenaline tap take items from:
-	-- "rig": the rig and pockets, pouches in them included. "inventory": the whole inventory.
-	-- "tacmed": "rig" while Likho's TacMed is installed, else "inventory".
-	medical_source = "tacmed",
+	-- Source of medical items for Smart Heal and Adrenaline
+	-- true: pockets and rig only
+	-- false: whole player inventory
+	restrict_medical_source = false,
 
 	-- Shift+Click sells an item in the hideout.
 	quick_sell = true,

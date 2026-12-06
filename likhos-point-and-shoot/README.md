@@ -20,7 +20,7 @@ Tactical shortcuts, control tweaks and inventory QoL.
 - `⌨` **Adrenaline/Food (Tap/Hold):** tap to inject adrenaline, hold to consume the first food or drink item.
 - `⌨` **Smart Grenade (Tap/Hold/Double Tap):** equips a grenade by type: tap for frag, hold for smoke or gas, double tap for flashbang.
 
-Items are used from anywhere in the inventory. Smart Grenade, like vanilla, equips grenades only from the rig or pockets. With Likho's TacMed installed, Smart Heal and the adrenaline tap use only the medical items in your rig, pockets and the pouches in them. Configre using `medical_source` var in `config.lua`.
+Items are used from anywhere in the inventory. Smart Grenade, like vanilla, equips grenades only from the rig or pockets. Set `restrict_medical_source = true` in `config.lua` for Smart Heal and the adrenaline tap to use only the medical items in your rig, pockets and the pouches in them.
 
 ## Movement and stance
 
