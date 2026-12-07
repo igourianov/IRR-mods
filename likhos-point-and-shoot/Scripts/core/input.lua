@@ -46,8 +46,8 @@ function M.poll(binds)
 		elseif not down and was then
 			triggers.on_release(bind)
 		elseif down and not allowed(bind, pc) then
-			-- A menu opened mid-hold. Release now without a tap; the next press starts a fresh hold.
-			triggers.on_release(bind, true)
+			-- A menu opened mid-hold. Release now; the next press starts a fresh hold.
+			triggers.on_release(bind)
 		end
 
 		-- A tap waiting out its double tap window must not fire into a menu opened meanwhile.
