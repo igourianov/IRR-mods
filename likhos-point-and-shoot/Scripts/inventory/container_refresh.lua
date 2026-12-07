@@ -1,7 +1,7 @@
--- inventory/container_refresh.lua : in the hideout, rebuilds each medical item whose storage doesn't match its definition (docs/solutions/medical-pouch-support.md).
+-- inventory/container_refresh.lua : in the hideout, rebuilds each medical item that has no storage while its definition has some (docs/solutions/medical-pouch-support.md).
 --
--- A saved item keeps the storage it was created with. An IFAK or MFAK saved before Likho's TacMed has none, and a pouch saved under TacMed keeps its storage after TacMed is removed.
--- Rebuilding gives the item the current definition's storage and stats. A pouch's contents go with its storage.
+-- A saved item keeps the storage it was created with, so an IFAK or MFAK saved before Likho's TacMed has none.
+-- Rebuilding gives the item the current definition's storage and stats.
 -- Game names come from docs/modding-findings.md (Items, Container items) and the object dump of 1.4.0.5.
 -- Hideout only: in a raid a rebuilt item could interrupt a use, a reload or a move in progress.
 -- Holds no UObject between calls.
@@ -28,7 +28,7 @@ local DEFAULT_ITEM_MANUAL = 1
 -- Lets the player inventory and the stash both finish loading before one refresh covers them.
 local REFRESH_DELAY_MS   = 500
 
---- comp's medical items whose storage element count differs from their definition's grid count, as plain records that outlive the property reads.
+--- comp's medical items that have no storage while their definition has grids, as plain records that outlive the property reads.
 --- Each record keeps the item's UID and its holder's UID, to find both again after an earlier rebuild changed MainContainers.
 local function out_of_date(comp)
 	local containers = comp.MainContainers
@@ -52,9 +52,9 @@ local function out_of_date(comp)
 				end
 				local own = storage[guid.str(item.ItemUID)]
 				local have = own and #own.ContainerElements or 0
-				if spatial and #grids ~= have then
+				if spatial and #grids > 0 and have == 0 then
 					found[#found + 1] = {
-						definition = definition, grids = #grids, contents = own and #own.ContainerItems or 0,
+						definition = definition,
 						uid = guid.copy(item.ItemUID), holder = guid.copy(containers[i].MainContainerUID),
 					}
 				end
@@ -91,11 +91,7 @@ local function rebuild(name, comp, record)
 	comp:AddDefaultItem({ ItemType = DEFAULT_ITEM_MANUAL, ItemDefinition = record.definition, Count = count },
 		holder, container_index, slot_index, rotated, record.uid)
 
-	if record.grids > 0 then
-		log.info("container refresh: [%s] %s: kit rebuilt as a container", name, label)
-	else
-		log.info("container refresh: [%s] %s: container rebuilt as a kit, %d item(s) discarded", name, label, record.contents)
-	end
+	log.info("container refresh: [%s] %s: kit rebuilt as a container", name, label)
 	if not find_item(comp, record.uid) then log.warn("container refresh: [%s] %s missing after the rebuild", name, label) end
 end
 

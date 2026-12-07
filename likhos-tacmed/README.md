@@ -24,7 +24,7 @@ The mod doesn't need UE4SS or the IRR mod merger.
 
 ## Uninstall
 
-Empty every IFAK and MFAK first, then delete `likhos_tacmed_P.pak`.
+Empty every IFAK and MFAK first, then delete `likhos_tacmed_P.pak`. Without the mod each pouch turns back into a regular first aid kit, and anything left inside it is lost.
 
 ## Compatibility
 
