@@ -64,9 +64,9 @@ function M.new(name, fallback)
 
 		if util.valid(StaticFindObject(fn_path)) and try() then return end
 		-- RegisterHook needs the function in memory and linked.
+		-- Returning true unregisters the callback, so it keeps trying on each new instance until the hook is in.
 		NotifyOnNewObject(class_path, function()
-			if not hooked[fn_path] then try() end
-			return true
+			return hooked[fn_path] or try()
 		end)
 	end
 
