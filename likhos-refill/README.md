@@ -18,7 +18,7 @@ Removed *nylon* and *polyester fabric* from the loot table for medical container
 
 Extract the zip into `PROJECT QUARANTINE\Test_C\Content\Paks`. You should end up with `PROJECT QUARANTINE\Test_C\Content\Paks\~mods\likhos_refill_P.pak`.
 
-The mod doesn't need UE4SS.
+The mod doesn't need UE4SS or the IRR mod merger.
 
 ## Uninstall
 

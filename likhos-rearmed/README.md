@@ -25,7 +25,7 @@ Guards are the heavier tier. They carry only full rifles and LMGs. Patrols carry
 
 Extract the zip into `PROJECT QUARANTINE\Test_C\Content\Paks`. You should end up with `PROJECT QUARANTINE\Test_C\Content\Paks\~mods\likhos_rearmed_P.pak`.
 
-The mod doesn't need UE4SS.
+The mod doesn't need UE4SS or the IRR mod merger.
 
 ## Uninstall
 

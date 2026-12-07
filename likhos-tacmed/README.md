@@ -16,7 +16,7 @@ IFAK and MFAK reworked into containers for medical items that can be placed into
 
 Extract the zip into `PROJECT QUARANTINE\Test_C\Content\Paks`. You should end up with `PROJECT QUARANTINE\Test_C\Content\Paks\~mods\likhos_tacmed_P.pak`.
 
-The mod doesn't need UE4SS.
+The mod doesn't need UE4SS or the IRR mod merger.
 
 ## Uninstall
 

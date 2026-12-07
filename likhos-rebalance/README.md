@@ -46,7 +46,7 @@ Each attachment type and weapon group has its own role instead of one do-all pic
 
 Extract the zip into `PROJECT QUARANTINE\Test_C\Content\Paks`. You should end up with `PROJECT QUARANTINE\Test_C\Content\Paks\~mods\likhos_rebalance_P.pak`.
 
-The mod doesn't need UE4SS.
+The mod doesn't need UE4SS or the IRR mod merger.
 
 ## Uninstall
 
