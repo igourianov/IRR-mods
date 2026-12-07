@@ -30,9 +30,10 @@ function M.on_press(bind)
 	if double then registry.invoke(bind.name, "double_tap") end
 end
 
---- Called from the game thread when the bound key goes up, or when the context gate starts blocking while it is held.
+--- Called from the game thread when the bound key goes up, or with cancelled when the context gate starts blocking while it is held.
+--- A cancelled press inside the tap window fires no `tap`, since its action would land in the menu.
 --- No-op unless a hold is active.
-function M.on_release(bind)
+function M.on_release(bind, cancelled)
 	local state = holding[bind.name]
 	if not state then return end
 	holding[bind.name] = nil
@@ -42,6 +43,7 @@ function M.on_release(bind)
 		registry.invoke(bind.name, "hold_release")
 		return
 	end
+	if cancelled then return end
 	if registry.defines(bind.name, "double_tap") then
 		pending_tap[bind.name] = os.clock()
 		return

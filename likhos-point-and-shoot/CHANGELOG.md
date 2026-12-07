@@ -1,5 +1,6 @@
 # Unreleased
 * fixed a co-op host's mod acting on a joining player's controller, pawn and inventory instead of the host's own (untested in co-op)
+* fixed a keybind tap firing when a menu opens right after the key is pressed, e.g. Smart Heal using a painkiller as the inventory opens
 
 # 2.13.352
 * added magazine refill keybind
