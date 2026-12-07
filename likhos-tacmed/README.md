@@ -9,8 +9,11 @@ Now it's actually useful for covering large distances.
 
 ## Food and drink
 
-Replaced the *body* stamina buff with the *arm* stamina buff (25%).  
-Very useful for offsetting arm drain from low ergonomics guns, instead of being a weaker version of Adrenaline.
+Made consumables into passive buff to offset arm drain from low ergo guns.
+
+* Replaced the *body* stamina buff with the *arm* stamina buff (25%).
+* Every item heals over 30 seconds instead of 90 to 180.
+* Fixed Beer to heal instead of draining health.
 
 ## First aid kits
 
