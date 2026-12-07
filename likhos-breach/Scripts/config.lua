@@ -8,8 +8,8 @@ return {
 	enabled = true,
 
 	-- Chance that a slug hitting the lock unlocks the door, from 0 (never) to 1 (always)
-	unlock_chance = 0.5,
+	unlock_chance = 0.65,
 
 	-- How close to the lock a slug has to hit to count, centimeters
-	lock_radius = 20,
+	lock_radius = 10,
 }
