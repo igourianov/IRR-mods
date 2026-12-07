@@ -11,7 +11,7 @@ Now it's actually useful for covering large distances.
 
 Made consumables into passive buff to offset arm drain from low ergo guns.
 
-* Replaced the *body* stamina buff with the *arm* stamina buff (25%).
+* Replaced the *body* stamina buff with the *arm* stamina buff (15%).
 * Every item heals over 30 seconds instead of 90 to 180.
 * Fixed Beer to heal instead of draining health.
 

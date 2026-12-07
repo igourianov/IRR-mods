@@ -6,99 +6,99 @@
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Drinks/Beer_BiaSaigon_Bottle/ID_Beer_BiaSaigon_Bottle": {
 		"HealAmount": 2,
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
-		"RecoverMultiplier": 1.25,
-		"DrainMultiplier": 0.75,
+		"RecoverMultiplier": 1.15,
+		"DrainMultiplier": 0.85,
 		"HealDuration": 30
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Drinks/Beer_Biere_Larue_Can/ID_Beer_Biere_Larue_Can": {
 		"HealAmount": 1,
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
-		"RecoverMultiplier": 1.25,
-		"DrainMultiplier": 0.75,
+		"RecoverMultiplier": 1.15,
+		"DrainMultiplier": 0.85,
 		"HealDuration": 30
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Drinks/Condensed_Milk/ID_Condensed_Milk": {
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
-		"RecoverMultiplier": 1.25,
-		"DrainMultiplier": 0.75,
+		"RecoverMultiplier": 1.15,
+		"DrainMultiplier": 0.85,
 		"HealDuration": 30
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Drinks/Milk/ID_Milk": {
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
-		"RecoverMultiplier": 1.25,
-		"DrainMultiplier": 0.75,
+		"RecoverMultiplier": 1.15,
+		"DrainMultiplier": 0.85,
 		"HealDuration": 30
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Drinks/Misprinted_Condensed_Milk/ID_Misprinted_Condensed_Milk": {
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
-		"RecoverMultiplier": 1.25,
-		"DrainMultiplier": 0.75,
+		"RecoverMultiplier": 1.15,
+		"DrainMultiplier": 0.85,
 		"HealDuration": 30
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Drinks/Water_Bottle/ID_Water_Bottle": {
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
-		"RecoverMultiplier": 1.25,
-		"DrainMultiplier": 0.75,
+		"RecoverMultiplier": 1.15,
+		"DrainMultiplier": 0.85,
 		"HealDuration": 30
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Canned_BeefStew/ID_Canned_BeefStew": {
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
-		"RecoverMultiplier": 1.25,
-		"DrainMultiplier": 0.75,
+		"RecoverMultiplier": 1.15,
+		"DrainMultiplier": 0.85,
 		"HealDuration": 30
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Canned_Corn/ID_Canned_Corn": {
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
-		"RecoverMultiplier": 1.25,
-		"DrainMultiplier": 0.75,
+		"RecoverMultiplier": 1.15,
+		"DrainMultiplier": 0.85,
 		"HealDuration": 30
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Canned_Sardines/ID_Canned_Sardines": {
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
-		"RecoverMultiplier": 1.25,
-		"DrainMultiplier": 0.75,
+		"RecoverMultiplier": 1.15,
+		"DrainMultiplier": 0.85,
 		"HealDuration": 30
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Canned_Soup/ID_Canned_Soup": {
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
-		"RecoverMultiplier": 1.25,
-		"DrainMultiplier": 0.75,
+		"RecoverMultiplier": 1.15,
+		"DrainMultiplier": 0.85,
 		"HealDuration": 30
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Canned_Squid/ID_Canned_Squid": {
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
-		"RecoverMultiplier": 1.25,
-		"DrainMultiplier": 0.75,
+		"RecoverMultiplier": 1.15,
+		"DrainMultiplier": 0.85,
 		"HealDuration": 30
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Canned_TunaMix/ID_Canned_TunaMix": {
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
-		"RecoverMultiplier": 1.25,
-		"DrainMultiplier": 0.75,
+		"RecoverMultiplier": 1.15,
+		"DrainMultiplier": 0.85,
 		"HealDuration": 30
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Chips/ID_Chips": {
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
-		"RecoverMultiplier": 1.25,
-		"DrainMultiplier": 0.75,
+		"RecoverMultiplier": 1.15,
+		"DrainMultiplier": 0.85,
 		"HealDuration": 30
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Cornflakes/ID_Cornflakes": {
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
-		"RecoverMultiplier": 1.25,
-		"DrainMultiplier": 0.75,
+		"RecoverMultiplier": 1.15,
+		"DrainMultiplier": 0.85,
 		"HealDuration": 30
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Peanut_Butter/ID_Peanut_Butter": {
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
-		"RecoverMultiplier": 1.25,
-		"DrainMultiplier": 0.75,
+		"RecoverMultiplier": 1.15,
+		"DrainMultiplier": 0.85,
 		"HealDuration": 30
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Squid_Chips/ID_Squid_Chips": {
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
-		"RecoverMultiplier": 1.25,
-		"DrainMultiplier": 0.75,
+		"RecoverMultiplier": 1.15,
+		"DrainMultiplier": 0.85,
 		"HealDuration": 30
 	}
 }

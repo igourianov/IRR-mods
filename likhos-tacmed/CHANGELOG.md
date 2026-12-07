@@ -1,5 +1,6 @@
 # Unreleased
 * toned down Adrenaline's drain multiplier (it was giving practically infinite stamina)
+* toned down food's arm stamina buff (same reason as above)
 * normalized food item healing
 
 # 1.3.29
