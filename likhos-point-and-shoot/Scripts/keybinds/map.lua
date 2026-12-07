@@ -86,7 +86,7 @@ Press again to stop.]],
 	},
 	{
 		name = "LikhosCombatHeal",
-		display = "Smart Heal (Tap/Hold)",
+		display = "Combat Heal (Tap/Hold)",
 		description = [[
 Predictable medical item selection. Uses items from anywhere in player's inventory. Minimizes waste.
 

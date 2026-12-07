@@ -1,5 +1,6 @@
 # Unreleased
 * fixed a co-op host's mod acting on a joining player's controller, pawn and inventory instead of the host's own (untested in co-op)
+* renamed the Smart Heal keybind back to Combat Heal
 
 # 2.13.352
 * added magazine refill keybind

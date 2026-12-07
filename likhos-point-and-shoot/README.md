@@ -16,7 +16,7 @@ Tactical shortcuts, control tweaks and inventory QoL.
 
 ## Item shortcuts
 
-- `⌨` **Smart Heal (Tap/Hold):** tap for a painkiller, hold to treat bleed, fracture or missing health. One problem per press. Uses items from anywhere in the inventory.
+- `⌨` **Combat Heal (Tap/Hold):** tap for a painkiller, hold to treat bleed, fracture or missing health. One problem per press. Uses items from anywhere in the inventory.
 - `⌨` **Adrenaline/Food (Tap/Hold):** tap to inject adrenaline, hold to consume the first food or drink item. Uses items from anywhere in the inventory.
 - `⌨` **Select Grenade (Tap/Hold/Double Tap):** equips a grenade by type: tap for frag, hold for smoke or gas, double tap for flashbang. Like vanilla, equips grenades only from the rig or pockets.
 - `⌨` **Refill Magazine:** loads the fullest magazine in your rig or pockets one round at a time (like the SKS reload) from loose ammo anywhere in the inventory. Press again to stop.
@@ -78,7 +78,7 @@ Other settings there:
 
 - `tap_ms`: longest press that counts as a tap, in milliseconds. A longer press is a hold.
 - `double_tap_ms`: longest gap after a tap for a second press to count as a double tap, in milliseconds. On a key that also takes a double tap, a single tap waits out this window.
-- `restrict_medical_source`: `true` makes Smart Heal and the adrenaline tap use only the medical items in your rig or pockets.
+- `restrict_medical_source`: `true` makes Combat Heal and the adrenaline tap use only the medical items in your rig or pockets.
 - `mag_refill_round_ms`: time Refill Magazine takes to load one round, in milliseconds.
 - `mag_refill_ammo`: the order Refill Magazine loads ammo in when the inventory holds several types of the magazine's caliber. `"best"` loads the highest penetration first, `"worst"` the lowest.
 - `objective_marker_color`: objective ring color as `"#RRGGBB"`.

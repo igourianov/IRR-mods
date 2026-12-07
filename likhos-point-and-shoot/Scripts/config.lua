@@ -41,7 +41,7 @@ return {
 	-- Inventory tiles show uses as whole numbers and condition as a percentage. Single use items show no count until used
 	whole_uses = true,
 
-	-- Source of medical items for Smart Heal and Adrenaline
+	-- Source of medical items for Combat Heal and Adrenaline
 	-- true: pockets and rig only
 	-- false: whole player inventory
 	restrict_medical_source = false,

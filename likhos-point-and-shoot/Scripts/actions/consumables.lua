@@ -1,8 +1,8 @@
--- actions/consumables.lua : the Smart Heal and Adrenaline/Food keys.
--- A Smart Heal tap takes the fastest painkiller carried, a hold treats a condition or starts an IV (docs/solutions/medical-rework.md).
--- An Adrenaline/Food tap shares Smart Heal's item search with a single stamina step (docs/solutions/adrenaline-bind.md). Its hold uses the first usable food or drink (docs/solutions/eat-food-bind.md).
+-- actions/consumables.lua : the Combat Heal and Adrenaline/Food keys.
+-- A Combat Heal tap takes the fastest painkiller carried, a hold treats a condition or starts an IV (docs/solutions/medical-rework.md).
+-- An Adrenaline/Food tap shares Combat Heal's item search with a single stamina step (docs/solutions/adrenaline-bind.md). Its hold uses the first usable food or drink (docs/solutions/eat-food-bind.md).
 --
--- Smart Heal tap: one painkiller step, whatever the health or an active dose. A new dose refreshes the temporary health pool, so wasting one is the player's choice.
+-- Combat Heal tap: one painkiller step, whatever the health or an active dose. A new dose refreshes the temporary health pool, so wasting one is the player's choice.
 -- Hold steps in order: heavy bleed, bleed, fracture, IV.
 -- Fracture goes before the IV: health stays missing while an IV heals, so a later fracture step would wait out every IV carried.
 -- An item treats a step through a use context whose actions carry the step's stat tag, so the tag decides, not the item's name.
@@ -187,14 +187,14 @@ end
 
 --- Game thread.
 local function hold()
-	local pawn, comp = resolve("SmartHealHold")
+	local pawn, comp = resolve("CombatHealHold")
 	if not pawn then return end
 	local health_comp = pawn:GetHealthComponent()
 	local health = util.valid(health_comp) and health_comp.Health or nil
 	local ability = pawn:GetAbilityComponent()
 	local tags_comp = util.valid(ability) and ability.GameplayTagsComponent or nil
 	if not (util.valid(health) and util.valid(tags_comp)) then
-		log.debug("SmartHealHold: no health attribute or tags component")
+		log.debug("CombatHealHold: no health attribute or tags component")
 		return
 	end
 
@@ -205,7 +205,7 @@ local function hold()
 	end
 	local missing = health:GetCurrentMaxValue() - health:GetBaseValue()
 	if missing > 0 then steps[#steps + 1] = { treatment = "heal", rank = by_coverage(missing) } end
-	run("SmartHealHold", steps, collect(comp), pawn)
+	run("CombatHealHold", steps, collect(comp), pawn)
 end
 
 --- Use the first usable food or drink item. Game thread.
@@ -229,11 +229,11 @@ local function eat()
 	log.debug("AdrenalineFoodHold: no usable food or drink")
 end
 
---- Define the Smart Heal and Adrenaline/Food actions.
+--- Define the Combat Heal and Adrenaline/Food actions.
 function M.install()
 	-- Tap for a painkiller, hold to treat a condition or start an IV. The hold fires as the tap window passes, so its item starts without waiting for release.
 	registry.define("LikhosCombatHeal", {
-		tap  = function() use("SmartHeal", "painkiller") end,
+		tap  = function() use("CombatHeal", "painkiller") end,
 		hold = hold,
 	})
 
