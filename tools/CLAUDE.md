@@ -25,6 +25,17 @@ Called only by `build.ps1`, once per pak mod. It builds and installs that mod.
 - Posts the `CHANGELOG.md` sections newer than the live version, up to the published one, as the Nexus changelog. Every heading must be a bare version (`# 1.2.38`).
 - Other switches: `-Category main|optional|miscellaneous`, `-NoArchive` (keep the previous file version unarchived), `-NoBumpModVersion` (do not update the mod page version).
 
+### Wiring in a new Nexus mod
+
+When the user gives a Nexus mod page URL for a mod that is not in `publish.config.json`, do the steps below without asking the user to look anything up. The user's only part is creating the page and its placeholder first file, which `publish.ps1` needs because it publishes only as a new version of an existing mod file. If the page has no file yet, say so and stop.
+
+1. Read the API key from `nexus-api.key` and send it as an `apikey` header. Use the v3 API, because v1 returns 403 while the page is `not_published` and its ids are not the ones the config holds.
+2. `GET https://api.nexusmods.com/v3/games/incursionredriver/mods/<mod_id>` returns the v3 mod `id`.
+3. `GET https://api.nexusmods.com/v3/mods/<v3 mod id>/files` returns `mod_files[].id`. That is `file_id`.
+4. Add `"<mod folder>": { "mod_id": <page id>, "file_id": <id from step 3> }` to `tools\publish\publish.config.json`.
+5. Publish only when asked to. Run `build.ps1 <mod>`, then `publish.ps1 <mod> -DryRun`, then `publish.ps1 <mod>`. The `CHANGELOG.md` heading must equal the `mod.txt` version.
+6. After the first upload, check `status` in the v3 mod response. Report it to the user instead of assuming the page went public.
+
 ## gunsmith/gunsmith.ps1
 
 Layout and recon: `docs/solutions/gunsmith.md`.
