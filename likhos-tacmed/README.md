@@ -2,17 +2,20 @@
 
 Rework for medical items, food and drink.
 
-## Adrenaline
+## Adrenaline injector
 
-*Adrenaline injector:* buffed stamina boost. Stamina recovers 75% faster and drains 75% slower while the effect lasts.
+Stamina boost increased from 10% to 75%.  
+Now it's actually useful for covering large distances.
 
 ## Food and drink
 
-Food and drink give an arm stamina buff instead of the body stamina buff. Arm stamina recovers 25% faster and drains 25% slower while the effect lasts. Each item keeps its own duration.
+Replaced the *body* stamina buff with the *arm* stamina buff (25%).  
+Very useful for offsetting arm drain from low ergonomics guns, instead of being a weaker version of Adrenaline.
 
 ## First aid kits
 
-IFAK and MFAK reworked into containers for medical items that can be placed into your rig for quick access. They no longer treat wounds themselves.
+Reworked kits into containers for medical items that can be placed into your rig for quick access. They no longer treat wounds themselves.
+
 * IFAK 2 × 4
 * MFAK 4 × 4
 

@@ -1,7 +1,7 @@
 {
 	"/Game/Blueprints/InventorySystem/Items/Medical/Adrenaline_Injector/ID_Adrenaline_Injector": {
 		"RecoverMultiplier": 1.75,
-		"DrainMultiplier": 0.25
+		"DrainMultiplier": 0.4
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Drinks/Beer_BiaSaigon_Bottle/ID_Beer_BiaSaigon_Bottle": {
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
