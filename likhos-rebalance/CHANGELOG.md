@@ -1,4 +1,4 @@
-# Unreleased
+# 1.4.55
 * fixed F-1 grenade dealing very low damage
 
 # 1.3.53
