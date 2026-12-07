@@ -4,7 +4,8 @@ Rework for medical items.
 
 ## Adrenaline
 
-*Adrenaline injector:* stamina boost raised from 10% to 50%. Stamina recovers 50% faster and drains 50% slower while effect lasts.
+*Adrenaline injector:* buffed stamins boost. Stamina recovers 50% faster and drains 75% slower while effect lasts.
+
 ## First aid kits
 
 IFAK and MFAK reworked into containers for medical items that can be placed into your rig for quick access. They no longer treat wounds themselves.
