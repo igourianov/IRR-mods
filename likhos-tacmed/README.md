@@ -4,7 +4,7 @@ Rework for medical items.
 
 ## Adrenaline
 
-*Adrenaline injector:* buffed stamins boost. Stamina recovers 50% faster and drains 75% slower while effect lasts.
+*Adrenaline injector:* buffed stamins boost. Stamina recovers 75% faster and drains 75% slower while effect lasts.
 
 ## First aid kits
 

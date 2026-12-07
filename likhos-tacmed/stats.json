@@ -1,6 +1,6 @@
 {
 	"/Game/Blueprints/InventorySystem/Items/Medical/Adrenaline_Injector/ID_Adrenaline_Injector": {
-		"RecoverMultiplier": 1.5,
+		"RecoverMultiplier": 1.75,
 		"DrainMultiplier": 0.25
 	}
 }
