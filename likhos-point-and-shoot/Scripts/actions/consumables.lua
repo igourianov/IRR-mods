@@ -119,9 +119,9 @@ end
 local function effect_amount(definition, tag)
 	local stats = definition.ItemStats
 	for i = 1, #stats do
-		local config = stats[i].StatItemConfig
-		if util.valid(config) and config.StatTag.TagName:ToString() == tag then
-			local effect = config.StatEffect
+		local stat_config = stats[i].StatItemConfig
+		if util.valid(stat_config) and stat_config.StatTag.TagName:ToString() == tag then
+			local effect = stat_config.StatEffect
 			return util.valid(effect) and effect.Amount or nil
 		end
 	end
