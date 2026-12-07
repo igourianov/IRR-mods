@@ -100,10 +100,17 @@ function M.aiming()
 	return util.valid(abilities) and abilities:IsAbilityActiveByTag(tag)
 end
 
+-- The input subsystem's path, resolved once. Key polling reads the subsystem every frame, and FindFirstOf walks the object array.
+-- A path, not the UObject, so nothing is held across a level load.
+local subsystem_path = nil
+
 ---@return UObject?
 function M.input_subsystem()
-	local subsystem = FindFirstOf(INPUT_SUBSYSTEM)
-	return util.valid(subsystem) and subsystem or nil
+	local subsystem = subsystem_path and StaticFindObject(subsystem_path)
+	if util.valid(subsystem) then return subsystem end
+	subsystem = FindFirstOf(INPUT_SUBSYSTEM)
+	subsystem_path = util.valid(subsystem) and util.path(subsystem) or nil
+	return subsystem_path and subsystem or nil
 end
 
 local PRESS_VALUE = { X = 1.0, Y = 0.0, Z = 0.0 }
