@@ -44,7 +44,7 @@ Activates equipped tactical device: IR light and laser under NVG. Vis laser othe
 	},
 	{
 		name = "LikhosSwitchFireMode",
-		display = "Switch Fire Mode (Tap/Hold)",
+		display = "Cycle Fire Mode (Tap/Hold)",
 		description = [[
 Enhanced version of the vanilla Switch Fire Mode.
 
@@ -54,7 +54,7 @@ Hold: show the selected fire mode without switching.]],
 	},
 	{
 		name = "LikhosSmartFireMode",
-		display = "Smart Fire Mode (Tap/Hold/Double Tap)",
+		display = "Select Fire Mode (Tap/Hold/Double Tap)",
 		description = [[
 Select desired fire mode instead of cycling. Shows the selected mode either way.
 

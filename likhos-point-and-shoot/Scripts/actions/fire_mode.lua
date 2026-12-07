@@ -1,11 +1,11 @@
--- actions/fire_mode.lua : the Switch Fire Mode (Tap/Hold) key switches the fire mode on a tap and shows the current one on a hold (docs/solutions/fire-mode-check.md).
+-- actions/fire_mode.lua : the Cycle Fire Mode (Tap/Hold) key switches the fire mode on a tap and shows the current one on a hold (docs/solutions/fire-mode-check.md).
 -- The hold also takes the support hand off the weapon, with the open inventory's montages, until the release.
--- The Smart Fire Mode key switches straight to a mode: tap Semi, double tap Burst, hold Auto (docs/solutions/smart-fire-mode.md).
+-- The Select Fire Mode key switches straight to a mode: tap Semi, double tap Burst, hold Auto (docs/solutions/smart-fire-mode.md).
 -- The fire mode card shows where the magazine check card does.
 --
--- Switch Fire Mode's switch is the vanilla one, sent as a one-frame press of the vanilla action.
+-- Cycle Fire Mode's switch is the vanilla one, sent as a one-frame press of the vanilla action.
 -- The vanilla switch is made by a notify in the switch animation, which lands on a fixed mode, so it only cycles forward.
--- Smart Fire Mode switches silently to the mode whose animation lands on the target, then plays that animation.
+-- Select Fire Mode switches silently to the mode whose animation lands on the target, then plays that animation.
 -- Holds no UObject between calls.
 
 local log      = require("lib.log")
@@ -273,7 +273,7 @@ local function on_card_constructed(context)
 	end))
 end
 
---- Define the Switch Fire Mode and Smart Fire Mode actions and place the fire mode cards, built and to be built.
+--- Define the Cycle Fire Mode and Select Fire Mode actions and place the fire mode cards, built and to be built.
 function M.install()
 	registry.define("LikhosSwitchFireMode", {
 		tap = switch,

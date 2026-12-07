@@ -10,8 +10,8 @@ Tactical shortcuts, control tweaks and inventory QoL.
 - **Tactical device in point aim:** activate equipped tactical device contextual to NVG, both in vanilla and modded point aim.
 - `⌨` **Flashlight (Hold/Toggle):** the white weapon light, without the radial menu.
 - **Hold Breath:** enhances vanilla binding with hold mode. Releasing it lets the breath out, and a tap still toggles.
-- `⌨` **Switch Fire Mode (Tap/Hold):** enhanced version of vanilla switch. Tap to switch, hold to see the selected fire mode without switching.
-- `⌨` **Smart Fire Mode (Tap/Hold/Double Tap):** selects desired fire mode directly: tap for semi, double tap for burst, hold for auto. Alternative to the above.
+- `⌨` **Cycle Fire Mode (Tap/Hold):** enhanced version of vanilla switch. Tap to switch, hold to see the selected fire mode without switching.
+- `⌨` **Select Fire Mode (Tap/Hold/Double Tap):** selects desired fire mode directly: tap for semi, double tap for burst, hold for auto. Alternative to the above.
 - **Magnifier binding:** mouse scroll folds and unfolds the EOTech+Magnifier combo, the same way it zooms an LPVO.
 
 ## Grenades and consumables
@@ -19,7 +19,7 @@ Tactical shortcuts, control tweaks and inventory QoL.
 - `⌨` **Smart Heal (Tap/Hold):** tap for a painkiller, hold to treat bleed, fracture or missing health. One problem per press.
 - `⌨` **Adrenaline/Food (Tap/Hold):** tap to inject adrenaline, hold to consume the first food or drink item.
 - `⌨` **Smart Grenade (Tap/Hold/Double Tap):** equips a grenade by type: tap for frag, hold for smoke or gas, double tap for flashbang.
-- `⌨` **Refill Magazine:** loads the fullest magazine in your rig or pockets one round at a time from loose ammo anywhere in the inventory, like the SKS loads. The magazine and the ammo in use are locked until it's done. The ammo with the highest penetration goes in first, never mixing calibers. Press again to stop. Set `mag_refill_round_ms` and `mag_refill_ammo` in `config.lua` for the pace and the ammo order.
+- `⌨` **Refill Magazine:** loads the fullest magazine in your rig or pockets one round at a time from loose ammo (like the SKS reload). Press again to stop. Configure `mag_refill_round_ms` and `mag_refill_ammo` in `config.lua` for the pace and the ammo order.
 
 Items are used from anywhere in the inventory. Smart Grenade, like vanilla, equips grenades only from the rig or pockets. Set `restrict_medical_source = true` in `config.lua` for Smart Heal and the adrenaline tap to use only the medical items in your rig, pockets and the pouches in them.
 
@@ -38,7 +38,6 @@ Items are used from anywhere in the inventory. Smart Grenade, like vanilla, equi
 - **Quick sell:** *Shift+Click* sells an item in the hideout.
 - **Quick slot auto refill:** a quick slot refills with an item of the same type after use and shows how many single-use items you have left. *Click* a quick slot in the inventory to clear it.
 - **Item use counts and condition:** less visual clutter in the inventory. Weapon and USB hack device condition shows as a percentage.
-- **Likho's TacMed kits:** an IFAK or MFAK from before you installed Likho's TacMed becomes a pouch the next time you enter the hideout. After TacMed is removed, pouches become first aid kits again in the hideout, and anything left in them is lost.
 
 ## HUD
 
@@ -49,6 +48,7 @@ Items are used from anywhere in the inventory. Smart Grenade, like vanilla, equi
 
 - **Right click on a keybind:** vanilla binds the right mouse button to it right away. Now *Right Click* clears the keybind to None. Right mouse button can still be bound after a *Click* on the keybind.
 - **Player body volume:** set `player_body_volume` in config.lua, from 0 to 100 percent, to lower your own footsteps, breathing and hit reacts without lowering enemy footsteps. Enemies hear you as before. Off by default.
+- **Saved item migration:** vanilla keeps a saved item in the form it was created with, so a medical item a mod turns into a container, or back, stays broken in your inventory and stash. Now such items are rebuilt to their current form the next time you enter the hideout. With Likho's TacMed, an old IFAK or MFAK becomes a pouch. After TacMed is removed, a pouch becomes a first aid kit again and anything left in it is lost.
 
 
 # Install UE4SS (prerequisite)

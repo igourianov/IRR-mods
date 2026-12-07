@@ -1,6 +1,7 @@
 # Unreleased
-* added integration for Likho's TacMed mod
-* added Refill Magazine (Toggle) keybind: loads the fullest magazine in the rig or pockets round by round from ammo anywhere in the inventory
+* added magazine refill keybind
+* added config for medical items selection from inventory
+* renamed the Switch Fire Mode keybind to Cycle Fire Mode and Smart Fire Mode to Select Fire Mode for clarity
 
 # 2.11.336
 * added `player_body_volume` in config.lua to lower your own footsteps, breathing and hit reacts
