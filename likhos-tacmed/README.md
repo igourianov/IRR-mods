@@ -4,7 +4,7 @@ Rework for medical items, food and drink.
 
 ## Adrenaline
 
-*Adrenaline injector:* buffed stamins boost. Stamina recovers 75% faster and drains 75% slower while effect lasts.
+*Adrenaline injector:* buffed stamina boost. Stamina recovers 75% faster and drains 75% slower while the effect lasts.
 
 ## Food and drink
 
