@@ -26,7 +26,7 @@ Never use `LoopAsync` or `ExecuteAsync`. A `LoopAsync` callback that calls `Exec
 Never hold a `UObject` across a level load. The pawn is destroyed on every raid transition and respawn; the reference becomes a dangling pointer.
 
 - Cache the **PlayerController**, not the pawn. It survives respawns.
-- Re-acquire via `FindFirstOf` at call time; it is cheap enough.
+- Re-acquire via `FindFirstOf` at call time. It walks the object array, which is fine for a single call such as a key press, but not every frame. For a per-frame read, cache the object's path and resolve it with `StaticFindObject`, falling back to `FindFirstOf` when the path no longer resolves (`core/player.lua` `input_subsystem` in Point and Shoot).
 - Always check `util.valid(obj)`. UE4SS returns an invalid-object stub, not `nil`, so a plain `if obj then` check passes on a dead object.
 
 ## Reflection, never offsets
