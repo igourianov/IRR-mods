@@ -6,6 +6,7 @@
 		"likhos-point-and-shoot": { "mod_id": 268, "file_id": 7995453 },
 		"likhos-rearmed": { "mod_id": 273, "file_id": 8016966 },
 		"likhos-rebalance": { "mod_id": 431, "file_id": 8530557 },
-		"likhos-refill": { "mod_id": 439, "file_id": 8541717 }
+		"likhos-refill": { "mod_id": 439, "file_id": 8541717 },
+		"likhos-tacmed": { "mod_id": 440, "file_id": 8542140 }
 	}
 }
