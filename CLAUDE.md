@@ -57,7 +57,7 @@ Use it when a mod key mapping is renamed or removed, when a saved key mapping ne
 `mod.txt` holds `version="major.minor.patch"`.
 
 - Patch is the build number. `build.ps1` increments it on every build of a changed mod. Never reset it and never edit it by hand.
-- A new feature bumps minor by 1 by hand in `mod.txt`, keeping the patch number as is: `1.1.32` becomes `1.2.32`. Fixes and tweaks leave minor alone.
+- A new feature bumps minor by 1 by hand in `mod.txt`, keeping the patch number as is: `1.1.32` becomes `1.2.32`. A fix for a vanilla game bug counts as a new feature. Fixes and tweaks to the mod's own behavior leave minor alone.
 - Major changes only when the user asks.
 
 ## Changelog
