@@ -1,0 +1,13 @@
+{
+	"/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/Food/SGE_Stamina_Influence": {
+		"from": "/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/SGE_Stamina_Influence"
+	},
+	"/Game/Blueprints/InventorySystem/Objects/Stats/Food/U_StaminaBoost": {
+		"from": "/Game/Blueprints/InventorySystem/Objects/Stats/U_StaminaBoost",
+		"names": {
+			"/Game/Blueprints/InventorySystem/Textures/Stats/Medical_Item/StaminaBoost-Icon": "/Game/Blueprints/InventorySystem/Textures/Stamina/Strenght-Icon",
+			"StaminaBoost-Icon": "Strenght-Icon",
+			"/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/SGE_Stamina_Influence": "/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/Food/SGE_Stamina_Influence"
+		}
+	}
+}

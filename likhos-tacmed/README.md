@@ -1,10 +1,14 @@
 # Likho's TacMed
 
-Rework for medical items.
+Rework for medical items, food and drink.
 
 ## Adrenaline
 
 *Adrenaline injector:* buffed stamins boost. Stamina recovers 75% faster and drains 75% slower while effect lasts.
+
+## Food and drink
+
+Food and drink give an arm stamina buff instead of the body stamina buff. Arm stamina recovers 25% faster and drains 25% slower while the effect lasts. Each item keeps its own duration.
 
 ## First aid kits
 
@@ -24,7 +28,7 @@ Empty every IFAK and MFAK first, then delete `likhos_tacmed_P.pak`.
 
 ## Compatibility
 
-The mod replaces the item definitions of the adrenaline injector (`ID_Adrenaline_Injector`), the IFAK (`ID_IFAK`) and the MFAK (`ID_MFAK`).
+The mod replaces the item definitions of the adrenaline injector (`ID_Adrenaline_Injector`), the IFAK (`ID_IFAK`), the MFAK (`ID_MFAK`) and every food and drink item except pork pâté.
 
 It conflicts with any other mod that replaces those files, and it needs an update after every game patch that changes them.
 

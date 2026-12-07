@@ -1,0 +1,82 @@
+{
+	"/Game/Blueprints/InventorySystem/Items/Provisions/Drinks/Beer_BiaSaigon_Bottle/ID_Beer_BiaSaigon_Bottle": {
+		"/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/SGE_Stamina_Influence": "/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/Food/SGE_Stamina_Influence",
+		"/Game/Blueprints/InventorySystem/Objects/Stats/U_StaminaBoost": "/Game/Blueprints/InventorySystem/Objects/Stats/Food/U_StaminaBoost",
+		"/Game/Blueprints/InventorySystem/Textures/Stats/Medical_Item/StaminaBoost-Icon": "/Game/Blueprints/InventorySystem/Textures/Stamina/Strenght-Icon"
+	},
+	"/Game/Blueprints/InventorySystem/Items/Provisions/Drinks/Beer_Biere_Larue_Can/ID_Beer_Biere_Larue_Can": {
+		"/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/SGE_Stamina_Influence": "/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/Food/SGE_Stamina_Influence",
+		"/Game/Blueprints/InventorySystem/Objects/Stats/U_StaminaBoost": "/Game/Blueprints/InventorySystem/Objects/Stats/Food/U_StaminaBoost",
+		"/Game/Blueprints/InventorySystem/Textures/Stats/Medical_Item/StaminaBoost-Icon": "/Game/Blueprints/InventorySystem/Textures/Stamina/Strenght-Icon"
+	},
+	"/Game/Blueprints/InventorySystem/Items/Provisions/Drinks/Condensed_Milk/ID_Condensed_Milk": {
+		"/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/SGE_Stamina_Influence": "/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/Food/SGE_Stamina_Influence",
+		"/Game/Blueprints/InventorySystem/Objects/Stats/U_StaminaBoost": "/Game/Blueprints/InventorySystem/Objects/Stats/Food/U_StaminaBoost",
+		"/Game/Blueprints/InventorySystem/Textures/Stats/Medical_Item/StaminaBoost-Icon": "/Game/Blueprints/InventorySystem/Textures/Stamina/Strenght-Icon"
+	},
+	"/Game/Blueprints/InventorySystem/Items/Provisions/Drinks/Milk/ID_Milk": {
+		"/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/SGE_Stamina_Influence": "/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/Food/SGE_Stamina_Influence",
+		"/Game/Blueprints/InventorySystem/Objects/Stats/U_StaminaBoost": "/Game/Blueprints/InventorySystem/Objects/Stats/Food/U_StaminaBoost",
+		"/Game/Blueprints/InventorySystem/Textures/Stats/Medical_Item/StaminaBoost-Icon": "/Game/Blueprints/InventorySystem/Textures/Stamina/Strenght-Icon"
+	},
+	"/Game/Blueprints/InventorySystem/Items/Provisions/Drinks/Misprinted_Condensed_Milk/ID_Misprinted_Condensed_Milk": {
+		"/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/SGE_Stamina_Influence": "/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/Food/SGE_Stamina_Influence",
+		"/Game/Blueprints/InventorySystem/Objects/Stats/U_StaminaBoost": "/Game/Blueprints/InventorySystem/Objects/Stats/Food/U_StaminaBoost",
+		"/Game/Blueprints/InventorySystem/Textures/Stats/Medical_Item/StaminaBoost-Icon": "/Game/Blueprints/InventorySystem/Textures/Stamina/Strenght-Icon"
+	},
+	"/Game/Blueprints/InventorySystem/Items/Provisions/Drinks/Water_Bottle/ID_Water_Bottle": {
+		"/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/SGE_Stamina_Influence": "/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/Food/SGE_Stamina_Influence",
+		"/Game/Blueprints/InventorySystem/Objects/Stats/U_StaminaBoost": "/Game/Blueprints/InventorySystem/Objects/Stats/Food/U_StaminaBoost",
+		"/Game/Blueprints/InventorySystem/Textures/Stats/Medical_Item/StaminaBoost-Icon": "/Game/Blueprints/InventorySystem/Textures/Stamina/Strenght-Icon"
+	},
+	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Canned_BeefStew/ID_Canned_BeefStew": {
+		"/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/SGE_Stamina_Influence": "/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/Food/SGE_Stamina_Influence",
+		"/Game/Blueprints/InventorySystem/Objects/Stats/U_StaminaBoost": "/Game/Blueprints/InventorySystem/Objects/Stats/Food/U_StaminaBoost",
+		"/Game/Blueprints/InventorySystem/Textures/Stats/Medical_Item/StaminaBoost-Icon": "/Game/Blueprints/InventorySystem/Textures/Stamina/Strenght-Icon"
+	},
+	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Canned_Corn/ID_Canned_Corn": {
+		"/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/SGE_Stamina_Influence": "/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/Food/SGE_Stamina_Influence",
+		"/Game/Blueprints/InventorySystem/Objects/Stats/U_StaminaBoost": "/Game/Blueprints/InventorySystem/Objects/Stats/Food/U_StaminaBoost",
+		"/Game/Blueprints/InventorySystem/Textures/Stats/Medical_Item/StaminaBoost-Icon": "/Game/Blueprints/InventorySystem/Textures/Stamina/Strenght-Icon"
+	},
+	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Canned_Sardines/ID_Canned_Sardines": {
+		"/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/SGE_Stamina_Influence": "/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/Food/SGE_Stamina_Influence",
+		"/Game/Blueprints/InventorySystem/Objects/Stats/U_StaminaBoost": "/Game/Blueprints/InventorySystem/Objects/Stats/Food/U_StaminaBoost",
+		"/Game/Blueprints/InventorySystem/Textures/Stats/Medical_Item/StaminaBoost-Icon": "/Game/Blueprints/InventorySystem/Textures/Stamina/Strenght-Icon"
+	},
+	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Canned_Soup/ID_Canned_Soup": {
+		"/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/SGE_Stamina_Influence": "/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/Food/SGE_Stamina_Influence",
+		"/Game/Blueprints/InventorySystem/Objects/Stats/U_StaminaBoost": "/Game/Blueprints/InventorySystem/Objects/Stats/Food/U_StaminaBoost",
+		"/Game/Blueprints/InventorySystem/Textures/Stats/Medical_Item/StaminaBoost-Icon": "/Game/Blueprints/InventorySystem/Textures/Stamina/Strenght-Icon"
+	},
+	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Canned_Squid/ID_Canned_Squid": {
+		"/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/SGE_Stamina_Influence": "/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/Food/SGE_Stamina_Influence",
+		"/Game/Blueprints/InventorySystem/Objects/Stats/U_StaminaBoost": "/Game/Blueprints/InventorySystem/Objects/Stats/Food/U_StaminaBoost",
+		"/Game/Blueprints/InventorySystem/Textures/Stats/Medical_Item/StaminaBoost-Icon": "/Game/Blueprints/InventorySystem/Textures/Stamina/Strenght-Icon"
+	},
+	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Canned_TunaMix/ID_Canned_TunaMix": {
+		"/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/SGE_Stamina_Influence": "/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/Food/SGE_Stamina_Influence",
+		"/Game/Blueprints/InventorySystem/Objects/Stats/U_StaminaBoost": "/Game/Blueprints/InventorySystem/Objects/Stats/Food/U_StaminaBoost",
+		"/Game/Blueprints/InventorySystem/Textures/Stats/Medical_Item/StaminaBoost-Icon": "/Game/Blueprints/InventorySystem/Textures/Stamina/Strenght-Icon"
+	},
+	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Chips/ID_Chips": {
+		"/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/SGE_Stamina_Influence": "/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/Food/SGE_Stamina_Influence",
+		"/Game/Blueprints/InventorySystem/Objects/Stats/U_StaminaBoost": "/Game/Blueprints/InventorySystem/Objects/Stats/Food/U_StaminaBoost",
+		"/Game/Blueprints/InventorySystem/Textures/Stats/Medical_Item/StaminaBoost-Icon": "/Game/Blueprints/InventorySystem/Textures/Stamina/Strenght-Icon"
+	},
+	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Cornflakes/ID_Cornflakes": {
+		"/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/SGE_Stamina_Influence": "/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/Food/SGE_Stamina_Influence",
+		"/Game/Blueprints/InventorySystem/Objects/Stats/U_StaminaBoost": "/Game/Blueprints/InventorySystem/Objects/Stats/Food/U_StaminaBoost",
+		"/Game/Blueprints/InventorySystem/Textures/Stats/Medical_Item/StaminaBoost-Icon": "/Game/Blueprints/InventorySystem/Textures/Stamina/Strenght-Icon"
+	},
+	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Peanut_Butter/ID_Peanut_Butter": {
+		"/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/SGE_Stamina_Influence": "/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/Food/SGE_Stamina_Influence",
+		"/Game/Blueprints/InventorySystem/Objects/Stats/U_StaminaBoost": "/Game/Blueprints/InventorySystem/Objects/Stats/Food/U_StaminaBoost",
+		"/Game/Blueprints/InventorySystem/Textures/Stats/Medical_Item/StaminaBoost-Icon": "/Game/Blueprints/InventorySystem/Textures/Stamina/Strenght-Icon"
+	},
+	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Squid_Chips/ID_Squid_Chips": {
+		"/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/SGE_Stamina_Influence": "/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/Food/SGE_Stamina_Influence",
+		"/Game/Blueprints/InventorySystem/Objects/Stats/U_StaminaBoost": "/Game/Blueprints/InventorySystem/Objects/Stats/Food/U_StaminaBoost",
+		"/Game/Blueprints/InventorySystem/Textures/Stats/Medical_Item/StaminaBoost-Icon": "/Game/Blueprints/InventorySystem/Textures/Stamina/Strenght-Icon"
+	}
+}

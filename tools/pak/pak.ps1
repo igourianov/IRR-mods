@@ -14,7 +14,7 @@
 	The new tag and a redirect from the old one go into the mod's own tag file, Config/Tags/<mod folder>.ini, which the engine loads beside every other tag file. The engine applies redirects when it loads cooked assets and saves, so every item definition, loadout and preset that names the old tag follows. The old tag stays registered, since a tag file can't remove one.
 	Then stages a renamed copy of every cooked asset listed in clone.json, e.g. a slot class with one of its tags renamed.
 	Then it extracts every cooked asset listed in retarget.json and points its references to one asset at another, e.g. a weapon preset's mag from the 5.56 mag preset to the 300 BLK one.
-	Then it extracts every item definition listed in stats.json and sets its stat values, e.g. the 7.62x39 HP round's damage or the adrenaline injector's stamina recovery. An Ergonomics stat the definition doesn't carry yet is added, e.g. a red dot's. A definition also listed in retarget.json gets its retarget here, since both stages write the same file.
+	Then it extracts every item definition listed in stats.json and sets its stat values, e.g. the 7.62x39 HP round's damage or the adrenaline injector's stamina recovery, and which stamina a StaminaBoost effect influences, e.g. a food item's arm stamina instead of body stamina. An Ergonomics stat the definition doesn't carry yet is added, e.g. a red dot's. A definition also listed in retarget.json gets its retarget here, since both stages write the same file.
 	Then it extracts every asset listed in supported.json and sets the tags a slot or supported-items list accepts, e.g. which muzzle devices a 5.56 barrel takes or which rounds a weapon's chamber and mag well take. An asset also listed in stats.json gets them in the stats stage.
 	Then it turns every item definition listed in containers.json into a container item, built from a container item definition used as template, e.g. the IFAK into a medical pouch with a 3 x 2 grid. The item keeps its tag, item class, appearance, footprint, loot chances and weight, and loses everything else, e.g. its use context and its uses stat.
 	Then it extracts every NPC loadout preset listed in loadouts.json and sets the weapons it picks from, each with its weight.
@@ -361,6 +361,13 @@ for ($n = 0; $n -lt $entries.Count; $n++) {
 		$name = $names[$object.ObjectName]
 		if ($name) { $object.ObjectName = $name }
 	}
+	# An import's class package and class are names too, and one the name map no longer holds makes UAssetGUI write nothing.
+	foreach ($import in $data.Imports) {
+		foreach ($field in 'ClassPackage', 'ClassName') {
+			$name = $names[$import.$field]
+			if ($name) { $import.$field = $name }
+		}
+	}
 	$data.FolderName = $new
 
 	Save-Asset $data (Join-Path $StageDir "$path.uasset")
@@ -622,7 +629,15 @@ for ($n = 0; $n -lt $entries.Count; $n++) {
 
 
 	foreach ($stat in $entry.Value.PSObject.Properties) {
-		if ($stat.Name -eq 'BleedingChance') {
+		$kind = 'Float'
+		if ($stat.Name -eq 'StaminaIdentifier') {
+			# The stamina component the StaminaBoost effect influences is looked up by this tag, e.g. Character.Attributes.Stamina.Arm instead of Body.
+			if ((Find-Tag $stat.Value).Count -ne 1) { Write-Error "$asset's StaminaIdentifier $($stat.Value) is not in the game's tag list." }
+			$kind = 'Name'
+			$identifier = Get-EffectProperty (Find-StatEffect 'StaminaBoost') 'StaminaBoost' 'Stamina Identifier'
+			$property = @($identifier.Value | Where-Object Name -eq 'TagName')
+			if ($data.NameMap -notcontains $stat.Value) { $data.NameMap += $stat.Value }
+		} elseif ($stat.Name -eq 'BleedingChance') {
 			$property = @((Find-StatEffect 'ChanceToWound').Data | Where-Object Name -eq 'BleedingChance')
 		} elseif ($stat.Name -in 'RecoverMultiplier', 'DrainMultiplier') {
 			# Stamina multipliers live in the Influence struct of the StaminaBoost stat's effect.
@@ -631,12 +646,13 @@ for ($n = 0; $n -lt $entries.Count; $n++) {
 		} else {
 			$property = @((Find-Stat $stat.Name -Add).Value | Where-Object Name -eq 'Value')
 		}
-		if ($property.Count -ne 1 -or $property[0].'$type' -notlike 'UAssetAPI.PropertyTypes.Objects.FloatPropertyData,*') { Write-Error "$asset's $($stat.Name) has no float value." }
+		if ($property.Count -ne 1 -or $property[0].'$type' -notlike "UAssetAPI.PropertyTypes.Objects.${kind}PropertyData,*") { Write-Error "$asset's $($stat.Name) has no $($kind.ToLower()) value." }
 
 		$old = $property[0].Value
-		$property[0].Value = [double] $stat.Value
+		$isFloat = $kind -eq 'Float'
+		$property[0].Value = if ($isFloat) { [double] $stat.Value } else { [string] $stat.Value }
 		# An unversioned property flagged zero is left out of the export, so a value that stops or starts being zero flips the flag.
-		$property[0].IsZero = $stat.Value -eq 0
+		$property[0].IsZero = $isFloat -and $stat.Value -eq 0
 		Write-Host "  $(($asset -split '/')[-1]): $($stat.Name) $old -> $($stat.Value)"
 	}
 
