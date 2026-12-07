@@ -46,7 +46,7 @@ Tactical shortcuts, control tweaks and inventory QoL.
 
 - **Right click on a keybind:** vanilla binds the right mouse button to it right away. Now *Right Click* clears the keybind to None. The right mouse button can still be bound after a *Click* on the keybind.
 - **Player body volume:** config var to lower your own footsteps volume without lowering enemy footsteps. Enemies hear you as before. Set in `config.lua`, off by default.
-- **Saved item migration:** vanilla keeps a saved item in the form it was created with, so a medical item a mod turns into a container, or back, stays broken in your inventory and stash. Now such items are rebuilt to their current form the next time you enter the hideout. With Likho's TacMed, an old IFAK or MFAK becomes a pouch. After TacMed is removed, a pouch becomes a first aid kit again and anything left in it is lost.
+- **TacMed item migration:** vanilla doesn't handle it cleanly when item definition changes to add container. This fix is used by [Likho's TacMed](https://www.nexusmods.com/incursionredriver/mods/440) mod to convert MFAK/IFAK without losing existing items.
 
 
 # Install UE4SS (prerequisite)
