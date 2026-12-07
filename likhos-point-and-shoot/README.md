@@ -6,25 +6,25 @@ Tactical shortcuts, control tweaks and inventory QoL.
 
 ## Weapon handling
 
-- `⌨` **Point Aim (Hold):** goes straight into the point aim pose bypassing ADS. Works best on a mouse side button.
-- **Tactical device in point aim:** activate equipped tactical device contextual to NVG, both in vanilla and modded point aim.
-- `⌨` **Flashlight (Hold/Toggle):** the white weapon light, without the radial menu.
-- **Hold Breath:** enhances vanilla binding with hold mode. Releasing it lets the breath out, and a tap still toggles.
-- `⌨` **Cycle Fire Mode (Tap/Hold):** enhanced version of vanilla switch. Tap to switch, hold to see the selected fire mode without switching.
-- `⌨` **Select Fire Mode (Tap/Hold/Double Tap):** selects desired fire mode directly: tap for semi, double tap for burst, hold for auto. Alternative to the above.
+- `⌨` **Point Aim (Hold):** goes straight into the point aim pose, bypassing ADS. Works best on a mouse side button.
+- **Tactical device in point aim:** activates the equipped tactical device (contextual to NVG), in both vanilla and modded point aim.
+- `⌨` **Flashlight (Hold/Toggle):** activates the white weapon light, without the radial menu.
+- **Hold Breath:** enhances the vanilla binding with a hold mode. Releasing the key lets the breath out, and a tap still toggles.
+- `⌨` **Cycle Fire Mode (Tap/Hold):** an enhanced version of the vanilla switch. Tap to switch, hold to see the selected fire mode without switching.
+- `⌨` **Select Fire Mode (Tap/Hold/Double Tap):** selects the desired fire mode directly: tap for semi, double tap for burst, hold for auto. Alternative to the above.
 - **Magnifier binding:** mouse scroll folds and unfolds the EOTech+Magnifier combo, the same way it zooms an LPVO.
 
-## Grenades and consumables
+## Item shortcuts
 
-- `⌨` **Smart Heal (Tap/Hold):** tap for a painkiller, hold to treat bleed, fracture or missing health. One problem per press. Uses items from anywhere in the inventory. Set `restrict_medical_source = true` in `config.lua` to use only the medical items in your rig or pockets.
-- `⌨` **Adrenaline/Food (Tap/Hold):** tap to inject adrenaline, hold to consume the first food or drink item. Uses items from anywhere in the inventory. `restrict_medical_source` limits the adrenaline tap the same way as Smart Heal.
+- `⌨` **Smart Heal (Tap/Hold):** tap for a painkiller, hold to treat bleed, fracture or missing health. One problem per press. Uses items from anywhere in the inventory.
+- `⌨` **Adrenaline/Food (Tap/Hold):** tap to inject adrenaline, hold to consume the first food or drink item. Uses items from anywhere in the inventory.
 - `⌨` **Select Grenade (Tap/Hold/Double Tap):** equips a grenade by type: tap for frag, hold for smoke or gas, double tap for flashbang. Like vanilla, equips grenades only from the rig or pockets.
-- `⌨` **Refill Magazine:** loads the fullest magazine in your rig or pockets one round at a time (like the SKS reload) from loose ammo anywhere in the inventory. Press again to stop. Configure `mag_refill_round_ms` and `mag_refill_ammo` in `config.lua` for the pace and the ammo order.
+- `⌨` **Refill Magazine:** loads the fullest magazine in your rig or pockets one round at a time (like the SKS reload) from loose ammo anywhere in the inventory. Press again to stop.
 
 ## Movement and stance
 
-- **Low ready by default:** the gun lowers as soon as aiming, sprinting, firing or any other action ends, instead of after vanilla's 10 second delay. Reloading and interacting keep it lowered. Turn on auto low ready in the gameplay settings to use it.
-- **Sprint cancels crouch:** crouched and moving, sprint stands you up into a full sprint
+- **Low ready by default:** the gun lowers as soon as aiming, sprinting, firing or any other action ends, instead of after vanilla's 10-second delay. Reloading and interacting keep it lowered. Turn on auto low ready in the gameplay settings to use it.
+- **Sprint cancels crouch:** crouched and moving, sprint stands you up into a full sprint.
 
 ## Interaction
 
@@ -39,13 +39,13 @@ Tactical shortcuts, control tweaks and inventory QoL.
 
 ## HUD
 
-- **Temporary health color:** recolor the temporary health added by a painkiller to be distinct from the permanent health.
-- **24 hour clock:** in-game clocks show 24 hour time instead of AM/PM.
+- **Temporary health color:** recolors the temporary health added by a painkiller to be distinct from the permanent health.
+- **24-hour clock:** in-game clocks show 24-hour time instead of AM/PM.
 
 ## Vanilla fixes
 
-- **Right click on a keybind:** vanilla binds the right mouse button to it right away. Now *Right Click* clears the keybind to None. Right mouse button can still be bound after a *Click* on the keybind.
-- **Player body volume:** set `player_body_volume` in config.lua, from 0 to 100 percent, to lower your own footsteps, breathing and hit reacts without lowering enemy footsteps. Enemies hear you as before. Off by default.
+- **Right click on a keybind:** vanilla binds the right mouse button to it right away. Now *Right Click* clears the keybind to None. The right mouse button can still be bound after a *Click* on the keybind.
+- **Player body volume:** config var to lower your own footsteps volume without lowering enemy footsteps. Enemies hear you as before. Set in `config.lua`, off by default.
 - **Saved item migration:** vanilla keeps a saved item in the form it was created with, so a medical item a mod turns into a container, or back, stays broken in your inventory and stash. Now such items are rebuilt to their current form the next time you enter the hideout. With Likho's TacMed, an old IFAK or MFAK becomes a pouch. After TacMed is removed, a pouch becomes a first aid kit again and anything left in it is lost.
 
 
@@ -68,10 +68,21 @@ The mod runs on the UE4SS experimental release, which is not included in the mod
 
 Extract `likhos-point-and-shoot.zip` into `PROJECT QUARANTINE\Test_C\Binaries\Win64\ue4ss\Mods\`. You should end up with a `likhos-point-and-shoot` folder there.
 
-To uninstall delete the `PROJECT QUARANTINE\Test_C\Binaries\Win64\ue4ss\Mods\likhos-point-and-shoot` folder.
+To uninstall, delete the `PROJECT QUARANTINE\Test_C\Binaries\Win64\ue4ss\Mods\likhos-point-and-shoot` folder.
 
 # Configuration
 
 Every feature added by this mod can be disabled in `PROJECT QUARANTINE\Test_C\Binaries\Win64\ue4ss\Mods\likhos-point-and-shoot\Scripts\config.lua`.
 
-All new keybinds are optional. Assign them under *Settings > Controls > Likho's Actions* section at the top.
+Other settings there:
+
+- `tap_ms`: longest press that counts as a tap, in milliseconds. A longer press is a hold.
+- `double_tap_ms`: longest gap after a tap for a second press to count as a double tap, in milliseconds. On a key that also takes a double tap, a single tap waits out this window.
+- `restrict_medical_source`: `true` makes Smart Heal and the adrenaline tap use only the medical items in your rig or pockets.
+- `mag_refill_round_ms`: time Refill Magazine takes to load one round, in milliseconds.
+- `mag_refill_ammo`: the order Refill Magazine loads ammo in when the inventory holds several types of the magazine's caliber. `"best"` loads the highest penetration first, `"worst"` the lowest.
+- `objective_marker_color`: objective ring color as `"#RRGGBB"`.
+- `objective_marker_range`: distance in meters at which an objective marker first shows.
+- `temp_health_color`: painkiller temporary health color as `"#RRGGBB"`.
+- `player_body_volume`: volume of your own body sounds, from 0 to 100 percent of the game's volume.
+
