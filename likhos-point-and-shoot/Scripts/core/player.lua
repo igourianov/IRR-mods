@@ -9,6 +9,8 @@ local M = {}
 local INVENTORY_LIB   = "/Script/Test_C.Default__InventoryFunctionLibrary"
 local WEAPON_COMP     = "/Script/Test_C.WeaponComponent"
 local CHARACTER       = "/Script/Test_C.IRRBaseCharacter"
+-- Holds the player's ControllerSettings.
+local CORE_COMP       = "/Script/Test_C.FirstPersonCoreComponent"
 local SGA_AIM_CDO     = "/Game/Blueprints/SimpleGameplayAbilitySystem/Abilities/SGA_Aim.Default__SGA_Aim_C"
 local INPUT_SUBSYSTEM = "EnhancedInputLocalPlayerSubsystem"
 
@@ -98,6 +100,17 @@ function M.aiming()
 	if not (pawn and tag and util.valid(character_class) and pawn:IsA(character_class)) then return false end
 	local abilities = pawn:GetAbilityComponent()
 	return util.valid(abilities) and abilities:IsAbilityActiveByTag(tag)
+end
+
+--- Whether the vanilla toggle setting of the ability tagged tag_name is on, as the aim or run mode. The ability's tag is the setting's key in the Toggles map.
+function M.toggle_on(pawn, tag_name)
+	local core = util.component(pawn, CORE_COMP)
+	if not core then return false end
+	local on = false
+	core.ControllerSettings.Toggles:ForEach(function(key, value)
+		if key:get().TagName:ToString() == tag_name then on = value:get() end
+	end)
+	return on
 end
 
 -- The input subsystem's path, resolved once. Key polling reads the subsystem every frame, and FindFirstOf walks the object array.

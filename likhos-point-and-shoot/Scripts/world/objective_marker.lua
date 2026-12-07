@@ -38,18 +38,6 @@ local tint, range = nil, nil
 -- The spawn watch is registered once. A hot reload only rescans.
 local watching = false
 
-local function srgb_to_linear(byte)
-	local c = byte / 255
-	if c <= 0.04045 then return c / 12.92 end
-	return ((c + 0.055) / 1.055) ^ 2.4
-end
-
-local function parse_color(hex)
-	local r, g, b = tostring(hex):match("^#?(%x%x)(%x%x)(%x%x)$")
-	if not r then return nil end
-	return { R = srgb_to_linear(tonumber(r, 16)), G = srgb_to_linear(tonumber(g, 16)), B = srgb_to_linear(tonumber(b, 16)) }
-end
-
 local function shows_plant_icon(options)
 	for i = 1, #options do
 		local option = options[i]
@@ -133,7 +121,7 @@ end
 
 function M.install()
 	local color = config.objective_marker_color
-	tint = color and parse_color(color)
+	tint = color and util.parse_color(color)
 	if color and not tint then
 		log.error("objective marker: objective_marker_color '%s' is not a #RRGGBB color, objective rings stay vanilla", tostring(color))
 	end

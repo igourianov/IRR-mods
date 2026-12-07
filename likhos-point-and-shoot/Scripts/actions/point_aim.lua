@@ -13,8 +13,6 @@ local M = {}
 
 -- IA_Aim has a Released trigger. In hold mode aim holds only while its one-frame press repeats every tick. In toggle mode each press toggles aim.
 local IA_AIM = "/Game/Blueprints/InputSystem/InputActions/IA_Aim.IA_Aim"
--- Holds the player's ControllerSettings.
-local CORE_COMP = "/Script/Test_C.FirstPersonCoreComponent"
 
 -- Non-nil while a PointAim hold is live. Plain values only, no UObjects.
 --   flipped : the mode was regular on press and this action switched it to point
@@ -41,18 +39,6 @@ local function resolve_aim_objects()
 	return ads, wc, pawn
 end
 
---- Whether the vanilla aim mode setting is toggle. The aim ability's tag is the setting's key in the Toggles map.
-local function toggle_mode(pawn, tag)
-	local core = util.component(pawn, CORE_COMP)
-	if not core then return false end
-	local name = tag.TagName:ToString()
-	local on = false
-	core.ControllerSettings.Toggles:ForEach(function(key, value)
-		if key:get().TagName:ToString() == name then on = value:get() end
-	end)
-	return on
-end
-
 local function press()
 	local ads, wc, pawn = resolve_aim_objects()
 	local tag = player.aim_tag()
@@ -62,7 +48,7 @@ local function press()
 	end
 	local inject = "hold"
 	-- Vanilla aim toggled on already stays on, and this action only switches it to point sight while held.
-	if toggle_mode(pawn, tag) then inject = not player.aiming() and "toggle" or nil end
+	if player.toggle_on(pawn, tag.TagName:ToString()) then inject = not player.aiming() and "toggle" or nil end
 	-- The sticky mode lives on the weapon component. The aiming subobject's own bIsPointSight doesn't track it.
 	-- TriggerPointSight works while not aimed, so aim comes up already in point sight.
 	local flipped = not wc.bIsPointSight

@@ -11,23 +11,11 @@ local registry = require("core.registry")
 
 local M = {}
 
-local CORE_COMP = "/Script/Test_C.FirstPersonCoreComponent"
 local SGA_CROUCH = "/Game/Blueprints/SimpleGameplayAbilitySystem/Abilities/SGA_Crouch.SGA_Crouch_C"
 local SPRINT_CDO = "/Game/Blueprints/SimpleGameplayAbilitySystem/Abilities/SGA_Sprint.Default__SGA_Sprint_C"
 local RUN_NAME = "Character.Abilities.Active.Running.Wants To Run"
 local IS_RUNNING_NAME = "Character.Abilities.Active.Running.Is Running"
 local CROUCHING_NAME = "Character.Abilities.Active.Crouching"
-
---- Whether the vanilla run mode setting is toggle. Run's tag is the setting's key in the Toggles map.
-local function toggle_run(pawn)
-	local core = util.component(pawn, CORE_COMP)
-	if not core then return false end
-	local on = false
-	core.ControllerSettings.Toggles:ForEach(function(key, value)
-		if key:get().TagName:ToString() == RUN_NAME then on = value:get() end
-	end)
-	return on
-end
 
 local function start_sprint()
 	local pawn = player.pawn()
@@ -61,7 +49,7 @@ end
 local function gesture(toggle)
 	return function()
 		local pawn = player.pawn()
-		if not pawn or toggle_run(pawn) ~= toggle then return end
+		if not pawn or player.toggle_on(pawn, RUN_NAME) ~= toggle then return end
 		-- A frame later, so the game has handled the same press and had its chance to add Is Running.
 		ExecuteInGameThreadAfterFrames(1, function() util.safe("sprint stand", start_sprint) end)
 	end

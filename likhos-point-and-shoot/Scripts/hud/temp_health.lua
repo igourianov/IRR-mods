@@ -20,18 +20,6 @@ local HUD_CLASS = "W_StaminaAndHealthBars_C"
 -- Linear color parsed from config.temp_health_color, set by install().
 local tint = nil
 
-local function srgb_to_linear(byte)
-	local c = byte / 255
-	if c <= 0.04045 then return c / 12.92 end
-	return ((c + 0.055) / 1.055) ^ 2.4
-end
-
-local function parse_color(hex)
-	local r, g, b = tostring(hex):match("^#?(%x%x)(%x%x)(%x%x)$")
-	if not r then return nil end
-	return { R = srgb_to_linear(tonumber(r, 16)), G = srgb_to_linear(tonumber(g, 16)), B = srgb_to_linear(tonumber(b, 16)) }
-end
-
 -- The stamina bars and the inventory's stat bars are the same class. The HUD health bar's outer is the HUD widget's WidgetTree.
 -- The class's own template has the same name, but its WidgetTree belongs to the generated class, not to a HUD widget.
 local function is_hud_health_bar(bar)
@@ -52,7 +40,7 @@ local function recolor(bar)
 end
 
 function M.install()
-	tint = parse_color(config.temp_health_color)
+	tint = util.parse_color(config.temp_health_color)
 	if not tint then
 		log.error("temp health: temp_health_color '%s' is not a #RRGGBB color, temp health stays vanilla", tostring(config.temp_health_color))
 		return
