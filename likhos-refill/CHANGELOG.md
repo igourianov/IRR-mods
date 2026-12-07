@@ -1,2 +1,2 @@
-# Unreleased
-* split from Likho's Rearmed and Likho's TacMed: in-raid ammo box and med box loot
+# 1.0.3
+* split from Likho's Rearmed

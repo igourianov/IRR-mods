@@ -12,7 +12,7 @@ Ammo containers now hold more ammo and lean towards better rounds.
 
 ## Med boxes
 
-Removed *nylon* and *polyester fabric* from loot table for medical containers. Effectivelly boosted chance of spawning real medical items.
+Removed *nylon* and *polyester fabric* from the loot table for medical containers. This boosts the chance of spawning real medical items.
 
 ## Installation
 
