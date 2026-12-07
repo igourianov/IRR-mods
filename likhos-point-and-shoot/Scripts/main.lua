@@ -65,9 +65,8 @@ local function init()
 		registry.reset()
 		magnifier.reset()
 		point_aim_devices.reset()
-		-- This callback runs inside the PlayerController's construction. Build and register the mod's input objects a tick later.
 		-- A hot reload needs no call: the registration lives in the engine's user settings, not in Lua.
-		ExecuteInGameThreadWithDelay(1, function() util.safe("keymap register", keymap.when_live, "controller") end)
+		keymap.when_live("controller")
 	end)
 	require("keybinds.menu").install()
 	if config.keybind_fixes then require("keybinds.key_button").install() end

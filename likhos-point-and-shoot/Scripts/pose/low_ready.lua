@@ -8,6 +8,7 @@
 local log    = require("lib.log")
 local hook   = require("lib.hook")
 local util   = require("lib.util")
+local player = require("core.player")
 
 local M = {}
 
@@ -35,6 +36,10 @@ end
 
 local function on_ability_ended(context, ability_tag)
 	local auto = context:get()
+	-- A co-op host runs the other players' abilities too. Their ends must neither lower their guns nor cancel the local pending start.
+	local owner = auto.FirstPersonCoreComponent:GetOwner()
+	local pawn = player.pawn()
+	if not (pawn and util.valid(owner) and owner:GetAddress() == pawn:GetAddress()) then return end
 	pending = pending + 1
 	local id = pending
 	local start = hooks.guard(function() try_low_ready(auto, id) end)

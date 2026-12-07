@@ -25,10 +25,18 @@ function M.watch(on_ready)
 	-- The callback receives the UObject itself, not a RemoteUnrealParam. No :get().
 	-- It also fires for each Blueprint subclass's class default object as the class loads.
 	-- Those are templates, not live controllers, so skip them by name.
+	-- A co-op host also builds a controller for each joining player, and only the local one is the player's.
+	-- A listen server marks its own controller local only once its player is assigned, after construction, so the check waits a frame. The controller is passed by path, not held.
 	NotifyOnNewObject("/Script/Engine.PlayerController", function(pc)
 		if not util.valid(pc) then return end
 		if pc:GetFName():ToString():find("^Default__") then return end
-		ready(pc)
+		local path = util.path(pc)
+		ExecuteInGameThreadAfterFrames(1, function()
+			util.safe("player controller", function()
+				local live = StaticFindObject(path)
+				if util.valid(live) and live:IsLocalController() then ready(live) end
+			end)
+		end)
 	end)
 
 	-- Init runs as a game-thread action, which on reload, and at cold start possibly, comes after the controller is built.
@@ -39,10 +47,14 @@ end
 ---@return UObject?
 function M.controller()
 	if util.valid(controller) then return controller end
-	local pc = FindFirstOf("PlayerController")
-	if not util.valid(pc) then return nil end
-	controller = pc
-	return pc
+	-- A co-op host also holds a controller for each other player.
+	for _, pc in ipairs(FindAllOf("PlayerController") or {}) do
+		if util.valid(pc) and pc:IsLocalController() then
+			controller = pc
+			return pc
+		end
+	end
+	return nil
 end
 
 ---@return UObject?

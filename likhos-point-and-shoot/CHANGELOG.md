@@ -1,3 +1,6 @@
+# Unreleased
+* fixed a co-op host's mod acting on a joining player's controller, pawn and inventory instead of the host's own (untested in co-op)
+
 # 2.13.352
 * added magazine refill keybind
 * added config for medical items selection from inventory
