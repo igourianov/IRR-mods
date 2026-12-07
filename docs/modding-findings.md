@@ -200,6 +200,35 @@ Checked on 1.4.0.5 (Steam build 27091646), 2026-12-03.
 - The weapon spawns with its weapon preset's mag. A 300 BLK weapon, i.e. the Honey Badger or the Rattler as Likho's Rebalance rechambers it, has a 300 BLK mag (`DA_AR-15_Colt_A2_Stanag_x300_Blackout_30Rnd`).
 - The spare mag `LootPostProcessor_AddWeaponMagToRig` puts in the rig is loaded with 5.56 for a 300 BLK weapon, as seen in game. `ID_AR-15_Colt_A2_Stanag_556x45_30Rnd` is the one AR-15 30Rnd mag item for both calibers. Its ammo container lists `UISI_556` first and `UISI_x300_Blackout` second, and the fill ignores the weapon's chamber and mag well filters. No asset sets the round, so a pak can't fix it without changing every AR-15 NPC's spare mags. Not checked: whether the fill always takes the first round or picks one at random.
 
+## Bullets
+
+Checked on 1.4.0.5 (Steam build 27091646), 2026-12-07, in the UE4SS object dump, the cooked assets and in game on Delta.
+
+- Bullets are EasyBallistics actors: `/Script/EasyBallistics.EBBullet`, subclassed by the native `/Script/Test_C.BaseBullet`, then `/Game/Blueprints/Bullets/BP_MasterBullet.BP_MasterBullet_C`, then one class per round, e.g. `/Game/Blueprints/Bullets/12x70/BP_Bullet_12x70_Slug.BP_Bullet_12x70_Slug_C`.
+- Bullet actors are pooled (`EBBullet` `EnablePooling`, `MaxPoolSize`, `Pooled`): one actor is created and then reactivated (`EBBullet:ReactivationBroadcast`) for later shots.
+- These register a Lua hook that never fires: `EBBullet:OnImpact` (flags `0x08820C00`, a native Blueprint event), `Spawn`, `SpawnWithExactVelocity`, `OnTrace`, `OnDeactivated`, `Deactivate` and `CollisionFilter`, `WeaponComponent:SpawnBullet`, `SpawnBullet_Server`, `SpawnBullet_Networked`, `K2_SpawnBullet`, `TriggerFire`, `LocalFireWeapon` and `K2_OnBulletImpact`, and `GeneralFunctionLibrary:TryApplyBulletDamage`.
+- `/Script/Test_C.WeaponComponent:OnBulletImpact_Server` (flags `0x00A20CC0`, a reliable server RPC) and `OnBulletImpact_MC` fire once per bullet impact, on the shooter's `BP_WeaponComponent_C`. Seen for the player's shots only. Their params are `SpawnTransform`, `HitResult`, `Penetrated`, `EffectiveRange` and `BulletData`, the round's `IRRItemDefinition`, so `BulletData.ItemIdentifier` is the round's tag.
+- In their `HitResult`, `Component:Get()` is the hit component and `ImpactPoint` the hit location. `HitObjectHandle.Actor` can't be read from Lua ("unable to retrieve property 'Actor' mapped to ActorInstanceHandle"). `HitObjectHandle.ReferenceObject` is the component on `_Server` and the actor on `_MC`.
+- A bullet that goes into an object makes two impacts on it in the same frame, the first with `Penetrated` true and the second false, a few centimeters apart, with the same `SpawnTransform`. One that goes through also makes an impact on whatever is behind.
+- The player's weapon component's owner chain is `BP_WeaponComponent_C`, the weapon (e.g. `BP_Saiga-12K_C`, `BP_Benelli_M2_C`), then `BP_IRR_PlayerCharacter_C`.
+
+## Doors
+
+Checked on 1.4.0.5 (Steam build 27091646), 2026-12-07, in the cooked assets (`pakchunk0`) and in game on Delta.
+
+- Every door is `/Game/Blueprints/InteractionSystem/Actors/Door/BP_Door_Master.BP_Door_Master_C` or a child of it. Locked children: `Quarry/BP_Door_Quarry_Locked`, `Delta/BP_Door_Delta_Locked` and `Quarry/BP_Door_Electric`. Placed locked doors in `LVL_Delta` are named after other children too, e.g. `BP_Door_Delta_Open_C_UAID_...` and `BP_Door_Delta_Open_New_C_UAID_...`.
+- Door state is gameplay tags on the door's `BP_GameplayTagsComponent` (native `GameplayTagsComponent`, `OwnedGameplayTags`, `UpdateGameplayTags(ToAdd, ToRemove)`): `Interactable.Door.Locked`, `.Open`, `.Peak` and `.Undiscovered`.
+- `KeyTag` names the key that opens the door. `BP_Door_Quarry_Locked` and `BP_Door_Electric` set `Inventory.Items.Keys.Quarry.General Key`, `BP_Door_Delta_Locked` sets `Inventory.Items.Keys.Delta.General Key`.
+- Components include the mesh `Door`, `DoorSwing` (`DoorSwingComponent`) and the prompt widgets `DoorLockWidget`, `DoorOpenWidget`, `DoorPeekWidget` and `DoorKickWidget`. `DoorLockWidget` sits at the lock. `PeakDoorAngle` is the peek swing angle.
+- `BP_Door_Master_C:OnReceiveNotify(InteractingActor, NotifyName)` (`InteractionTargetInterface`) stores the interacting actor and switches on the name:
+	- `Unlock Door` removes `Locked` and `Undiscovered`, then runs `UpdateDoorStatus`.
+	- `Peak Door` on an undiscovered door removes `Undiscovered` and plays the discover shake. On a door without `Peak` it adds `Peak` and swings it open by `Get Opening Direction` from the interacting actor, with the opening sound. On a peeked door it removes `Peak` and closes it.
+	- `Open Door` and `Kick Door` are the other cases.
+- Called from Lua, `OnReceiveNotify(pawn, FName("Unlock Door"))` then `OnReceiveNotify(pawn, FName("Peak Door"))` unlocks a door and swings it ajar.
+- The vanilla key unlock is the locked door's `BP_Unlock` interaction target (`InteractionTarget`): a Wait option whose finish actions include `IA_NotifyOwner` with `Unlock Door` and `IA_DeactivateTarget`. Key durability is spent by a separate action of that option.
+- `IA_DeactivateTarget` calls `ToggleInteractionTarget(false)` on its target. A door unlocked by the notify alone keeps its lock prompt, which offers its no key option. `BP_Unlock:ToggleInteractionTarget(false)` takes the prompt away.
+- Key tags (`DefaultGameplayTags.ini`): `Inventory.Items.Keys.<Map>.General Key` (`General Bunker Key` on Bunker), `.Large Safe Key` and `.Compact Safe Key` per map, `Bunker.Elevator Room`, `Bunker.Extraction Room Key` and `HAS.HAS-0023-B`, `HAS-0226-C`, `HAS-0410-A`.
+
 ## Icons
 
 - The game can render an item's icon at runtime: `/Script/Test_C.ItemSnapActor` captures the item into a render target, sized by `ItemAppearance.SnapSettings.ItemRealWorldSize` and turned by `ItemRotationOffset`. Weapons use it. An item with `bUseDefaultItemIcon` true shows the static `ItemIcon` texture instead.
