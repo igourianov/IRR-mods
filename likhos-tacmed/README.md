@@ -9,7 +9,7 @@ Rework for medical items.
 ## First aid kits
 
 IFAK and MFAK reworked into containers for medical items that can be placed into your rig for quick access. They no longer treat wounds themselves.
-* IFAK 2 × 3
+* IFAK 2 × 4
 * MFAK 4 × 4
 
 ## Installation

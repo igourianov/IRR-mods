@@ -1,7 +1,7 @@
 {
 	"/Game/Blueprints/InventorySystem/Items/Medical/IFAK/ID_IFAK": {
 		"from": "/Game/Blueprints/InventorySystem/Items/Containers/Medical_Case/ID_Medical_Case",
-		"size": [2, 3],
+		"size": [2, 4],
 		"supported": {
 			"remove": ["Inventory.Items.Medical"],
 			"add": [
@@ -19,7 +19,7 @@
 				"Inventory.Items.Medical.Saline IV"
 			]
 		},
-		"description": "Individual First Aid Kit. A pouch that holds medical supplies, but no other first aid kit."
+		"description": "Individual First Aid Kit. A pouch that holds medical supplies."
 	},
 	"/Game/Blueprints/InventorySystem/Items/Medical/MFAK/ID_MFAK": {
 		"from": "/Game/Blueprints/InventorySystem/Items/Containers/Medical_Case/ID_Medical_Case",
@@ -41,6 +41,6 @@
 				"Inventory.Items.Medical.Saline IV"
 			]
 		},
-		"description": "Larger first aid kit. A pouch that holds medical supplies, but no other first aid kit."
+		"description": "Larger first aid kit. A pouch that holds medical supplies."
 	}
 }
