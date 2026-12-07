@@ -1,4 +1,4 @@
-# Unreleased
+# 2.13.352
 * added magazine refill keybind
 * added config for medical items selection from inventory
 * renamed several bindings for clarity (saved keys preserved)
