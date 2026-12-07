@@ -66,7 +66,7 @@ Hold: auto.]],
 	},
 	{
 		name = "LikhosSmartGrenade",
-		display = "Smart Grenade (Tap/Hold/Double Tap)",
+		display = "Select Grenade (Tap/Hold/Double Tap)",
 		description = [[
 Predictable grenade selection. Uses grenades from pockets or rig (same as vanilla).
 

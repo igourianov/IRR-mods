@@ -1,4 +1,4 @@
--- actions/smart_grenade.lua : the Smart Grenade key equips a grenade by category from the rig or pockets, containers in them included: tap for frag, hold for smoke, double tap for flashbang (docs/solutions/smart-grenade.md).
+-- actions/smart_grenade.lua : the Select Grenade key equips a grenade by category from the rig or pockets, containers in them included: tap for frag, hold for smoke, double tap for flashbang (docs/solutions/smart-grenade.md).
 --
 -- Every game name here comes from docs/solutions/smart-grenade.md (Recon).
 -- A gesture for the category already in hand does nothing.
@@ -87,7 +87,7 @@ local function equip(category)
 	log.debug("SmartGrenade: %s: none usable in the rig or pockets", category)
 end
 
---- Define the Smart Grenade action.
+--- Define the Select Grenade action.
 function M.install()
 	registry.define("LikhosSmartGrenade", {
 		tap        = function() equip("frag") end,

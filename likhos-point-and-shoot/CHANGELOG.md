@@ -1,7 +1,7 @@
 # Unreleased
 * added magazine refill keybind
 * added config for medical items selection from inventory
-* renamed the Switch Fire Mode keybind to Cycle Fire Mode and Smart Fire Mode to Select Fire Mode for clarity
+* renamed several bindings for clarity (saved keys preserved)
 
 # 2.11.336
 * added `player_body_volume` in config.lua to lower your own footsteps, breathing and hit reacts
