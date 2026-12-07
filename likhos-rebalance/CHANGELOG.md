@@ -1,3 +1,6 @@
+# Unreleased
+* fixed F-1 grenade dealing very low damage
+
 # 1.3.53
 * rebalanced ergonomics values for magazines and sights
 * fixed incorrect weight values for magazines and sights

@@ -19,12 +19,13 @@
 	Then it turns every item definition listed in containers.json into a container item, built from a container item definition used as template, e.g. the IFAK into a medical pouch with a 3 x 2 grid. The item keeps its tag, item class, appearance, footprint, loot chances and weight, and loses everything else, e.g. its use context and its uses stat.
 	Then it extracts every NPC loadout preset listed in loadouts.json and sets the weapons it picks from, each with its weight.
 	Then it extracts every loot container preset listed in loot.json and sets its loot generation settings, e.g. how many ammo stacks an ammo box holds.
-	Last, it extracts every material instance listed in materials.json and sets scalar parameters it overrides, e.g. a scope's chromatic aberration amount.
+	Then it extracts every material instance listed in materials.json and sets scalar parameters it overrides, e.g. a scope's chromatic aberration amount.
+	Last, it extracts every Blueprint listed in defaults.json and sets float properties on its class default object, e.g. a grenade's damage.
 	Every read of game data goes through the cache: the tag ini as extracted and each asset as UAssetGUI's JSON, stored only once its unedited round trip reproduces the game's bytes. A cached read runs neither repak nor UAssetGUI. Each edited asset UAssetGUI writes is kept there too, by the hash of its JSON, so an edit that gives the same JSON as before is copied into the staged tree instead of rebuilt.
 #>
 [CmdletBinding()]
 param(
-	# The pak mod's folder, holding any of reclass.json, clone.json, retarget.json, stats.json, supported.json, containers.json, loadouts.json, loot.json and materials.json.
+	# The pak mod's folder, holding any of reclass.json, clone.json, retarget.json, stats.json, supported.json, containers.json, loadouts.json, loot.json, materials.json and defaults.json.
 	[Parameter(Mandatory)] [string] $ModDir,
 	# The pak's file name, from pak= in mod.txt.
 	[Parameter(Mandatory)] [string] $PakName,
@@ -677,7 +678,7 @@ for ($n = 0; $n -lt $entries.Count; $n++) {
 $containers = Read-EditList 'containers'
 $entries = @($containers.PSObject.Properties)
 foreach ($entry in $entries) {
-	foreach ($list in 'clone', 'retarget', 'stats', 'supported', 'loadouts', 'loot', 'materials') {
+	foreach ($list in 'clone', 'retarget', 'stats', 'supported', 'loadouts', 'loot', 'materials', 'defaults') {
 		if ((Read-EditList $list).PSObject.Properties[$entry.Name]) { Write-Error "$($entry.Name) is listed in containers.json and $list.json." }
 	}
 	$unknown = @($entry.Value.PSObject.Properties.Name | Where-Object { $_ -notin 'from', 'size', 'supported', 'description' })
@@ -937,6 +938,52 @@ for ($n = 0; $n -lt $entries.Count; $n++) {
 		# An unversioned property flagged zero is left out of the export, as the game's own zero overrides are.
 		$value.IsZero = $parameter.Value -eq 0
 		Write-Host "  ${name}: $($parameter.Name) $old -> $($parameter.Value)"
+	}
+
+	Save-Asset $data (Join-Path $StageDir "$(Get-AssetPath $asset).uasset") -Parse
+}
+
+# ---------------------------------------------------------------- defaults
+# A Blueprint's class default object holds the values its instances spawn with, e.g. a grenade's damage. A listed float property is set there.
+# One the class default object doesn't set is inherited, so it is copied in from the nearest Blueprint parent's class default object that sets it, which also confirms its name and type.
+$defaults = Read-EditList 'defaults'
+$entries = @($defaults.PSObject.Properties)
+$assets = @(Read-Assets $entries.Name -Parse)
+for ($n = 0; $n -lt $entries.Count; $n++) {
+	$entry = $entries[$n]
+	$asset = $entry.Name
+	$name = ($asset -split '/')[-1]
+	if ($retarget.PSObject.Properties[$asset] -or $stats.PSObject.Properties[$asset] -or $supported.PSObject.Properties[$asset] -or $loadouts.PSObject.Properties[$asset] -or $loot.PSObject.Properties[$asset] -or $materials.PSObject.Properties[$asset]) { Write-Error "$asset is listed in defaults.json and another stage." }
+
+	$data = $assets[$n]
+	$object = @($data.Exports | Where-Object ObjectName -eq "Default__${name}_C")
+	if ($object.Count -ne 1) { Write-Error "$asset has no class default object." }
+	$object = $object[0]
+
+	foreach ($field in $entry.Value.PSObject.Properties) {
+		$property = @($object.Data | Where-Object Name -eq $field.Name)
+		if (-not $property.Count) {
+			$source = $data
+			$class = $data.Exports[$object.ClassIndex - 1]
+			while (-not $property.Count) {
+				$parent = $source.Imports[-1 - $class.SuperStruct]
+				$package = $source.Imports[-1 - $parent.OuterIndex].ObjectName
+				if (-not $package.StartsWith('/Game/')) { Write-Error "No Blueprint parent of $asset sets $($field.Name)." }
+				$source = @(Read-Assets $package -Parse)[0]
+				$property = @(@($source.Exports | Where-Object ObjectName -eq "Default__$($parent.ObjectName)").Data | Where-Object Name -eq $field.Name)
+				$class = @($source.Exports | Where-Object ObjectName -eq $parent.ObjectName)[0]
+			}
+			$property = @($property[0] | ConvertTo-Json -Depth 20 | ConvertFrom-Json)
+			# UAssetAPI writes unversioned properties in schema order, so appending is safe.
+			$object.Data = @($object.Data) + $property
+		}
+		if ($property[0].'$type' -notlike 'UAssetAPI.PropertyTypes.Objects.FloatPropertyData,*') { Write-Error "$asset's $($field.Name) is not a float." }
+
+		$old = $property[0].Value
+		$property[0].Value = [double] $field.Value
+		# An unversioned property flagged zero is left out of the export.
+		$property[0].IsZero = $field.Value -eq 0
+		Write-Host "  ${name}: $($field.Name) $old -> $($field.Value)"
 	}
 
 	Save-Asset $data (Join-Path $StageDir "$(Get-AssetPath $asset).uasset") -Parse

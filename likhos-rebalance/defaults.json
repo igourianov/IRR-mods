@@ -1,0 +1,6 @@
+{
+	"/Game/Blueprints/InventorySystem/Items/Grenades/F-1_Hand_Grenade/BP_F-1_Hand_Grenade_Explosive": {
+		"ExplosionDamage": 100,
+		"ShrapnelDamage": 200
+	}
+}

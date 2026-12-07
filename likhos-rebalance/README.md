@@ -15,6 +15,10 @@ Rebalances weapons and attachments and fixes classification for several guns.
 * Rechambered Rattler from 5.56 to 300 BLK.
 * Increased bleed chance on 7.62 HP ammo from 10 to 40%.
 
+## Grenades
+
+* Fixed F-1 missing explosion and shrapnel overrides. It now deals the same damage as M67 and RGO.
+
 ## Recoil and ergonomics
 
 Each attachment type and weapon group has its own role instead of one do-all pick.
@@ -60,6 +64,7 @@ The mod replaces these game files:
 
 - The Rattler's item definition and preset (`ID_Sig_Sauer_MCX_Rattler`, `DA_Sig_Sauer_MCX_Rattler`)
 - The item definition of the 7.62x39 HP round (`ID_762x39_HP`)
+- The F-1 grenade's explosive (`BP_F-1_Hand_Grenade_Explosive`)
 - The item definitions (`ID_*` under `Items/Attachments`) of:
   - Every muzzle device except the AUG RAT Worx adapter, the M14 National Match brake and the AS VAL and VSS integral suppressors
   - Buffer tubes, AR, MCX, AK and FAL stocks, the SKS SAGE and M14 Troy SASS chassis and the QBZ-97 cheek rest
