@@ -8,6 +8,7 @@
 	A pak build also needs the game's usmap, which UE4SS generates in game into its own folder.
 	The game data the build reads is cached in cache\, stamped with the game's Steam build ID and the usmap and UAssetGUI it was made with. A different stamp empties the cache. A new build ID first needs a usmap generated after the update, or the build stops.
 	The mod's files are staged into stage\<mod>, which stays until that mod's next build, packed by repak into dist\<pak> and copied into Content\Paks\~mods. Returns the installed pak's path.
+	A mod whose build stages a tag file also gets a coop pak in dist\coop\<pak>, packed from the same stage without the tag file. The game matches players in public co-op by a hash of the tag list, so only a pak that registers no tags can play there with players who don't run the mod. -Coop installs the coop pak instead of the standard one.
 	Each stage below runs only when the mod folder has its edit list, so a mod stages only the edits it lists.
 	Moves every weapon listed in reclass.json to its new class, checked against the game's own DefaultGameplayTags.ini.
 	A weapon's class is the parent of its item tag (Inventory.Items.Weapons.<Class>.<Name>), so a move renames the tag.
@@ -33,7 +34,9 @@ param(
 	# The game's module folder under GameDir, e.g. Test_C.
 	[Parameter(Mandatory)] [string] $Module,
 	# The UE4SS folder, where UE4SS writes the usmap.
-	[Parameter(Mandatory)] [string] $Ue4ssDir
+	[Parameter(Mandatory)] [string] $Ue4ssDir,
+	# Install the coop pak, when the mod has one.
+	[switch] $Coop
 )
 
 $ErrorActionPreference = 'Stop'
@@ -218,10 +221,10 @@ foreach ($entry in $reclass.PSObject.Properties) {
 	Write-Host "  $($entry.Name) -> $class.$newName"
 }
 
+$tagFile = Join-Path $StageDir "Test_C/Config/Tags/$(Split-Path $ModDir -Leaf).ini"
 if ($tagList.Count) {
-	$staged = Join-Path $StageDir "Test_C/Config/Tags/$(Split-Path $ModDir -Leaf).ini"
-	New-Item -ItemType Directory -Force (Split-Path $staged) | Out-Null
-	[System.IO.File]::WriteAllText($staged, ((@('[/Script/GameplayTags.GameplayTagsList]') + $tagList + $tagRedirects) -join $eol) + $eol, [System.Text.UTF8Encoding]::new($false))
+	New-Item -ItemType Directory -Force (Split-Path $tagFile) | Out-Null
+	[System.IO.File]::WriteAllText($tagFile, ((@('[/Script/GameplayTags.GameplayTagsList]') + $tagList + $tagRedirects) -join $eol) + $eol, [System.Text.UTF8Encoding]::new($false))
 }
 
 # ---------------------------------------------------------------- assets
@@ -993,13 +996,29 @@ Save-QueuedAssets
 Remove-Item $work -Recurse -Force
 
 # ---------------------------------------------------------------- pack
-$distDir = New-Item -ItemType Directory -Force (Join-Path $root 'dist')
+function New-Pak {
+	param([string] $Path)
+	New-Item -ItemType Directory -Force (Split-Path $Path) | Out-Null
+	# repak writes each entry's data as its thread finishes, so with more than one rayon thread the same stage packs to different bytes. Restored after, so the limit reaches no other tool.
+	$threads = $env:RAYON_NUM_THREADS
+	$env:RAYON_NUM_THREADS = 1
+	try { & $Repak pack -q --version $pakVersion --mount-point '../../../' $StageDir $Path } finally { $env:RAYON_NUM_THREADS = $threads }
+	if ($LASTEXITCODE) { Write-Error "repak failed to pack $Path from $StageDir." }
+}
+
+$distDir = Join-Path $root 'dist'
 $pakPath = Join-Path $distDir $PakName
-# repak writes each entry's data as its thread finishes, so with more than one rayon thread the same stage packs to different bytes. Restored after, so the limit reaches no other tool.
-$threads = $env:RAYON_NUM_THREADS
-$env:RAYON_NUM_THREADS = 1
-try { & $Repak pack -q --version $pakVersion --mount-point '../../../' $StageDir $pakPath } finally { $env:RAYON_NUM_THREADS = $threads }
-if ($LASTEXITCODE) { Write-Error "repak failed to pack $pakPath from $StageDir." }
+New-Pak $pakPath
+
+# The tag file is all that reclass stages, so the stage without it is the coop pak. It is moved aside rather than copied out, so the stage left for inspection is the standard pak's.
+if (Test-Path $tagFile) {
+	$coopPath = Join-Path $distDir "coop\$PakName"
+	$aside = Join-Path $root "stage\$(Split-Path $tagFile -Leaf)"
+	Move-Item $tagFile $aside -Force
+	try { New-Pak $coopPath } finally { Move-Item $aside $tagFile -Force }
+	Write-Host "  coop pak -> $coopPath"
+	if ($Coop) { $pakPath = $coopPath }
+}
 
 $pakDest = New-Item -ItemType Directory -Force (Join-Path $PaksDir '~mods')
 Copy-Item $pakPath $pakDest -Force

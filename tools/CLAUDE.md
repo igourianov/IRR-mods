@@ -6,6 +6,7 @@
 - Bumps the patch number in `mod.txt` when the mod folder has uncommitted changes. For a Lua mod, a change in `lib\` also counts. A pak mod counts only its own folder, so a `tools\pak\` change bumps no mod. The bumped `mod.txt` keeps the folder dirty, so every build bumps again until committed.
 - Lua mod: copies the mod folder to `ue4ss\Mods\<mod>` and `lib\*.lua` into its `Scripts\lib\`. Fails if the mod has its own `Scripts\lib\`.
 - Pak mod (`pak=` in `mod.txt`): hands the mod to `pak\pak.ps1` after the version bump.
+- `-Coop` installs a pak mod's coop pak instead of its standard pak, for a mod that has one.
 
 ## pak/pak.ps1
 
@@ -15,14 +16,16 @@ Called only by `build.ps1`, once per pak mod. It builds and installs that mod.
 - Needs the usmap in the UE4SS folder, generated in game with the UE4SS mappings dump key after every game patch. Copies it into UAssetGUI's mappings folder, one copy per processor.
 - Caches the game data it reads in `cache\`, stamped with the Steam build ID, the usmap and UAssetGUI. A different stamp empties the cache. After a game update the build stops until the usmap is regenerated.
 - Stages the files from the mod's edit lists into `stage\<mod>`, kept until that mod's next build. Packs them into `dist\<pak>` and copies that into `Content\Paks\~mods`.
+- A mod whose build stages a tag file (`reclass.json`) also gets a coop pak in `dist\coop\<pak>`, packed from the same stage without the tag file. The game matches players in public co-op by a hash of the gameplay tag list, so only a pak that registers no tags can join or host public games with players who don't run the mod. Installed instead of the standard pak with `build.ps1 -Coop`.
 
 ## publish/publish.ps1
 
 - Leaves `config_local.lua` out of the zip.
 - Mod name is required unless `tools\publish\publish.config.json` lists only one mod.
 - Needs `tools\publish\publish.config.json` (`mod_id`, `file_id` per mod) and the API key in `tools\publish\nexus-api.key` (gitignored) or `-ApiKey`.
-- Refuses a version equal to or older than the live Nexus version unless `-Force`.
-- Posts the `CHANGELOG.md` sections newer than the live version, up to the published one, as the Nexus changelog. Every heading must be a bare version (`# 1.2.38`).
+- A pak mod's entry may hold `coop_file_id`, a second file on the same mod page. The publish then also uploads the coop pak from `dist\coop\` as `dist\<mod>-coop.zip` to that file under the same version, after the standard file. Only the standard file is the primary mod manager download.
+- Skips a file whose live Nexus version equals the published one, so a rerun after a failed upload publishes only the file still behind. Refuses when every file is skipped or any live version is newer, unless `-Force`.
+- Posts the `CHANGELOG.md` sections newer than the standard file's live version, up to the published one, as the Nexus changelog, once, with the standard file. Every heading must be a bare version (`# 1.2.38`).
 - Other switches: `-Category main|optional|miscellaneous`, `-NoArchive` (keep the previous file version unarchived), `-NoBumpModVersion` (do not update the mod page version).
 
 ### Wiring in a new Nexus mod
@@ -35,6 +38,8 @@ When the user gives a Nexus mod page URL for a mod that is not in `publish.confi
 4. Add `"<mod folder>": { "mod_id": <page id>, "file_id": <id from step 3> }` to `tools\publish\publish.config.json`.
 5. Publish only when asked to. Run `build.ps1 <mod>`, then `publish.ps1 <mod> -DryRun`, then `publish.ps1 <mod>`. The `CHANGELOG.md` heading must equal the `mod.txt` version.
 6. After the first upload, check `status` in the v3 mod response. Report it to the user instead of assuming the page went public.
+
+A coop file for a mod already in `publish.config.json` is wired the same way: the user uploads a placeholder file on the mod's page, steps 2 and 3 list the page's files, and the new file's id goes into the entry as `coop_file_id`.
 
 ## gunsmith/gunsmith.ps1
 

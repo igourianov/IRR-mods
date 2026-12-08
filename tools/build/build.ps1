@@ -5,17 +5,19 @@
 .DESCRIPTION
 	A build bumps the patch segment of the mod's version in mod.txt when the mod folder has uncommitted changes.
 	A Lua mod gets the shared modules in lib\ copied into its Scripts\lib folder, and a change to lib\ counts as a change to every Lua mod. A pak mod counts only its own folder, since a version stands for a change to the mod's own edits.
-	A mod whose mod.txt names a pak is a pak mod. tools\pak\pak.ps1 builds and installs it, after the version bump.
+	A mod whose mod.txt names a pak is a pak mod. tools\pak\pak.ps1 builds and installs it, after the version bump. A pak mod that registers gameplay tags gets a coop pak too, from the same build. -Coop installs that one instead of the standard pak.
 	Packaging and release live in publish.ps1.
 
 .EXAMPLE
 	.\tools\build\build.ps1                             # deploy all mods
 	.\tools\build\build.ps1 likhos-point-and-shoot      # deploy one mod
+	.\tools\build\build.ps1 likhos-rebalance -Coop      # install the coop pak
 #>
 [CmdletBinding()]
 param(
 	[Parameter(Position = 0)]
-	[string[]] $Mods
+	[string[]] $Mods,
+	[switch] $Coop
 )
 
 $ErrorActionPreference = 'Stop'
@@ -94,7 +96,7 @@ foreach ($m in $Mods) {
 	$label = if ($version) { "$m v$version" } else { $m }
 
 	if ($pakMatch.Success) {
-		$installed = & (Join-Path $root 'tools\pak\pak.ps1') -ModDir $src -PakName $pakMatch.Groups[1].Value -GameDir $gameDir -Module $cfg.game.module -Ue4ssDir (Split-Path $modsDir)
+		$installed = & (Join-Path $root 'tools\pak\pak.ps1') -ModDir $src -PakName $pakMatch.Groups[1].Value -GameDir $gameDir -Module $cfg.game.module -Ue4ssDir (Split-Path $modsDir) -Coop:$Coop
 		Write-Host "packed   $label  -> $installed" -ForegroundColor Green
 	} else {
 		if (Test-Path (Join-Path $src 'Scripts\lib')) { Write-Error "${m}: Scripts has its own lib folder, which the copy from lib would overwrite." }
