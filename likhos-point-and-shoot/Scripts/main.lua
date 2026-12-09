@@ -84,6 +84,7 @@ local function init()
 	if config.objective_marker then require("world.objective_marker").install() end
 	if config.whole_uses then require("inventory.tile_counts").install() end
 	if config.quick_sell then require("inventory.quick_sell").install() end
+	if config.hide_sell_menu then require("inventory.quick_sell").hide_menu() end
 	if config.quick_slot_refill then require("inventory.quick_slots").install() end
 	require("inventory.container_refresh").install()
 	if config.clock_24h then require("hud.clock").install() end

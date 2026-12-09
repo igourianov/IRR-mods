@@ -31,18 +31,12 @@ function M.new(name, fallback)
 		return function(...) group.try(fn, ...) end
 	end
 
-	--- Hook fn_path with guarded pre and optional post callbacks.
-	--- class_path names the Blueprint class that owns the function, and the hook waits for it to load. Nil for a native class, which is loaded before any mod runs.
-	function group.install(fn_path, class_path, pre, post)
+	-- callbacks are passed to RegisterHook as they are, already wrapped.
+	local function install(fn_path, class_path, callbacks)
 		if hooked[fn_path] then return end
 
 		local function register()
-			local ok, err
-			if post then
-				ok, err = pcall(RegisterHook, fn_path, group.guard(pre), group.guard(post))
-			else
-				ok, err = pcall(RegisterHook, fn_path, group.guard(pre))
-			end
+			local ok, err = pcall(RegisterHook, fn_path, table.unpack(callbacks))
 			if not ok then return false, err end
 			hooked[fn_path] = true
 			log.info("%s: hooked %s", name, fn_path)
@@ -68,6 +62,18 @@ function M.new(name, fallback)
 		NotifyOnNewObject(class_path, function()
 			return hooked[fn_path] or try()
 		end)
+	end
+
+	--- Hook fn_path with guarded pre and optional post callbacks. Their return values are discarded.
+	--- class_path names the Blueprint class that owns the function, and the hook waits for it to load. Nil for a native class, which is loaded before any mod runs.
+	function group.install(fn_path, class_path, pre, post)
+		install(fn_path, class_path, post and { group.guard(pre), group.guard(post) } or { group.guard(pre) })
+	end
+
+	--- Hook fn_path with one guarded callback whose non-nil return value overrides the function's return value.
+	--- On a Blueprint function it runs after the body. A failure returns nothing, which leaves the function's own value.
+	function group.install_override(fn_path, class_path, fn)
+		install(fn_path, class_path, { function(...) return group.try(fn, ...) end })
 	end
 
 	return group

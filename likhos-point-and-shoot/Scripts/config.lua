@@ -55,6 +55,8 @@ return {
 
 	-- Shift+Click sells an item in the hideout
 	quick_sell = true,
+	-- Sell leaves the item context menu, where it sits next to Repair. With quick_sell on, Shift+Click still sells
+	hide_sell_menu = false,
 
 	-- An emptied quick slot rebinds to another item of the same type, partly used first. A single use item's slot shows how many the inventory holds. Click a quick slot in the inventory to clear it
 	quick_slot_refill = true,
