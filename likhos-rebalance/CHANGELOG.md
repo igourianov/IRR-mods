@@ -1,3 +1,7 @@
+# 1.5.64
+* adjusted bounciness and friction on all grenades
+* smoke and gas grenades last 60 seconds instead of 20 and reach full volume much faster
+
 # 1.4.55
 * fixed F-1 grenade dealing very low damage
 

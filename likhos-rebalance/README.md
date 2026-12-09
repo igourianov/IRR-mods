@@ -20,6 +20,8 @@ Not included in the public co-op version of this mod.
 ## Grenades
 
 * Fixed F-1 missing explosion and shrapnel overrides. It now deals the same damage as M67 and RGO.
+* Fixed grenades physics to behave like heavy, dense objects. Now they bounce much less, and slide somewhat better.
+* Smoke and gas grenades last 60 seconds instead of 20 and build up faster. Now they're actually useful for area denial.
 
 ## Recoil and ergonomics
 
@@ -76,6 +78,8 @@ The mod replaces these game files:
 - The Rattler's item definition and preset (`ID_Sig_Sauer_MCX_Rattler`, `DA_Sig_Sauer_MCX_Rattler`)
 - The item definition of the 7.62x39 HP round (`ID_762x39_HP`)
 - The F-1 grenade's explosive (`BP_F-1_Hand_Grenade_Explosive`)
+- The three grenade master Blueprints (`BP_MasterExplosive_InstantDamage`, `BP_MasterExplosive_AreaEffect`, `BP_MasterExplosive_Flash_Bang`)
+- The smoke and gas grenades' explosives (`BP_RGD_Smoke_Grenade_Explosive`, `BP_RGR_Gas_Grenade_Explosive`)
 - The item definitions (`ID_*` under `Items/Attachments`) of:
   - Every muzzle device except the AUG RAT Worx adapter, the M14 National Match brake and the AS VAL and VSS integral suppressors
   - Buffer tubes, AR, MCX, AK and FAL stocks, the SKS SAGE and M14 Troy SASS chassis and the QBZ-97 cheek rest

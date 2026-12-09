@@ -2,5 +2,32 @@
 	"/Game/Blueprints/InventorySystem/Items/Grenades/F-1_Hand_Grenade/BP_F-1_Hand_Grenade_Explosive": {
 		"ExplosionDamage": 100,
 		"ShrapnelDamage": 200
+	},
+	"/Game/Blueprints/InventorySystem/Templates/Master/Grenade/BP_MasterExplosive_InstantDamage": {
+		"BaseBounciness": 0.1,
+		"BaseFriction": 0.2,
+		"ProjectileMovement.MinFrictionFraction": 0.1
+	},
+	"/Game/Blueprints/InventorySystem/Templates/Master/Grenade/BP_MasterExplosive_AreaEffect": {
+		"BaseBounciness": 0.1,
+		"BaseFriction": 0.2,
+		"ProjectileMovement.MinFrictionFraction": 0.1
+	},
+	"/Game/Blueprints/InventorySystem/Templates/Master/Grenade/BP_MasterExplosive_Flash_Bang": {
+		"BaseBounciness": 0.1,
+		"BaseFriction": 0.2,
+		"ProjectileMovement.MinFrictionFraction": 0.1
+	},
+	"/Game/Blueprints/InventorySystem/Items/Grenades/RGD_Smoke_Grenade/BP_RGD_Smoke_Grenade_Explosive": {
+		"AreaEffectDuration": 60,
+		"LifetimeScaleCurve.EditorCurveData.Keys.1.Time": 0.08,
+		"LifetimeScaleCurve.EditorCurveData.Keys.1.ArriveTangent": 23,
+		"LifetimeScaleCurve.EditorCurveData.Keys.1.LeaveTangent": 23
+	},
+	"/Game/Blueprints/InventorySystem/Items/Grenades/RGR_Gas_Grenade/BP_RGR_Gas_Grenade_Explosive": {
+		"AreaEffectDuration": 60,
+		"LifetimeScaleCurve.EditorCurveData.Keys.1.Time": 0.08,
+		"LifetimeScaleCurve.EditorCurveData.Keys.1.ArriveTangent": 23,
+		"LifetimeScaleCurve.EditorCurveData.Keys.1.LeaveTangent": 23
 	}
 }

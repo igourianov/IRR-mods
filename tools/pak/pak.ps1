@@ -21,7 +21,7 @@
 	Then it extracts every NPC loadout preset listed in loadouts.json and sets the weapons it picks from, each with its weight.
 	Then it extracts every loot container preset listed in loot.json and sets its loot generation settings, e.g. how many ammo stacks an ammo box holds.
 	Then it extracts every material instance listed in materials.json and sets scalar parameters it overrides, e.g. a scope's chromatic aberration amount.
-	Last, it extracts every Blueprint listed in defaults.json and sets float properties on its class default object, e.g. a grenade's damage.
+	Last, it extracts every Blueprint listed in defaults.json and sets values on its class default object, e.g. a grenade's damage, or on one of its default subobjects, e.g. a grenade's ProjectileMovement. A key is a dotted path that can reach into structs and arrays, e.g. a curve key's time. A float property only native code sets is created, vouched for by the usmap alone.
 	Every read of game data goes through the cache: the tag ini as extracted and each asset as UAssetGUI's JSON, stored only once its unedited round trip reproduces the game's bytes. A cached read runs neither repak nor UAssetGUI. Each edited asset UAssetGUI writes is kept there too, by the hash of its JSON, so an edit that gives the same JSON as before is copied into the staged tree instead of rebuilt.
 #>
 [CmdletBinding()]
@@ -284,7 +284,7 @@ function Save-QueuedAssets {
 	Invoke-UAssetGUI $writes
 	foreach ($write in $writes) {
 		# UAssetGUI exits 0 without writing anything when the JSON names an FName that isn't in the name map.
-		if (-not (Test-Path $write.Path)) { Write-Error "UAssetGUI wrote no $($write.Path). A name the edit uses may be missing from the name map." }
+		if (-not (Test-Path $write.Path)) { Write-Error "UAssetGUI wrote no $($write.Path). A name the edit uses may be missing from the name map, or a property it sets from the usmap." }
 		if ($write.Built) {
 			New-Item -ItemType Directory -Force (Split-Path $write.Built) | Out-Null
 			# Copied under a temporary name and renamed, so an interrupted copy leaves no truncated entry.
@@ -947,11 +947,54 @@ for ($n = 0; $n -lt $entries.Count; $n++) {
 }
 
 # ---------------------------------------------------------------- defaults
-# A Blueprint's class default object holds the values its instances spawn with, e.g. a grenade's damage. A listed float property is set there.
-# One the class default object doesn't set is inherited, so it is copied in from the nearest Blueprint parent's class default object that sets it, which also confirms its name and type.
+# A Blueprint's class default object holds the values its instances spawn with, e.g. a grenade's damage. A listed value is set there.
+# A key is a dotted path. A first segment naming a default subobject moves to it, e.g. ProjectileMovement.MinFrictionFraction on a grenade's movement component.
+# The next segment is a property. Further segments walk struct members by name and arrays by index down to a float or a field of a native struct, e.g. LifetimeScaleCurve.EditorCurveData.Keys.1.Time.
+# A property the target doesn't set is inherited, so it is copied in from the same target in the nearest Blueprint parent that sets it, which also confirms its name and type.
+# A float no Blueprint parent sets has only a native default, so it is created. The usmap is then all that vouches for it: UAssetGUI writes unversioned properties by its schema and fails on a name it lacks.
 $defaults = Read-EditList 'defaults'
 $entries = @($defaults.PSObject.Properties)
 $assets = @(Read-Assets $entries.Name -Parse)
+
+# The export holding a listed property: the class default object, or its default subobject named by the key's prefix.
+function Find-DefaultsTarget {
+	param($Data, [string] $Cdo, [string] $Subobject)
+	$exports = @($Data.Exports)
+	$index = [array]::IndexOf($exports, @($exports | Where-Object ObjectName -eq $Cdo)[0]) + 1
+	if (-not $index) { return $null }
+	if (-not $Subobject) { return $exports[$index - 1] }
+	@($exports | Where-Object { $_.ObjectName -eq $Subobject -and $_.OuterIndex -eq $index })[0]
+}
+
+# The object and member a path below a property ends at: a float property's Value, or a field of a native struct such as a curve key.
+function Resolve-DefaultsPath {
+	param($Property, [string[]] $Segments, [string] $Key)
+	$node = $Property
+	for ($i = 0; $i -lt $Segments.Count; $i++) {
+		$segment = $Segments[$i]
+		if ($node.'$type' -like 'UAssetAPI.PropertyTypes.Objects.ArrayPropertyData,*') {
+			$items = @($node.Value)
+			if ($segment -notmatch '^\d+$' -or [int] $segment -ge $items.Count) { Write-Error "$Key`: no item $segment in $($node.Name)." }
+			$node = $items[[int] $segment]
+			continue
+		}
+		$value = $node.Value
+		if ($value -is [array]) {
+			$child = @($value | Where-Object Name -eq $segment)[0]
+			if ($child) {
+				$node = $child
+				continue
+			}
+			# A native struct such as a curve key is one typed entry holding its fields as an object.
+			if ($value.Count -eq 1 -and $value[0].Value -is [pscustomobject]) { $value = $value[0].Value }
+		}
+		if ($value -is [pscustomobject] -and $value.PSObject.Properties[$segment] -and $i -eq $Segments.Count - 1) { return @{ Holder = $value; Member = $segment } }
+		Write-Error "$Key`: no $segment in $($node.Name)."
+	}
+	if ($node.'$type' -notlike 'UAssetAPI.PropertyTypes.Objects.FloatPropertyData,*') { Write-Error "$Key is not a float." }
+	@{ Holder = $node; Member = 'Value'; Float = $true }
+}
+
 for ($n = 0; $n -lt $entries.Count; $n++) {
 	$entry = $entries[$n]
 	$asset = $entry.Name
@@ -959,33 +1002,53 @@ for ($n = 0; $n -lt $entries.Count; $n++) {
 	if ($retarget.PSObject.Properties[$asset] -or $stats.PSObject.Properties[$asset] -or $supported.PSObject.Properties[$asset] -or $loadouts.PSObject.Properties[$asset] -or $loot.PSObject.Properties[$asset] -or $materials.PSObject.Properties[$asset]) { Write-Error "$asset is listed in defaults.json and another stage." }
 
 	$data = $assets[$n]
-	$object = @($data.Exports | Where-Object ObjectName -eq "Default__${name}_C")
-	if ($object.Count -ne 1) { Write-Error "$asset has no class default object." }
-	$object = $object[0]
+	$cdo = @($data.Exports | Where-Object ObjectName -eq "Default__${name}_C")
+	if ($cdo.Count -ne 1) { Write-Error "$asset has no class default object." }
 
 	foreach ($field in $entry.Value.PSObject.Properties) {
-		$property = @($object.Data | Where-Object Name -eq $field.Name)
+		$segments = @($field.Name -split '\.')
+		$subobject = ''
+		$object = Find-DefaultsTarget $data "Default__${name}_C" $segments[0]
+		if ($object -and $segments.Count -gt 1) {
+			$subobject = $segments[0]
+			$segments = @($segments | Select-Object -Skip 1)
+		} else {
+			$object = $cdo[0]
+		}
+		$propertyName = $segments[0]
+		$path = @($segments | Select-Object -Skip 1)
+
+		$property = @($object.Data | Where-Object Name -eq $propertyName)
+		$native = $false
 		if (-not $property.Count) {
 			$source = $data
-			$class = $data.Exports[$object.ClassIndex - 1]
+			$class = $data.Exports[$cdo[0].ClassIndex - 1]
 			while (-not $property.Count) {
 				$parent = $source.Imports[-1 - $class.SuperStruct]
 				$package = $source.Imports[-1 - $parent.OuterIndex].ObjectName
-				if (-not $package.StartsWith('/Game/')) { Write-Error "No Blueprint parent of $asset sets $($field.Name)." }
+				if (-not $package.StartsWith('/Game/')) { break }
 				$source = @(Read-Assets $package -Parse)[0]
-				$property = @(@($source.Exports | Where-Object ObjectName -eq "Default__$($parent.ObjectName)").Data | Where-Object Name -eq $field.Name)
+				$parentTarget = Find-DefaultsTarget $source "Default__$($parent.ObjectName)" $subobject
+				$property = @(if ($parentTarget) { @($parentTarget.Data) | Where-Object Name -eq $propertyName })
 				$class = @($source.Exports | Where-Object ObjectName -eq $parent.ObjectName)[0]
 			}
-			$property = @($property[0] | ConvertTo-Json -Depth 20 | ConvertFrom-Json)
+			$native = -not $property.Count
+			if ($native -and $path.Count) { Write-Error "$asset`: no Blueprint parent sets $propertyName, and only a float property can be created." }
+			$property = @(if ($native) {
+				# Unversioned property names come from the usmap schema, not the name map, so the new name needs no name map entry.
+				[pscustomobject]@{ '$type' = 'UAssetAPI.PropertyTypes.Objects.FloatPropertyData, UAssetAPI'; Name = $propertyName; ArrayIndex = 0; PropertyGuid = $null; IsZero = $false; PropertyTagFlags = 'None'; PropertyTypeName = $null; PropertyTagExtensions = 'NoExtension'; Value = 0.0 }
+			} else {
+				$property[0] | ConvertTo-Json -Depth 100 | ConvertFrom-Json
+			})
 			# UAssetAPI writes unversioned properties in schema order, so appending is safe.
 			$object.Data = @($object.Data) + $property
 		}
-		if ($property[0].'$type' -notlike 'UAssetAPI.PropertyTypes.Objects.FloatPropertyData,*') { Write-Error "$asset's $($field.Name) is not a float." }
 
-		$old = $property[0].Value
-		$property[0].Value = [double] $field.Value
+		$target = Resolve-DefaultsPath $property[0] $path "$asset $($field.Name)"
+		$old = if ($native) { 'native default' } else { $target.Holder.($target.Member) }
+		$target.Holder.($target.Member) = [double] $field.Value
 		# An unversioned property flagged zero is left out of the export.
-		$property[0].IsZero = $field.Value -eq 0
+		if ($target.Float) { $target.Holder.IsZero = $field.Value -eq 0 }
 		Write-Host "  ${name}: $($field.Name) $old -> $($field.Value)"
 	}
 
