@@ -24,6 +24,7 @@ Called only by `build.ps1`, once per pak mod. It builds and installs that mod.
 - Mod name is required unless `tools\publish\publish.config.json` lists only one mod.
 - Needs `tools\publish\publish.config.json` (`mod_id`, `file_id` per mod) and the API key in `tools\publish\nexus-api.key` (gitignored) or `-ApiKey`.
 - A pak mod's entry may hold `coop_file_id`, a second file on the same mod page. The publish then also uploads the coop pak from `dist\coop\` as `dist\<mod>-coop.zip` to that file under the same version, after the standard file. Only the standard file is the primary mod manager download.
+- Sends each new file version a description: `description` or `coop_description` from the mod's entry, else the live version's. Nexus keeps a description per version and has no endpoint to edit one after upload.
 - Skips a file whose live Nexus version equals the published one, so a rerun after a failed upload publishes only the file still behind. Refuses when every file is skipped or any live version is newer, unless `-Force`.
 - Posts the `CHANGELOG.md` sections newer than the standard file's live version, up to the published one, as the Nexus changelog, once, with the standard file. Every heading must be a bare version (`# 1.2.38`).
 - Other switches: `-Category main|optional|miscellaneous`, `-NoArchive` (keep the previous file version unarchived), `-NoBumpModVersion` (do not update the mod page version).

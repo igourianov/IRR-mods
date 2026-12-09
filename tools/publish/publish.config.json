@@ -6,7 +6,13 @@
 		"likhos-breach": { "mod_id": 446, "file_id": 8547000 },
 		"likhos-point-and-shoot": { "mod_id": 268, "file_id": 7995453 },
 		"likhos-rearmed": { "mod_id": 273, "file_id": 8016966 },
-		"likhos-rebalance": { "mod_id": 431, "file_id": 8530557, "coop_file_id": 8551353 },
+		"likhos-rebalance": {
+			"mod_id": 431,
+			"file_id": 8530557,
+			"coop_file_id": 8551353,
+			"description": "Standard version with classification changes included.",
+			"coop_description": "Public co-op version without classification changes."
+		},
 		"likhos-refill": { "mod_id": 439, "file_id": 8541717 },
 		"likhos-tacmed": { "mod_id": 440, "file_id": 8542140 }
 	}

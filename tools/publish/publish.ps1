@@ -129,7 +129,7 @@ function Get-LiveVersion {
 	$live = (Invoke-NexusApi -Method Get -Path "/mod-files/$FileId/versions").versions |
 		Where-Object { $_.category -notin @('archived', 'old_version', 'removed') } |
 		Select-Object -First 1
-	return $live.version
+	return $live
 }
 
 # False when the file already has the version.
@@ -232,10 +232,10 @@ New-Item -ItemType Directory -Force $distDir | Out-Null
 $pakMatch = [regex]::Match($modText,'(?m)^\s*pak\s*=\s*"([^"]+)"')
 
 # The standard file comes first: it carries the changelog and is the primary mod manager download.
-$files = @(@{ Id = $fileId; Name = "$Mod.zip"; PakDir = $distDir; Standard = $true })
+$files = @(@{ Id = $fileId; Name = "$Mod.zip"; PakDir = $distDir; Standard = $true; Description = $settings.description })
 if ($settings.coop_file_id) {
 	if (-not $pakMatch.Success) { Write-Error "$Mod has coop_file_id in publish.config.json but is not a pak mod." }
-	$files += @{ Id = $settings.coop_file_id; Name = "$Mod-coop.zip"; PakDir = Join-Path $distDir 'coop'; Standard = $false }
+	$files += @{ Id = $settings.coop_file_id; Name = "$Mod-coop.zip"; PakDir = Join-Path $distDir 'coop'; Standard = $false; Description = $settings.coop_description }
 }
 
 if ($pakMatch.Success) {
@@ -270,7 +270,10 @@ $bumpModVersion = if ($NoBumpModVersion) { $false } elseif ($null -ne $settings.
 
 $script:apiKey = Get-ApiKey
 foreach ($file in $files) {
-	$file.Live = Get-LiveVersion -FileId $file.Id
+	$live = Get-LiveVersion -FileId $file.Id
+	$file.Live = $live.version
+	# A description belongs to one version and no endpoint edits it afterwards, so each new version is sent one: the configured text, else the live version's.
+	if (-not $file.Description) { $file.Description = $live.description }
 	$file.Publish = $Force -or (Test-NewerVersion -FileId $file.Id -Live $file.Live -Version $version)
 }
 if (-not @($files | Where-Object { $_.Publish }).Count) { Write-Error "$version is already published on every mod file of $Mod. Build a new version or pass -Force." }
@@ -290,6 +293,7 @@ foreach ($file in $files) {
 	$versionRequest = @{
 		upload_id                    = $null
 		name                         = $file.Name
+		description                  = $file.Description
 		version                      = $version
 		file_category                = $fileCategory
 		archive_existing_file        = (-not $NoArchive)
