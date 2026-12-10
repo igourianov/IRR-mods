@@ -1,6 +1,6 @@
 -- actions/consumables.lua : the Combat Heal and Adrenaline/Food keys.
 -- A Combat Heal tap takes the fastest painkiller carried, a hold treats a condition or starts an IV (docs/solutions/medical-rework.md).
--- An Adrenaline/Food tap shares Combat Heal's item search with a single stamina step (docs/solutions/adrenaline-bind.md). Its hold uses the first usable food or drink (docs/solutions/eat-food-bind.md).
+-- An Adrenaline/Food tap shares Combat Heal's item search with a single stamina step (docs/solutions/adrenaline-bind.md). Its hold uses a usable food or drink, ranked by heal (docs/solutions/eat-food-bind.md).
 --
 -- Combat Heal tap: one painkiller step, whatever the health or an active dose. A new dose refreshes the temporary health pool, so wasting one is the player's choice.
 -- Hold steps in order: heavy bleed, bleed, fracture, IV.
@@ -24,6 +24,8 @@ local USE_TIME_TAG  = "Inventory.Stats.Usage Time"
 -- ItemIdentifier tag prefixes of food and drink, outside MEDICAL.
 local PROVISIONS    = { "Inventory.Items.Provisions.Food.", "Inventory.Items.Provisions.Drinks." }
 local FOOD_CONTEXT  = "U_UseInventoryItem_C"
+-- ItemStats config class of a provision's heal over time (docs/modding-findings.md).
+local FOOD_HEAL     = "U_HealOverTime_C"
 
 --- Action stat tag -> the treatment it gives. Heals over time (IVs) serve a hold only.
 local TREATMENTS = {
@@ -208,25 +210,51 @@ local function hold()
 	run("CombatHealHold", steps, collect(comp), pawn)
 end
 
---- Use the first usable food or drink item. Game thread.
+--- The total health a provision restores over time, negative for alcohol, 0 with no heal stat.
+local function food_heal(definition)
+	local stats = definition.ItemStats
+	for i = 1, #stats do
+		local stat_config = stats[i].StatItemConfig
+		if util.valid(stat_config) and util.class_name(stat_config) == FOOD_HEAL then
+			local effect = stat_config.StatEffect
+			return util.valid(effect) and effect.Amount or 0
+		end
+	end
+	return 0
+end
+
+--- Use a usable food or drink item: the biggest heal with health missing, the smallest at full health. Game thread.
 local function eat()
 	local pawn, comp = resolve("AdrenalineFoodHold")
 	if not pawn then return end
 
+	local health_comp = pawn:GetHealthComponent()
+	local health = util.valid(health_comp) and health_comp.Health or nil
+	local sign = util.valid(health) and health:GetCurrentMaxValue() > health:GetBaseValue() and -1 or 1
+	local best, best_context, best_heal, best_key = nil, nil, nil, nil
+	-- In grid order: a tie goes to the first item.
 	for item in inventory.usable(comp, PROVISIONS) do
 		local definition = item.ItemDefinition
-		local contexts = definition.ItemContexts
-		for i = 1, #contexts do
-			local context = contexts[i]
-			-- No item widget: the bind has none, unlike the context menu.
-			if util.valid(context) and util.class_name(context) == FOOD_CONTEXT and context:IsValidContext(pawn, nil, item) then
-				log.debug("AdrenalineFoodHold: using %s", definition:GetFullName())
-				context:Execute(pawn, nil, item)
-				return
+		local heal = food_heal(definition)
+		local key = sign * heal
+		if not best_key or key < best_key then
+			local contexts = definition.ItemContexts
+			for i = 1, #contexts do
+				local context = contexts[i]
+				-- No item widget: the bind has none, unlike the context menu.
+				if util.valid(context) and util.class_name(context) == FOOD_CONTEXT and context:IsValidContext(pawn, nil, item) then
+					best, best_context, best_heal, best_key = item, context, heal, key
+					break
+				end
 			end
 		end
 	end
-	log.debug("AdrenalineFoodHold: no usable food or drink")
+	if not best then
+		log.debug("AdrenalineFoodHold: no usable food or drink")
+		return
+	end
+	log.debug("AdrenalineFoodHold: using %s (heal %g)", best.ItemDefinition:GetFullName(), best_heal)
+	best_context:Execute(pawn, nil, best)
 end
 
 --- Define the Combat Heal and Adrenaline/Food actions.
