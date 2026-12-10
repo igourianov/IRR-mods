@@ -81,6 +81,7 @@ Other settings there:
 - `double_tap_ms`: longest gap after a tap for a second press to count as a double tap, in milliseconds. On a key that also takes a double tap, a single tap waits out this window.
 - `restrict_medical_source`: `true` makes Combat Heal and the adrenaline tap use only the medical items in your rig or pockets.
 - `mag_refill_round_ms`: time Refill Magazine takes to load one round, in milliseconds.
+- `restrict_ammo_source`: `true` makes Refill Magazine load only the loose ammo in your rig or pockets.
 - `mag_refill_ammo`: the order Refill Magazine loads ammo in when the inventory holds several types of the magazine's caliber. `"best"` loads the highest penetration first, `"worst"` the lowest.
 - `objective_marker_color`: objective ring color as `"#RRGGBB"`.
 - `objective_marker_range`: distance in meters at which an objective marker first shows.

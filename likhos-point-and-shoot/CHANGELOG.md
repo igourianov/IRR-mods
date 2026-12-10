@@ -1,3 +1,6 @@
+# Unreleased
+* added `restrict_ammo_source` in config.lua to make Refill Magazine take ammo only from the rig and pockets
+
 # 2.14.369
 * added `hide_sell_menu` in config.lua to take Sell out of the item context menu
 

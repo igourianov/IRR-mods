@@ -48,6 +48,10 @@ return {
 
 	-- Refill Magazine: milliseconds to load one round
 	mag_refill_round_ms = 350,
+	-- Refill Magazine: source of loose ammo
+	-- true: pockets and rig only
+	-- false: whole player inventory
+	restrict_ammo_source = false,
 	-- Refill Magazine: which ammo type goes in first when the magazine's caliber has several in the inventory
 	-- "best": the highest penetration first
 	-- "worst": the lowest first

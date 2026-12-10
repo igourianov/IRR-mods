@@ -1,4 +1,4 @@
--- actions/mag_refill.lua : the Refill Magazine key loads the fullest magazine in the rig or pockets one round at a time from loose ammo anywhere in the inventory (docs/solutions/mag-refill.md).
+-- actions/mag_refill.lua : the Refill Magazine key loads the fullest magazine in the rig or pockets one round at a time from loose ammo anywhere in the inventory, or only in the rig and pockets when config.restrict_ammo_source is set (docs/solutions/mag-refill.md).
 --
 -- Game names come from docs/modding-findings.md (Items, Magazines and ammo).
 -- A press starts a refill and a second press ends it. tick() runs it from main.lua's frame loop, since the bind's own phases run only while the key is down.
@@ -106,9 +106,9 @@ local function penetration(definition)
 	return stat and stat.Value or 0
 end
 
---- Source UIDs for the magazine in use order: loose stacks the magazine takes, of its caliber, by penetration as config says, then smallest stack first.
+--- Source UIDs for the magazine in use order: loose stacks the magazine takes, of its caliber, held in the containers of only when given, by penetration as config says, then smallest stack first.
 ---@return string[]
-local function pick_sources(comp, items, storages, mag_key)
+local function pick_sources(comp, items, storages, mag_key, only)
 	local storage = storages[mag_key]
 	local loaded = storage.ContainerItems
 	local want = #loaded > 0 and caliber(id_of(loaded[1])) or nil
@@ -123,7 +123,7 @@ local function pick_sources(comp, items, storages, mag_key)
 		local holder_id = holder and id_of(holder.item) or ""
 		-- Loose: not held by a magazine's or a weapon's storage. A weapon's storage holds its chambered round.
 		local loose = holder_id:sub(1, #MAG) ~= MAG and holder_id:sub(1, #WEAPON) ~= WEAPON
-		if id:sub(1, #AMMO) == AMMO and loose and item.Count > 0 and (not want or caliber(id) == want)
+		if id:sub(1, #AMMO) == AMMO and loose and (not only or only[entry.holder]) and item.Count > 0 and (not want or caliber(id) == want)
 			and comp:IsContainerSupportingItem(storage, 0, item) then
 			candidates[#candidates + 1] = { key = key, id = id, count = item.Count, rank = sign * penetration(item.ItemDefinition), n = #candidates }
 		end
@@ -149,8 +149,10 @@ end
 ---@return string? uid
 ---@return string[]? sources
 local function pick_mag(comp, items, storages)
+	local rig_and_pockets = inventory.rig_and_pockets(comp)
+	local only = config.restrict_ammo_source and rig_and_pockets or nil
 	local mags = {}
-	for item in inventory.items(comp, true, inventory.rig_and_pockets(comp)) do
+	for item in inventory.items(comp, true, rig_and_pockets) do
 		local key = guid.str(item.ItemUID)
 		if id_of(item):sub(1, #MAG) == MAG then
 			local fill, capacity = fill_of(storages[key])
@@ -162,7 +164,7 @@ local function pick_mag(comp, items, storages)
 		return a.n < b.n
 	end)
 	for _, mag in ipairs(mags) do
-		local sources = pick_sources(comp, items, storages, mag.key)
+		local sources = pick_sources(comp, items, storages, mag.key, only)
 		if #sources > 0 then return mag.key, sources end
 	end
 	return nil
