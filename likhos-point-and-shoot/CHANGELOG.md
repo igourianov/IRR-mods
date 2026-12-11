@@ -1,4 +1,5 @@
 # Unreleased
+* added feature to swap magazines in place instead of dropping them on full rig
 * added `restrict_ammo_source` in config.lua to make Refill Magazine take ammo only from the rig and pockets
 * Adrenaline/Food hold picks the food or drink restoring the most health when health is missing, otherwise the one restoring the least
 

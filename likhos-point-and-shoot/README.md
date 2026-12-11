@@ -6,6 +6,7 @@ Tactical shortcuts, control tweaks and inventory QoL.
 
 ## Weapon handling
 
+- **Reload on full rig:** swap magazines if they're the same size instead of dropping used mag on the ground.
 - `⌨` **Point Aim (Hold):** goes straight into the point aim pose, bypassing ADS. Works best on a mouse side button.
 - **Tactical device in point aim:** activates the equipped tactical device (contextual to NVG), in both vanilla and modded point aim.
 - `⌨` **Flashlight (Hold/Toggle):** activates the white weapon light, without the radial menu.

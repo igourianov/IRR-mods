@@ -57,6 +57,9 @@ return {
 	-- "worst": the lowest first
 	mag_refill_ammo = "best",
 
+	-- A reload with a full rig puts the old magazine where the new one was instead of dropping it, when it fits there
+	reload_swap = true,
+
 	-- Shift+Click sells an item in the hideout
 	quick_sell = true,
 	-- Sell leaves the item context menu, where it sits next to Repair. With quick_sell on, Shift+Click still sells
