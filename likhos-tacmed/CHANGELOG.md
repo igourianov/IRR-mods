@@ -1,7 +1,7 @@
-# Unreleased
-* IFAK and MFAK: vanilla first aid kits again instead of medical pouches. Empty your pouches and sell them before updating: anything left inside is lost, and a pouch carried over may not work as a kit
+# 1.5.49
 * fixed pork pâté stamina buff (vanilla had none)
 * reworked food/drink healing values
+* reverted IFAK/MFAK changes - they were creating issues in coop
 
 # 1.4.45
 * toned down Adrenaline's drain multiplier (it was giving practically infinite stamina)
