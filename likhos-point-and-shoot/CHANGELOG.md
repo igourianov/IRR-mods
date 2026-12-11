@@ -1,3 +1,6 @@
+# Unreleased
+* removed the TacMed first aid kit migration, since TacMed no longer turns the IFAK and MFAK into pouches
+
 # 2.15.378
 * added feature to swap magazines in place instead of dropping them on full rig
 * added `restrict_ammo_source` in config.lua to make Refill Magazine take ammo only from the rig and pockets

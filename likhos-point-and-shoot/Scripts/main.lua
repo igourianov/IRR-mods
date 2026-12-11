@@ -86,7 +86,6 @@ local function init()
 	if config.quick_sell then require("inventory.quick_sell").install() end
 	if config.hide_sell_menu then require("inventory.quick_sell").hide_menu() end
 	if config.quick_slot_refill then require("inventory.quick_slots").install() end
-	require("inventory.container_refresh").install()
 	if config.reload_swap then require("inventory.reload_swap").install() end
 	if config.clock_24h then require("hud.clock").install() end
 	if config.temp_health_color then require("hud.temp_health").install() end

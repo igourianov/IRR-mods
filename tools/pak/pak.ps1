@@ -17,7 +17,6 @@
 	Then it extracts every cooked asset listed in retarget.json and points its references to one asset at another, e.g. a weapon preset's mag from the 5.56 mag preset to the 300 BLK one.
 	Then it extracts every item definition listed in stats.json and sets its stat values, e.g. the 7.62x39 HP round's damage or the adrenaline injector's stamina recovery, and which stamina a StaminaBoost effect influences, e.g. a food item's arm stamina instead of body stamina, and a HealOverTime effect's total heal and duration, e.g. a food item's. An Ergonomics stat the definition doesn't carry yet is added, e.g. a red dot's. <Stat>From copies a stat with its effect from another item definition, e.g. a StaminaBoost onto pork pâté from canned corn. A definition also listed in retarget.json gets its retarget here, since both stages write the same file.
 	Then it extracts every asset listed in supported.json and sets the tags a slot or supported-items list accepts, e.g. which muzzle devices a 5.56 barrel takes or which rounds a weapon's chamber and mag well take. An asset also listed in stats.json gets them in the stats stage.
-	Then it turns every item definition listed in containers.json into a container item, built from a container item definition used as template, e.g. the IFAK into a medical pouch with a 3 x 2 grid. The item keeps its tag, item class, appearance, footprint, loot chances and weight, and loses everything else, e.g. its use context and its uses stat.
 	Then it extracts every NPC loadout preset listed in loadouts.json and sets the weapons it picks from, each with its weight.
 	Then it extracts every loot container preset listed in loot.json and sets its loot generation settings, e.g. how many ammo stacks an ammo box holds.
 	Then it extracts every material instance listed in materials.json and sets scalar parameters it overrides, e.g. a scope's chromatic aberration amount.
@@ -26,7 +25,7 @@
 #>
 [CmdletBinding()]
 param(
-	# The pak mod's folder, holding any of reclass.json, clone.json, retarget.json, stats.json, supported.json, containers.json, loadouts.json, loot.json, materials.json and defaults.json.
+	# The pak mod's folder, holding any of reclass.json, clone.json, retarget.json, stats.json, supported.json, loadouts.json, loot.json, materials.json and defaults.json.
 	[Parameter(Mandatory)] [string] $ModDir,
 	# The pak's file name, from pak= in mod.txt.
 	[Parameter(Mandatory)] [string] $PakName,
@@ -778,122 +777,6 @@ for ($n = 0; $n -lt $entries.Count; $n++) {
 	if ($retarget.PSObject.Properties[$entries[$n].Name]) { Set-Retarget $assets[$n] $entries[$n].Name $retarget.($entries[$n].Name) }
 	Set-Supported $assets[$n] $entries[$n].Name $entries[$n].Value
 	Save-Asset $assets[$n] (Join-Path $StageDir "$(Get-AssetPath $entries[$n].Name).uasset") -Parse
-}
-
-# ---------------------------------------------------------------- containers
-# Turns an item into a container item, e.g. the IFAK into a medical pouch. The staged asset is a copy of a container item definition (from, e.g. ID_Medical_Case), which already has every export a container needs: its grid, its supported-items instance, its open contexts and its widget. So no export is added or removed.
-# The copy takes the item's identity: package and export name, tag, item class, appearance, footprint, loot chances and weight. Everything else on the item is dropped, e.g. its use context and its uses and treatment stats.
-$containers = Read-EditList 'containers'
-$entries = @($containers.PSObject.Properties)
-foreach ($entry in $entries) {
-	foreach ($list in 'clone', 'retarget', 'stats', 'supported', 'loadouts', 'loot', 'materials', 'defaults') {
-		if ((Read-EditList $list).PSObject.Properties[$entry.Name]) { Write-Error "$($entry.Name) is listed in containers.json and $list.json." }
-	}
-	$unknown = @($entry.Value.PSObject.Properties.Name | Where-Object { $_ -notin 'from', 'size', 'supported', 'description' })
-	if ($unknown.Count) { Write-Error "$($entry.Name) in containers.json has unknown keys: $($unknown -join ', '). Expected from, size, supported and description." }
-	if (@($entry.Value.size).Count -ne 2) { Write-Error "$($entry.Name) in containers.json has no size [width, height]." }
-}
-$originals = @(Read-Assets $entries.Name -Parse)
-$fromList = @($entries | ForEach-Object { $_.Value.from } | Select-Object -Unique)
-$fromAssets = @(Read-Assets $fromList -Parse)
-# Kept as JSON, so each entry edits its own copy of a template it may share.
-$templates = @{}
-for ($i = 0; $i -lt $fromList.Count; $i++) { $templates[$fromList[$i]] = $fromAssets[$i] | ConvertTo-Json -Depth 100 }
-
-# The definition's ItemStats entry whose stat object is a U_Weight_C.
-function Find-Weight {
-	param($Data, $Definition, [string] $Asset)
-	$found = @(@(($Definition.Data | Where-Object Name -eq 'ItemStats').Value) | Where-Object {
-		$config = ($_.Value | Where-Object Name -eq 'StatItemConfig').Value
-		$config -gt 0 -and $Data.Imports[-1 - $Data.Exports[$config - 1].ClassIndex].ObjectName -eq 'U_Weight_C'
-	})
-	if ($found.Count -ne 1) { Write-Error "$Asset has $($found.Count) U_Weight_C stat entries, expected one." }
-	$found[0].Value | Where-Object Name -eq 'Value'
-}
-
-for ($n = 0; $n -lt $entries.Count; $n++) {
-	$entry = $entries[$n]
-	$asset = $entry.Name
-	$spec = $entry.Value
-	$item = $originals[$n]
-	$data = $templates[$spec.from] | ConvertFrom-Json
-	$itemName = ($asset -split '/')[-1]
-	$fromName = ($spec.from -split '/')[-1]
-	$definition = @($data.Exports | Where-Object ObjectName -eq $fromName)
-	$original = @($item.Exports | Where-Object ObjectName -eq $itemName)
-	if ($definition.Count -ne 1) { Write-Error "$($spec.from) has no item definition export." }
-	if ($original.Count -ne 1) { Write-Error "$asset has no item definition export." }
-	$definition = $definition[0]
-	$original = $original[0]
-	$grids = @(($definition.Data | Where-Object Name -eq 'ItemContainers').Value)
-	if ($grids.Count -ne 1 -or $grids[0].Value -le 0) { Write-Error "$($spec.from) has $($grids.Count) grids, expected one of its own." }
-	$grid = $data.Exports[$grids[0].Value - 1]
-
-	# The template's preload imports of its item class's default object (inventory, pickup and mesh components) are renamed to the item class's. The item must import the same ones, or they wouldn't resolve.
-	$classOf = { param($Data, $Definition) $class = ($Definition.Data | Where-Object Name -eq 'ItemClass').Value; if ($class -ge 0) { Write-Error "$($Definition.ObjectName) imports no ItemClass." }; $Data.Imports[-1 - $Data.Imports[-1 - $class].OuterIndex].ObjectName }
-	$itemClass = & $classOf $item $original
-	Set-Retarget $data $asset ([pscustomobject]@{ (& $classOf $data $definition) = $itemClass })
-	$own = [System.Collections.Generic.HashSet[string]]@($item.Imports | ForEach-Object { "$($_.ClassName) $($_.ObjectName)" })
-	foreach ($import in $data.Imports) {
-		$top = $import
-		while ($top.OuterIndex) { $top = $data.Imports[-1 - $top.OuterIndex] }
-		if ($top -ne $import -and $top.ObjectName -eq $itemClass -and -not $own.Contains("$($import.ClassName) $($import.ObjectName)")) { Write-Error "$asset doesn't import $($import.ObjectName) ($($import.ClassName)) from $itemClass, which $($spec.from) imports from its own item class." }
-	}
-
-	$names = @{ $spec.from = $asset; $fromName = $itemName }
-	$data.NameMap = @($data.NameMap | ForEach-Object { if ($names.ContainsKey($_)) { $names[$_] } else { $_ } })
-	$definition.ObjectName = $itemName
-	$data.FolderName = $asset
-
-	# UAssetAPI writes unversioned properties in schema order, so a carried property can be appended.
-	$copy = { param($Object) $Object | ConvertTo-Json -Depth 100 | ConvertFrom-Json }
-	$carried = [System.Collections.Generic.List[object]]::new()
-	foreach ($name in 'ItemIdentifier', 'ItemAppearance', 'ItemRandomParams') {
-		$property = @($original.Data | Where-Object Name -eq $name | ForEach-Object { & $copy $_ })
-		if (-not $property.Count -and $name -ne 'ItemRandomParams') { Write-Error "$asset has no $name." }
-		$definition.Data = @(@($definition.Data | Where-Object Name -ne $name) + $property)
-		$carried.AddRange($property)
-	}
-	# An item without a footprint override is 1 x 1.
-	$properties = @($definition.Data | Where-Object Name -eq 'ItemProperties')
-	if ($properties.Count -ne 1) { Write-Error "$($spec.from) has no ItemProperties." }
-	$dimensions = @(@(($original.Data | Where-Object Name -eq 'ItemProperties').Value) | Where-Object Name -eq 'DefaultDimensions' | ForEach-Object { & $copy $_ })
-	$properties[0].Value = @(@($properties[0].Value | Where-Object Name -ne 'DefaultDimensions') + $dimensions)
-	$carried.AddRange($dimensions)
-
-	$weight = Find-Weight $data $definition $spec.from
-	$itemWeight = Find-Weight $item $original $asset
-	$weight.Value = $itemWeight.Value
-	$weight.IsZero = $itemWeight.IsZero
-
-	# fromjson silently writes nothing when a carried FName, e.g. the tag or the icon path, is missing from the name map.
-	$text = $carried | ConvertTo-Json -Depth 100
-	foreach ($name in $item.NameMap) { if ($data.NameMap -notcontains $name -and $text.Contains("`"$name`"")) { $data.NameMap += $name } }
-
-	if ($spec.description) {
-		$description = @(@(($definition.Data | Where-Object Name -eq 'ItemAppearance').Value) | Where-Object Name -eq 'Description')
-		if ($description.Count -ne 1) { Write-Error "$asset has no Description." }
-		# Culture invariant, as ID_MFAK's own: a localized text would show its translation under the old key.
-		$description[0].Flags = 'CultureInvariant'
-		$description[0].HistoryType = 'None'
-		$description[0].Namespace = $null
-		$description[0].CultureInvariantString = $spec.description
-		$description[0].Value = $null
-	}
-
-	$size = @(($grid.Data | Where-Object Name -eq 'ContainerSize').Value)
-	if ($size.Count -ne 1) { Write-Error "$($spec.from)'s grid has no ContainerSize of its own." }
-	$size[0].Value.X = [double] $spec.size[0]
-	$size[0].Value.Y = [double] $spec.size[1]
-
-	if ($spec.supported) {
-		$refs = @(@(($grid.Data | Where-Object Name -eq 'SupportedItems').Value) | ForEach-Object Value)
-		if ($refs.Count -ne 1 -or $refs[0] -le 0) { Write-Error "$($spec.from)'s grid references $($refs.Count) supported-items objects, expected one of its own." }
-		Set-Supported $data $asset ([pscustomobject]@{ $data.Exports[$refs[0] - 1].ObjectName = $spec.supported })
-	}
-
-	Save-Asset $data (Join-Path $StageDir "$(Get-AssetPath $asset).uasset") -Parse
-	Write-Host "  ${itemName}: container from $fromName, $($spec.size[0]) x $($spec.size[1])"
 }
 
 # ---------------------------------------------------------------- presets

@@ -1,4 +1,5 @@
 # Unreleased
+* IFAK and MFAK: vanilla first aid kits again instead of medical pouches. Empty your pouches and sell them before updating: anything left inside is lost, and a pouch carried over may not work as a kit
 * fixed pork pâté stamina buff (vanilla had none)
 * reworked food/drink healing values
 

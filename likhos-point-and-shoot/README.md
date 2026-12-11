@@ -48,7 +48,6 @@ Tactical shortcuts, control tweaks and inventory QoL.
 
 - **Right click on a keybind:** vanilla binds the right mouse button to it right away. Now *Right Click* clears the keybind to None. The right mouse button can still be bound after a *Click* on the keybind.
 - **Player body volume:** config var to lower your own footsteps volume without lowering enemy footsteps. Enemies hear you as before. Set in `config.lua`, off by default.
-- **TacMed item migration:** vanilla doesn't handle it cleanly when item definition changes to add container. This fix is used by [Likho's TacMed](https://www.nexusmods.com/incursionredriver/mods/440) mod to convert MFAK/IFAK without losing existing items.
 
 
 # Install UE4SS (prerequisite)
