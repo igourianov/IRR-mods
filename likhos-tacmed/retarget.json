@@ -39,6 +39,11 @@
 		"/Game/Blueprints/InventorySystem/Objects/Stats/U_StaminaBoost": "/Game/Blueprints/InventorySystem/Objects/Stats/Food/U_StaminaBoost",
 		"/Game/Blueprints/InventorySystem/Textures/Stats/Medical_Item/StaminaBoost-Icon": "/Game/Blueprints/InventorySystem/Textures/Stamina/Strenght-Icon"
 	},
+	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Canned_PorkPatey/ID_Canned_PorkPatey": {
+		"/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/SGE_Stamina_Influence": "/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/Food/SGE_Stamina_Influence",
+		"/Game/Blueprints/InventorySystem/Objects/Stats/U_StaminaBoost": "/Game/Blueprints/InventorySystem/Objects/Stats/Food/U_StaminaBoost",
+		"/Game/Blueprints/InventorySystem/Textures/Stats/Medical_Item/StaminaBoost-Icon": "/Game/Blueprints/InventorySystem/Textures/Stamina/Strenght-Icon"
+	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Canned_Sardines/ID_Canned_Sardines": {
 		"/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/SGE_Stamina_Influence": "/Game/Blueprints/SimpleGameplayAbilitySystem/Effects/Food/SGE_Stamina_Influence",
 		"/Game/Blueprints/InventorySystem/Objects/Stats/U_StaminaBoost": "/Game/Blueprints/InventorySystem/Objects/Stats/Food/U_StaminaBoost",

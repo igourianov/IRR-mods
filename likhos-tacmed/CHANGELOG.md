@@ -1,3 +1,7 @@
+# Unreleased
+* fixed pork pâté stamina buff (vanilla had none)
+* reworked food/drink healing values
+
 # 1.4.45
 * toned down Adrenaline's drain multiplier (it was giving practically infinite stamina)
 * toned down food's arm stamina buff (same reason as above)

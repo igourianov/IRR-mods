@@ -15,7 +15,7 @@
 	The new tag and a redirect from the old one go into the mod's own tag file, Config/Tags/<mod folder>.ini, which the engine loads beside every other tag file. The engine applies redirects when it loads cooked assets and saves, so every item definition, loadout and preset that names the old tag follows. The old tag stays registered, since a tag file can't remove one.
 	Then stages a renamed copy of every cooked asset listed in clone.json, e.g. a slot class with one of its tags renamed.
 	Then it extracts every cooked asset listed in retarget.json and points its references to one asset at another, e.g. a weapon preset's mag from the 5.56 mag preset to the 300 BLK one.
-	Then it extracts every item definition listed in stats.json and sets its stat values, e.g. the 7.62x39 HP round's damage or the adrenaline injector's stamina recovery, and which stamina a StaminaBoost effect influences, e.g. a food item's arm stamina instead of body stamina, and a HealOverTime effect's total heal and duration, e.g. a food item's. An Ergonomics stat the definition doesn't carry yet is added, e.g. a red dot's. A definition also listed in retarget.json gets its retarget here, since both stages write the same file.
+	Then it extracts every item definition listed in stats.json and sets its stat values, e.g. the 7.62x39 HP round's damage or the adrenaline injector's stamina recovery, and which stamina a StaminaBoost effect influences, e.g. a food item's arm stamina instead of body stamina, and a HealOverTime effect's total heal and duration, e.g. a food item's. An Ergonomics stat the definition doesn't carry yet is added, e.g. a red dot's. <Stat>From copies a stat with its effect from another item definition, e.g. a StaminaBoost onto pork pâté from canned corn. A definition also listed in retarget.json gets its retarget here, since both stages write the same file.
 	Then it extracts every asset listed in supported.json and sets the tags a slot or supported-items list accepts, e.g. which muzzle devices a 5.56 barrel takes or which rounds a weapon's chamber and mag well take. An asset also listed in stats.json gets them in the stats stage.
 	Then it turns every item definition listed in containers.json into a container item, built from a container item definition used as template, e.g. the IFAK into a medical pouch with a 3 x 2 grid. The item keeps its tag, item class, appearance, footprint, loot chances and weight, and loses everything else, e.g. its use context and its uses stat.
 	Then it extracts every NPC loadout preset listed in loadouts.json and sets the weapons it picks from, each with its weight.
@@ -430,15 +430,20 @@ for ($n = 0; $n -lt $entries.Count; $n++) {
 
 # ---------------------------------------------------------------- stats
 # An item definition's ItemStats entry holds the value and references a stat object exported by the same asset. Only the stat object's class tells entries apart, since their order differs between items.
+function Select-StatEntries {
+	param($Data, $Entries, [string] $Name)
+	$class = "U_${Name}_C"
+	@($Entries | Where-Object {
+		$config = ($_.Value | Where-Object Name -eq 'StatItemConfig').Value
+		$config -gt 0 -and $Data.Imports[-1 - $Data.Exports[$config - 1].ClassIndex].ObjectName -eq $class
+	})
+}
+
 function Find-Stat {
 	param([string] $Name, [switch] $Add)
-	$class = "U_${Name}_C"
-	$found = @($items | Where-Object {
-		$config = ($_.Value | Where-Object Name -eq 'StatItemConfig').Value
-		$config -gt 0 -and $data.Imports[-1 - $exports[$config - 1].ClassIndex].ObjectName -eq $class
-	})
+	$found = Select-StatEntries $data $items $Name
 	if ($Add -and -not $found.Count) { return Add-Stat $Name }
-	if ($found.Count -ne 1) { Write-Error "$asset has $($found.Count) $class stat entries, expected one." }
+	if ($found.Count -ne 1) { Write-Error "$asset has $($found.Count) U_${Name}_C stat entries, expected one." }
 	$found[0]
 }
 
@@ -503,6 +508,97 @@ function Add-Stat {
 	$entry
 }
 
+# A stat that carries an effect, e.g. a food item's StaminaBoost, is copied whole from another item definition: its ItemStats entry, its stat object and every export under that, the effect included.
+# The copies keep the source's values, so later edits of the same entry start from them. Each import they reference is matched in the asset's own import table or appended to it.
+function Copy-Stat {
+	param([string] $Name, [string] $From)
+	if ((Select-StatEntries $data $items $Name).Count) { Write-Error "$asset already has a U_${Name}_C stat entry to copy over from $From." }
+	$source = @(Read-Assets $From -Parse)[0]
+	$at = @(for ($i = 0; $i -lt $source.Exports.Count; $i++) { if ($source.Exports[$i].ObjectName -eq ($From -split '/')[-1]) { $i + 1 } })
+	if ($at.Count -ne 1) { Write-Error "$From has no item definition export." }
+	$sourceDefinitionIndex = [int] $at[0]
+	$sourceEntry = @(Select-StatEntries $source @(($source.Exports[$sourceDefinitionIndex - 1].Data | Where-Object Name -eq 'ItemStats').Value) $Name)
+	if ($sourceEntry.Count -ne 1) { Write-Error "$From has $($sourceEntry.Count) U_${Name}_C stat entries, expected one." }
+	$copy = { param($Object) $Object | ConvertTo-Json -Depth 100 | ConvertFrom-Json }
+	# A name with a numeric suffix is stored as its base and a number, e.g. U_StaminaBuff_C_2.
+	$addName = { param($Value) $base = $Value -replace '_(0|[1-9]\d*)$', ''; if ($data.NameMap -notcontains $base) { $data.NameMap += $base } }
+
+	# The stat object and its subobjects, kept in the source's order.
+	# Hashtable keys are typed, and JSON numbers read as Int64, so every index is cast to int.
+	$root = [int] ($sourceEntry[0].Value | Where-Object Name -eq 'StatItemConfig').Value
+	$picked = [System.Collections.Generic.List[int]]@($root)
+	for ($i = 0; $i -lt $picked.Count; $i++) {
+		for ($k = 1; $k -le $source.Exports.Count; $k++) { if ($source.Exports[$k - 1].OuterIndex -eq $picked[$i]) { $picked.Add($k) } }
+	}
+	$picked = @($picked | Sort-Object)
+	$definitionIndex = [int] @(for ($i = 0; $i -lt $exports.Count; $i++) { if ($exports[$i].ObjectName -eq ($asset -split '/')[-1]) { $i + 1 } })[0]
+	$exportMap = @{ $sourceDefinitionIndex = $definitionIndex }
+	for ($i = 0; $i -lt $picked.Count; $i++) { $exportMap[$picked[$i]] = $exports.Count + 1 + $i }
+
+	$importMap = @{}
+	function Get-Import {
+		param([int] $Index)
+		if ($importMap.Contains($Index)) { return $importMap[$Index] }
+		$import = $source.Imports[-1 - $Index]
+		$outer = if ($import.OuterIndex) { Get-Import $import.OuterIndex } else { 0 }
+		$imports = $data.Imports
+		$at = @(for ($i = 0; $i -lt $imports.Count; $i++) { $m = $imports[$i]; if ($m.ObjectName -eq $import.ObjectName -and $m.ClassName -eq $import.ClassName -and $m.ClassPackage -eq $import.ClassPackage -and $m.OuterIndex -eq $outer) { $i } })
+		if ($at.Count) {
+			$result = -1 - $at[0]
+		} else {
+			$new = & $copy $import
+			$new.OuterIndex = $outer
+			$data.Imports = @($data.Imports) + $new
+			$result = -$data.Imports.Count
+			foreach ($value in $new.ObjectName, $new.ClassName, $new.ClassPackage) { & $addName $value }
+		}
+		$importMap[$Index] = $result
+		$result
+	}
+	function Get-Ref {
+		param([int] $Index)
+		if ($Index -lt 0) { return Get-Import $Index }
+		if ($Index -eq 0) { return 0 }
+		if (-not $exportMap.Contains($Index)) { Write-Error "$From's $Name stat references export $Index, which is neither its definition nor under its stat object." }
+		$exportMap[$Index]
+	}
+	function Set-Refs {
+		param($Property)
+		if ($Property.'$type' -like 'UAssetAPI.PropertyTypes.Objects.ObjectPropertyData,*') { $Property.Value = Get-Ref $Property.Value }
+		elseif ($Property.Value -is [array]) { foreach ($inner in $Property.Value) { if ($inner.'$type') { Set-Refs $inner } } }
+	}
+
+	foreach ($index in $picked) {
+		$export = & $copy $source.Exports[$index - 1]
+		foreach ($field in 'ClassIndex', 'TemplateIndex', 'OuterIndex', 'SuperIndex') { $export.$field = Get-Ref $export.$field }
+		foreach ($field in 'SerializationBeforeSerializationDependencies', 'CreateBeforeSerializationDependencies', 'SerializationBeforeCreateDependencies', 'CreateBeforeCreateDependencies') {
+			$export.$field = @($export.$field | ForEach-Object { Get-Ref $_ })
+		}
+		foreach ($property in $export.Data) {
+			Set-Refs $property
+			foreach ($value in Get-NameValues $property) { & $addName $value }
+		}
+		& $addName $export.ObjectName
+		$data.Exports = @($data.Exports) + $export
+		$data.DependsMap = @($data.DependsMap) + , @()
+	}
+	$script:exports = $data.Exports
+	$data.Generations[0].ExportCount = $data.Exports.Count
+	$data.Generations[0].NameCount = $data.NameMap.Count
+	# A definition is created after the subobjects its ItemStats reference.
+	$definition = $exports[$definitionIndex - 1]
+	$definition.CreateBeforeSerializationDependencies = @($definition.CreateBeforeSerializationDependencies) + $exportMap[$root]
+
+	$entry = & $copy $sourceEntry[0]
+	($entry.Value | Where-Object Name -eq 'StatItemConfig').Value = $exportMap[$root]
+	$property = $definition.Data | Where-Object Name -eq 'ItemStats'
+	# Array elements are named by index.
+	$entry.Name = "$(@($property.Value).Count)"
+	$property.Value = @($property.Value) + $entry
+	$script:items = @($property.Value)
+	Write-Host "  $(($asset -split '/')[-1]): copied U_${Name}_C from $(($From -split '/')[-1])"
+}
+
 # Some values aren't ItemStats values. They live on the effect object that the stat object's StatEffect points at, exported by the same asset.
 function Find-StatEffect {
 	param([string] $Name)
@@ -512,7 +608,7 @@ function Find-StatEffect {
 	$exports[$effect - 1]
 }
 
-# An effect that keeps its template's value has none in the asset. A struct override replaces the whole inherited struct, so the template's property is copied in first.
+# An effect that keeps its template's or class's value has none in the asset. A struct override replaces the whole inherited struct, so the template's property is copied in first.
 function Get-EffectProperty {
 	param($Effect, [string] $Stat, [string] $Name)
 	$property = @($Effect.Data | Where-Object Name -eq $Name)
@@ -527,7 +623,14 @@ function Get-EffectProperty {
 	$template = @($source.Exports | Where-Object { $_.ObjectName -eq $import.ObjectName -and $_.OuterIndex -gt 0 -and $source.Exports[$_.OuterIndex - 1].ObjectName -eq $owner.ObjectName })
 	if ($template.Count -ne 1) { Write-Error "$($package.ObjectName) has no $($owner.ObjectName).$($import.ObjectName)." }
 	$property = @($template[0].Data | Where-Object Name -eq $Name)
-	if ($property.Count -ne 1) { Write-Error "$asset's $Stat effect inherits no $Name from $($package.ObjectName)." }
+	# A template that keeps its class's value has none either, e.g. misprinted condensed milk's heal Amount, so the effect class's default object holds it.
+	if (-not $property.Count) {
+		$class = $data.Imports[-1 - $Effect.ClassIndex]
+		$classPackage = $data.Imports[-1 - $class.OuterIndex].ObjectName
+		$default = @(@(Read-Assets $classPackage -Parse)[0].Exports | Where-Object ObjectName -eq "Default__$($class.ObjectName)")
+		$property = @($default.Data | Where-Object Name -eq $Name)
+	}
+	if ($property.Count -ne 1) { Write-Error "$asset's $Stat effect inherits no $Name from $($package.ObjectName) or its class." }
 	# UAssetAPI writes unversioned properties in schema order, so appending is safe.
 	$Effect.Data = @($Effect.Data) + $property
 	foreach ($name in Get-NameValues $property[0]) { if ($data.NameMap -notcontains $name) { $data.NameMap += $name } }
@@ -624,15 +727,17 @@ for ($n = 0; $n -lt $entries.Count; $n++) {
 	$entry = $entries[$n]
 	$asset = $entry.Name
 	$data = $assets[$n]
-	if ($retarget.PSObject.Properties[$asset]) { Set-Retarget $data $asset $retarget.$asset }
-	if ($supported.PSObject.Properties[$asset]) { Set-Supported $data $asset $supported.$asset }
 	$exports = $data.Exports
 	$definition = @($exports | Where-Object ObjectName -eq ($asset -split '/')[-1])
 	if ($definition.Count -ne 1) { Write-Error "$asset has no item definition export." }
 	$items = @(($definition[0].Data | Where-Object Name -eq 'ItemStats').Value)
 
+	# <Stat>From copies the stat from another definition before the retarget, which may point the copy's imports elsewhere.
+	foreach ($stat in @($entry.Value.PSObject.Properties | Where-Object Name -like '*From')) { Copy-Stat ($stat.Name -replace 'From$', '') $stat.Value }
+	if ($retarget.PSObject.Properties[$asset]) { Set-Retarget $data $asset $retarget.$asset }
+	if ($supported.PSObject.Properties[$asset]) { Set-Supported $data $asset $supported.$asset }
 
-	foreach ($stat in $entry.Value.PSObject.Properties) {
+	foreach ($stat in @($entry.Value.PSObject.Properties | Where-Object Name -notlike '*From')) {
 		$kind = 'Float'
 		if ($stat.Name -eq 'StaminaIdentifier') {
 			# The stamina component the StaminaBoost effect influences is looked up by this tag, e.g. Character.Attributes.Stamina.Arm instead of Body.

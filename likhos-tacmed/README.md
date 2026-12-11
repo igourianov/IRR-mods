@@ -12,7 +12,8 @@ Now it's actually useful for covering large distances.
 Made consumables into passive buff to offset arm drain from low ergo guns.
 
 * Replaced the *body* stamina buff with the *arm* stamina buff (15%).
-* Every item heals over 30 seconds instead of 90 to 180.
+* Gave *pork pâté* the stamina buff it was missing.
+* Heal scales with how long the item takes to use, from 1 HP for the quickest to 15 HP for the slowest, at about 1 HP per 8 to 10 seconds.
 * Fixed Beer to heal instead of draining health.
 
 ## First aid kits
@@ -34,7 +35,7 @@ Empty every IFAK and MFAK first, then delete `likhos_tacmed_P.pak`. Without the 
 
 ## Compatibility
 
-The mod replaces the item definitions of the adrenaline injector (`ID_Adrenaline_Injector`), the IFAK (`ID_IFAK`), the MFAK (`ID_MFAK`) and every food and drink item except pork pâté.
+The mod replaces the item definitions of the adrenaline injector (`ID_Adrenaline_Injector`), the IFAK (`ID_IFAK`), the MFAK (`ID_MFAK`) and every food and drink item.
 
 It conflicts with any other mod that replaces those files, and it needs an update after every game patch that changes them.
 
