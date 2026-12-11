@@ -2,11 +2,14 @@
 
 Shoot locked doors open with a shotgun slug.
 
-- A 12x70 slug that hits the lock of a door locked with a key has a configurable chance to unlock it.
-- The door then swings ajar, the same way the peek action opens it.
+- A 12x70 slug hit on a door lock has a configurable chance to unlock it. Buckshot and other rounds do nothing.
 - Aim at the lock prompt. Hits elsewhere on the door do nothing.
-- Works on doors that take a general key or a room key. Safe keys (L and C) can't be shot open.
-- Buckshot and other rounds do nothing.
+- The shot-out door swings ajar, the same way the peek action opens it.
+- Works on doors that take a general key, a specific room key or a keycard. Safe doors (L and C keys) can't be shot open.
+
+## Coop
+
+The hit is determined on the host, so only the host needs the mod. It works for every connected player. A client's copy does nothing.
 
 ## Configuration
 
