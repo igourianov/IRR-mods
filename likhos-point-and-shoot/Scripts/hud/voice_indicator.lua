@@ -5,12 +5,12 @@
 
 local log    = require("lib.log")
 local util   = require("lib.util")
+local player = require("core.player")
 local config = require("config")
 
 local M = {}
 
 local SUBSYSTEM_CLASS = "IRRVoiceChatSubsystem"
-local HUD_CLASS = "W_InGame_C"
 local ICON_CLASS = "W_IRR_BaseIcon_C"
 -- The nameplate's own speaker icon, the template the HUD icon copies its look from.
 local TEMPLATE = "/Game/Blueprints/Gameloop/InGame/WBP_KronosExampleInGamePlayer.WBP_KronosExampleInGamePlayer_C:WidgetTree.W_IRR_BaseIcon"
@@ -35,7 +35,7 @@ local subsystem_path = nil
 local OFF, DOWN, LIVE = "off", "down", "live"
 -- The state the icon was last set to. Plain value, OFF on level load.
 local shown = OFF
--- Path of the icon last made visible, nil while none is. Its HUD may be gone by the hide, and then there is nothing to hide.
+-- Path of the icon last made visible. Its HUD may be gone by the hide, and then there is nothing to hide.
 local icon_path = nil
 ---@return UObject?
 local function subsystem()
@@ -91,18 +91,13 @@ end
 --- Collapse the icon last shown, wherever its HUD is now.
 local function hide()
 	local icon = icon_path and StaticFindObject(icon_path)
-	icon_path = nil
 	if util.valid(icon) then icon:SetVisibility(COLLAPSED) end
 end
 
 --- Show the icon on the HUD on screen in state's color, creating it there on the first show.
 -- Runs only when the voice state changes: a HUD or template missing now is tried again on the next change, never every frame.
 local function show(state)
-	local hud = nil
-	for _, candidate in ipairs(FindAllOf(HUD_CLASS) or {}) do
-		-- An earlier level's HUD outlives its level off screen, with its Slate widgets gone, so IsVisible is false.
-		if util.valid(candidate) and candidate:IsVisible() then hud = candidate end
-	end
+	local hud = player.hud()
 	local bars, panel = nil, nil
 	if hud then bars, panel = bars_and_panel(hud) end
 	local template = StaticFindObject(TEMPLATE)

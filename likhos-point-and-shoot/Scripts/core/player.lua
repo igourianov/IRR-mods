@@ -13,6 +13,7 @@ local CHARACTER       = "/Script/Test_C.IRRBaseCharacter"
 local CORE_COMP       = "/Script/Test_C.FirstPersonCoreComponent"
 local SGA_AIM_CDO     = "/Game/Blueprints/SimpleGameplayAbilitySystem/Abilities/SGA_Aim.Default__SGA_Aim_C"
 local INPUT_SUBSYSTEM = "EnhancedInputLocalPlayerSubsystem"
+local HUD             = "W_InGame_C"
 
 local controller = nil
 
@@ -124,6 +125,25 @@ function M.input_subsystem()
 	subsystem = FindFirstOf(INPUT_SUBSYSTEM)
 	subsystem_path = util.valid(subsystem) and util.path(subsystem) or nil
 	return subsystem_path and subsystem or nil
+end
+
+-- The on-screen HUD's path, kept between calls so a lookup doesn't walk the object array.
+local hud_path = nil
+
+---@return UObject? # the HUD on screen
+function M.hud()
+	local hud = hud_path and StaticFindObject(hud_path)
+	-- An earlier level's HUD outlives its level off screen and reports the current controller as its owning player. Its Slate widgets are gone, so IsVisible is false.
+	-- IsInViewport is false for the live HUD too, and the hideout's controller has no mission component to read the HUD from.
+	if util.valid(hud) and hud:IsVisible() then return hud end
+	hud_path = nil
+	for _, candidate in ipairs(FindAllOf(HUD) or {}) do
+		if util.valid(candidate) and candidate:IsVisible() then
+			hud_path = util.path(candidate)
+			return candidate
+		end
+	end
+	return nil
 end
 
 local PRESS_VALUE = { X = 1.0, Y = 0.0, Z = 0.0 }

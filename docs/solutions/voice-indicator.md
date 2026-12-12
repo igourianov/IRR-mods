@@ -59,9 +59,11 @@ Owned, all in `likhos-point-and-shoot`:
 - `Scripts/hud/voice_indicator.lua`, a new module.
 - `Scripts/config.lua`: the `voice_indicator` and `voice_indicator_color` settings.
 - `Scripts/main.lua`: installing the module, ticking it from the tick loop and resetting it on level load.
+- `Scripts/core/player.lua`: the `hud()` lookup.
+- `Scripts/actions/fire_mode.lua`: how it finds the fire mode card on screen. Its card placement, actions and pose stay as they are.
 - `README.md`, `CHANGELOG.md` and the minor version in `mod.txt`.
 
-Context only: `lib/util.lua` and `lib/log.lua`, used as they are. `actions/fire_mode.lua`, whose live HUD lookup the module follows. `keybinds/menu.lua`, whose widget creation through `WidgetBlueprintLibrary` the module follows. `hud/temp_health.lua`, whose `"#RRGGBB"` parsing the module follows.
+Context only: `lib/util.lua` and `lib/log.lua`, used as they are. `keybinds/menu.lua`, whose widget creation through `WidgetBlueprintLibrary` the module follows. `hud/temp_health.lua`, whose `"#RRGGBB"` parsing the module follows.
 
 ## Solution
 
@@ -73,9 +75,17 @@ Pops up the speaker icon just above the health and effects HUD while the local p
 - `tick()` runs every frame from the main tick loop. It reads the state and acts only when it changes. The icon appears, changes color and disappears at once, with no fade.
 - The icon is a `W_IRR_BaseIcon_C` created through `WidgetBlueprintLibrary`, with `IconTexture` and the other icon properties copied from the nameplate template's `W_IRR_BaseIcon`. Its size is the module's own, larger than the nameplate's. The icon applies its properties in `PreConstruct`, so each show sets `IconColor` for the state and runs `PreConstruct` again.
 - It sits in the on-screen HUD's `Content` overlay, centered at the bottom. Each time it shows, its bottom padding is set to the top edge of `W_StaminaAndHealthBars` plus a small gap, so it rides just above the effects bar as that grows and shrinks. It is collapsed while voice is off and hit test invisible while on, so it never takes a click.
-- The on-screen HUD is the `W_InGame_C` that `IsVisible`, as `actions/fire_mode.lua` finds its card. The icon is found as the `W_IRR_BaseIcon_C` among that overlay's children, and created there on the first show. Showing touches only the HUD on screen and keeps the shown icon's path. Hiding collapses that icon by its path, whether or not its HUD is still on screen, so a HUD that a menu hid while voice went off never brings back a stale icon. After a level load the path resolves only while the old HUD awaits garbage collection, and otherwise hiding does nothing.
+- The on-screen HUD comes from `player.hud()`. The icon is found as the `W_IRR_BaseIcon_C` among that overlay's children, and created there on the first show. Showing touches only the HUD on screen and keeps the shown icon's path. Hiding collapses that icon by its path, whether or not its HUD is still on screen, so a HUD that a menu hid while voice went off never brings back a stale icon. After a level load the path resolves only while the old HUD awaits garbage collection, and otherwise hiding does nothing.
 - `reset()` runs on level load, so a voice state that is live across a load shows the icon on the new HUD on the next tick.
 - The HUD lookup runs only when the voice state changes, never every frame. A missing template or HUD on show leaves the icon unshown until the next change. An invalid color logs one error and falls back to the vanilla color. The module logs nothing else.
+
+### core/player.lua
+
+`hud()` returns the `W_InGame_C` on screen, or nil. It keeps the HUD's path between calls, like `input_subsystem()`, and reuses it while that HUD is valid and `IsVisible`. Otherwise it searches the `W_InGame_C` objects for the one that `IsVisible` and keeps its path. An earlier level's HUD outlives its level off screen with its Slate widgets gone, so `IsVisible` is false for it and a level load needs no reset.
+
+### actions/fire_mode.lua
+
+The card a fire mode hold shows is `W_WeaponUI.W_ShowFireMode` of `player.hud()`. The card placement, which moves every built card beside its own HUD's magazine card, is unchanged.
 
 ### config.lua
 
@@ -83,7 +93,7 @@ Pops up the speaker icon just above the health and effects HUD while the local p
 
 ### main.lua
 
-Requires and installs `hud.voice_indicator` when `config.voice_indicator` is on, calls its `tick()` from the tick loop and its `reset()` on level load. The tick loop starts when there are active binds or the indicator is on.
+Requires `hud.voice_indicator` at load, as it does the other modules it ticks. When `config.voice_indicator` is on, installs it and calls its `tick()` from the tick loop. Calls its `reset()` on level load. The tick loop starts when there are active binds or the indicator is on.
 
 ### README.md, CHANGELOG.md, mod.txt
 

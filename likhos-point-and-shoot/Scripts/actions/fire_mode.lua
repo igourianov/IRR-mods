@@ -102,25 +102,12 @@ local function end_pose()
 	log.debug("fire mode: hand on")
 end
 
---- The top widget holding `widget`, its HUD: each nested widget's outer is its parent widget's WidgetTree.
-local function hud_root(widget)
-	local root = widget
-	local outer = root:GetOuter()
-	while util.valid(outer) and util.class_name(outer) == "WidgetTree" do
-		root = outer:GetOuter()
-		outer = root:GetOuter()
-	end
-	return root
-end
-
 ---@return UObject? # the fire mode card of the HUD on screen
 local function live_card()
-	for _, widget in ipairs(FindAllOf(CARD_WIDGET) or {}) do
-		-- An earlier level's HUD outlives its level off screen and reports the current controller as its owning player. Its Slate widgets are gone, so IsVisible is false.
-		-- IsInViewport is false for the live HUD too, and the hideout's controller has no mission component to read the HUD from.
-		if util.valid(widget) and hud_root(widget):IsVisible() then return widget end
-	end
-	return nil
+	local hud = player.hud()
+	local weapon_ui = hud and hud.W_WeaponUI
+	local card = util.valid(weapon_ui) and weapon_ui.W_ShowFireMode
+	return util.valid(card) and card or nil
 end
 
 ---@return UObject? # the game's GeneralSettings, holding the fire mode tags
