@@ -121,7 +121,9 @@ function M.tick()
 	if voice:IsTransmitting() then state = voice:IsConnected() and LIVE or DOWN end
 	if state == shown then return end
 	shown = state
-	if state == OFF then hide() else show(state) end
+	-- Hidden first, so a show that finds no HUD on screen leaves no icon up in the previous state.
+	hide()
+	if state ~= OFF then show(state) end
 end
 
 --- A level load builds a new HUD without the icon, so the next live tick shows it there.
