@@ -11,14 +11,13 @@ local config = require("config")
 local M = {}
 
 local SUBSYSTEM_CLASS = "IRRVoiceChatSubsystem"
-local ICON_CLASS = "W_IRR_BaseIcon_C"
 -- The nameplate's own speaker icon, the template the HUD icon copies its look from.
 local TEMPLATE = "/Game/Blueprints/Gameloop/InGame/WBP_KronosExampleInGamePlayer.WBP_KronosExampleInGamePlayer_C:WidgetTree.W_IRR_BaseIcon"
 local ICON_PROPERTIES = { "IconTexture", "IconColor", "IconPadding", "BorderIcon", "BorderColor" }
 -- The nameplate's icon size is too small to read on the HUD.
 local ICON_SIZE = 50
--- Space between the icon and the top of the health and effects HUD.
-local GAP = 8
+-- Puts the icon just above the health and effects HUD, as the magazine check card's fixed padding puts it higher up. Measured in game: the bars' slot padding 12 plus their height 40, which stays 40 with effects listed, plus a gap of 8.
+local BOTTOM_PADDING = 60
 
 -- ESlateVisibility
 local COLLAPSED          = 1
@@ -35,7 +34,7 @@ local subsystem_path = nil
 local OFF, DOWN, LIVE = "off", "down", "live"
 -- The state the icon was last set to. Plain value, OFF on level load.
 local shown = OFF
--- Path of the icon last made visible. Its HUD may be gone by the hide, and then there is nothing to hide.
+-- Path of the icon last made visible, reused while it sits on the HUD on screen. After a level load it points to the old HUD's icon, or to nothing once that HUD is collected.
 local icon_path = nil
 ---@return UObject?
 local function subsystem()
@@ -45,14 +44,6 @@ local function subsystem()
 	if not util.valid(found) then return nil end
 	subsystem_path = util.path(found)
 	return found
-end
-
----@return UObject?, UObject? # hud's health and effects HUD and the root overlay holding it
-local function bars_and_panel(hud)
-	local bars = hud.W_StaminaAndHealthBars
-	local panel = util.valid(bars) and bars:GetParent()
-	if not util.valid(panel) then return nil end
-	return bars, panel
 end
 
 ---@return UObject?
@@ -69,23 +60,8 @@ local function create_icon(hud, panel, template)
 	local slot = panel:AddChild(icon)
 	slot:SetHorizontalAlignment(H_CENTER)
 	slot:SetVerticalAlignment(V_BOTTOM)
+	slot:SetPadding({ Left = 0, Top = 0, Right = 0, Bottom = BOTTOM_PADDING })
 	return icon
-end
-
----@return UObject? # the icon this mod put in panel
-local function find_icon(panel)
-	-- By index: GetAllChildren's result is neither a TArray nor a table of UObjects that the class check reads.
-	for i = 0, panel:GetChildrenCount() - 1 do
-		local child = panel:GetChildAt(i)
-		if util.valid(child) and util.class_name(child) == ICON_CLASS then return child end
-	end
-	return nil
-end
-
---- Bottom padding that puts the icon just above the health and effects HUD, whose height changes with the effects it lists.
-local function bottom_padding(bars)
-	local margin = bars.Slot.Padding
-	return margin.Bottom + bars:GetDesiredSize().Y + GAP
 end
 
 --- Collapse the icon last shown, wherever its HUD is now.
@@ -98,14 +74,15 @@ end
 -- Runs only when the voice state changes: a HUD or template missing now is tried again on the next change, never every frame.
 local function show(state)
 	local hud = player.hud()
-	local bars, panel = nil, nil
-	if hud then bars, panel = bars_and_panel(hud) end
+	-- The HUD's root overlay, which holds the health and effects HUD at the bottom center.
+	local panel = hud and hud.Content
 	local template = StaticFindObject(TEMPLATE)
-	if not (panel and util.valid(template)) then return end
-	local icon = find_icon(panel) or create_icon(hud, panel, template)
+	if not (util.valid(panel) and util.valid(template)) then return end
+	local icon = icon_path and StaticFindObject(icon_path)
+	local parent = util.valid(icon) and icon:GetParent() or nil
+	if not (util.valid(parent) and parent:GetFullName() == panel:GetFullName()) then icon = create_icon(hud, panel, template) end
 	if not icon then return end
 
-	icon.Slot:SetPadding({ Left = 0, Top = 0, Right = 0, Bottom = bottom_padding(bars) })
 	-- The icon applies its properties in PreConstruct, which runs once when it is built, so a color change runs it again.
 	icon.IconColor = state == LIVE and live_color or template.IconColor
 	icon:PreConstruct(false)
