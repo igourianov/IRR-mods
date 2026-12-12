@@ -18,7 +18,7 @@ Tactical shortcuts, control tweaks and inventory QoL.
 ## Item shortcuts
 
 - `⌨` **Combat Heal (Tap/Hold):** tap for a painkiller, hold to treat bleed, fracture or missing health. One problem per press. Uses items from anywhere in the inventory.
-- `⌨` **Adrenaline/Food (Tap/Hold):** tap to inject adrenaline, hold to consume food or drink. Uses items from anywhere in the inventory.
+- `⌨` **Adrenaline/Food (Tap/Hold):** tap to inject adrenaline, hold to consume food or drink. Uses items from anywhere in the inventory. Recommended to use with [Likho's TacMed](https://www.nexusmods.com/incursionredriver/mods/440), which makes adrenaline, food and drink passive buffs worth keeping up.
 - `⌨` **Select Grenade (Tap/Hold/Double Tap):** equips a grenade by type: tap for frag, hold for smoke or gas, double tap for flashbang. Like vanilla, equips grenades only from the rig or pockets.
 - `⌨` **Refill Magazine:** loads the fullest magazine in your rig or pockets one round at a time (like the SKS reload) from loose ammo anywhere in the inventory. Press again to stop.
 
