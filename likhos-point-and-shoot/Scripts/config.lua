@@ -76,6 +76,13 @@ return {
 	-- nil: vanilla color
 	temp_health_color = "#ffaa55",
 
+	-- The speaker icon pops up above the health bar while the mic sends
+	voice_indicator = true,
+	-- Speaker icon color while voice chat is connected. While it is not, as in solo, the icon keeps the vanilla color
+	-- "#RRGGBB": the color
+	-- nil: vanilla color
+	voice_indicator_color = "#33FF33",
+
 	-- Volume of the sounds your body makes: footsteps, breathing, hit reacts and other sounds that play on your character
 	-- Lowers your own footsteps apart from enemy footsteps, which the game's Footsteps slider scales alike. Enemies hear you as before
 	-- 0 to 100: percent of the game's volume

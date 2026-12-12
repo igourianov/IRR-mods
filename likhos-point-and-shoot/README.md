@@ -43,6 +43,7 @@ Tactical shortcuts, control tweaks and inventory QoL.
 
 - **Temporary health color:** recolors the temporary health added by a painkiller to be distinct from the permanent health.
 - **24-hour clock:** in-game clocks show 24-hour time instead of AM/PM.
+- **Voice indicator:** the speaker icon pops up above the health bar while your mic is sending. It turns green while voice chat is connected. In solo, where voice chat doesn't connect, it keeps the vanilla color.
 
 ## Vanilla fixes
 

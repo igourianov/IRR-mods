@@ -1,4 +1,5 @@
 # Unreleased
+* added a speaker icon that pops up above the health bar while the mic sends, green while voice chat is connected
 * removed the TacMed first aid kit migration, since TacMed no longer turns the IFAK and MFAK into pouches
 
 # 2.15.378

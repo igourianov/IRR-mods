@@ -15,6 +15,7 @@ local keymap   = require("keybinds.map")
 local magnifier = require("actions.magnifier")
 local point_aim_devices = require("actions.point_aim_devices")
 local mag_refill = require("actions.mag_refill")
+local voice_indicator = require("hud.voice_indicator")
 
 --- The binds of keybinds/map.lua whose action a feature module defined, so a feature its config flag leaves out has no bind. Binds take their keys from the controls menu and are polled from the tick loop, so they get a release event.
 local function active_binds()
@@ -46,6 +47,7 @@ local function start_tick_loop(binds)
 			triggers.tick(binds)
 			if config.point_aim_devices then point_aim_devices.tick() end
 			mag_refill.tick()
+			if config.voice_indicator then voice_indicator.tick() end
 		end)
 	end)
 	log.debug("tick loop started, every frame")
@@ -65,6 +67,7 @@ local function init()
 		registry.reset()
 		magnifier.reset()
 		point_aim_devices.reset()
+		voice_indicator.reset()
 		-- A hot reload needs no call: the registration lives in the engine's user settings, not in Lua.
 		keymap.when_live("controller")
 	end)
@@ -89,10 +92,11 @@ local function init()
 	if config.reload_swap then require("inventory.reload_swap").install() end
 	if config.clock_24h then require("hud.clock").install() end
 	if config.temp_health_color then require("hud.temp_health").install() end
+	if config.voice_indicator then voice_indicator.install() end
 	if config.player_body_volume then require("audio.body").install() end
 
 	local binds = active_binds()
-	if #binds > 0 then start_tick_loop(binds) end
+	if #binds > 0 or config.voice_indicator then start_tick_loop(binds) end
 
 	RegisterConsoleCommandHandler("kb_status", function()
 		log.info("player controller: %s", player.controller() and "acquired" or "none")
