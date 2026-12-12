@@ -28,6 +28,18 @@ Never hold a `UObject` across a level load. The pawn is destroyed on every raid 
 - Cache the **PlayerController**, not the pawn. It survives respawns.
 - Re-acquire via `FindFirstOf` at call time. It walks the object array, which is fine for a single call such as a key press, but not every frame. For a per-frame read, cache the object's path and resolve it with `StaticFindObject`, falling back to `FindFirstOf` when the path no longer resolves (`core/player.lua` `input_subsystem` in Point and Shoot).
 - Always check `util.valid(obj)`. UE4SS returns an invalid-object stub, not `nil`, so a plain `if obj then` check passes on a dead object.
+- `util.valid` indexes its argument, so it errors on `false`. Write `local x = util.valid(a) and a:Get() or nil`, never `util.valid(a) and a:Get()` alone, when `x` goes to `util.valid` next.
+
+## Lookup and caching
+
+Find a game object the cheapest way that stays correct across level loads.
+
+- **Cache by path.** Keep the object's path, never the object. Resolve it with `StaticFindObject`, reuse it while it is valid and still meets the lookup's condition, and only otherwise search again and keep the new path. The condition is part of the cache check: `player.hud()` in Point and Shoot reuses its HUD only while it `IsVisible`, so a level load needs no reset.
+- **One shared lookup per object.** An object more than one module looks up gets one cached accessor in `core/`, next to `player.input_subsystem` and `player.hud`, not a search in each module.
+- **Navigate from a cached root.** Reach a widget through properties of a cached parent, such as `player.hud().W_WeaponUI.W_ShowFireMode` or `player.hud().Content`, rather than `FindAllOf` on the widget's class plus a walk up its outers to tell which one is live.
+- **Keep the path of what you made.** A widget or object the mod creates or shows is tracked by its stored path, not found again by searching its parent's children. Check that it still sits where it belongs, such as its parent being the live panel, and create a new one when it doesn't.
+- **Search only on change.** `FindAllOf`, `FindFirstOf` and child walks run on a state change or a key press, never every frame. A per-frame tick reads cached objects only and acts when its state changes.
+- **Children by index.** Walk a panel's children with `GetChildrenCount` and `GetChildAt`. `GetAllChildren`'s result is neither a `TArray` that `util.find` takes nor a table of objects `ipairs` reads.
 
 ## Reflection, never offsets
 
