@@ -236,6 +236,19 @@ Checked on 1.4.0.5 (Steam build 27091646), 2026-12-07, in the cooked assets (`pa
 - `IA_DeactivateTarget` calls `ToggleInteractionTarget(false)` on its target. A door unlocked by the notify alone keeps its lock prompt, which offers its no key option. `BP_Unlock:ToggleInteractionTarget(false)` takes the prompt away.
 - Key tags (`DefaultGameplayTags.ini`): `Inventory.Items.Keys.<Map>.General Key` (`General Bunker Key` on Bunker), `.Large Safe Key` and `.Compact Safe Key` per map, `Bunker.Elevator Room`, `Bunker.Extraction Room Key` and `HAS.HAS-0023-B`, `HAS-0226-C`, `HAS-0410-A`.
 
+## Audio
+
+Checked on 1.4.0.5 (Steam build 27091646), 2026-12-12, in the cooked assets, the UE4SS object dump and in game in the hideout:
+
+- The game uses Wwise. Each event's bank is `Test_C/Content/WwiseAudio/Event/<n>/<event>.bnk`, its media `WwiseAudio/Media/<n>/<source id>.wem`, and the bus hierarchy `WwiseAudio/Init.bnk` (`pakchunk0`). Normal busses are not UE assets. Bus ids are FNV-1 32 hashes of the lowercase bus name, so a guessed name can be checked against an id.
+- A bank sets the output bus of its sounds through their parent hierarchy, and posting an event from Lua keeps it. Sending a game sound through another bus needs a custom bank.
+- The bus tree under `Master Audio Bus` < `_gameMix` includes `SFX` (with `Player`, `Player_Foley`, `Player_Footsteps`, `Player_VC_VO`, `Weapons`, `Explosives`, `Vehicles`, `IObjects`, `Bots`), `Vo`, `UI` (with `UI_Diegetic`), `Music` and `_reverb`. The mission handler's lines send to an unnamed bus under `Vo`, id `4051583239`.
+- `/Game/WwiseAudio/Events/Default_Work_Unit/VO/VO_Sfx/VO_Sfx_Radio_Start` and `VO_Sfx_Radio_Stop` are the handler's radio click in and click out, on her bus. The stop event also stops the start click and an unidentified object `730274258` on the game object it is posted on, and layers a 10 s track too quiet to hear.
+- A random container can play the same variant on every post in game despite its bank setting random with no repeat. `VO_Sfx_Radio_Start` and `VO_Sfx_Radio_Stop` do, whether posted on one game object or a fresh one per post. A UE4SS mod can't pick or seed the variant.
+- A mod can have a Wwise game object of its own: `AkGameplayStatics:GetOrCreateAkComponent(component, {}, FName(name))` with an attach point name the game doesn't use creates an `AkComponent` attached to that component, apart from the pawn's `AdvancedAk_Player`.
+- `AkGameObject:PostAkEvent(event, 0, nil)` plays an event from Lua: `nil` leaves the callback delegate unbound. It returns the playing id. `AkGameplayStatics:SpawnAkComponentAtLocation(world_context, event, location, rotator, true, true)` posts on a new component each call, outered to the level's `WorldSettings`.
+- `IRRVoiceChatSubsystem:IsTransmitting` follows the push-to-talk key whether or not voice chat is connected, and `IsPushToTalkEnabled` tells push-to-talk from the other voice modes.
+
 ## Icons
 
 - The game can render an item's icon at runtime: `/Script/Test_C.ItemSnapActor` captures the item into a render target, sized by `ItemAppearance.SnapSettings.ItemRealWorldSize` and turned by `ItemRotationOffset`. Weapons use it. An item with `bUseDefaultItemIcon` true shows the static `ItemIcon` texture instead.

@@ -1,7 +1,7 @@
 -- hud/voice_indicator.lua : the nameplate's speaker icon pops up just above the health and effects HUD while the mic sends, in the configured color while voice chat is connected.
 -- Design: docs/solutions/voice-indicator.md
 --
--- Holds no UObject between calls: the subsystem and the shown icon are kept by path.
+-- Holds no UObject between calls: the shown icon is kept by path.
 
 local log    = require("lib.log")
 local util   = require("lib.util")
@@ -10,7 +10,6 @@ local config = require("config")
 
 local M = {}
 
-local SUBSYSTEM_CLASS = "IRRVoiceChatSubsystem"
 -- The nameplate's own speaker icon, the template the HUD icon copies its look from.
 local TEMPLATE = "/Game/Blueprints/Gameloop/InGame/WBP_KronosExampleInGamePlayer.WBP_KronosExampleInGamePlayer_C:WidgetTree.W_IRR_BaseIcon"
 local ICON_PROPERTIES = { "IconTexture", "IconColor", "IconPadding", "BorderIcon", "BorderColor" }
@@ -28,23 +27,12 @@ local V_BOTTOM = 3
 
 -- IconColor while voice chat is connected, from config.voice_indicator_connected_color, nil for the template's color. Set by install().
 local live_color = nil
--- Path of the game instance's voice chat subsystem, found once per session.
-local subsystem_path = nil
 -- Icon state: OFF hidden, DOWN transmitting with voice chat down, LIVE transmitting with voice chat up.
 local OFF, DOWN, LIVE = "off", "down", "live"
 -- The state the icon was last set to. Plain value, OFF on level load.
 local shown = OFF
 -- Path of the icon last made visible, reused while it sits on the HUD on screen. After a level load it points to the old HUD's icon, or to nothing once that HUD is collected.
 local icon_path = nil
----@return UObject?
-local function subsystem()
-	local found = subsystem_path and StaticFindObject(subsystem_path)
-	if util.valid(found) then return found end
-	found = FindFirstOf(SUBSYSTEM_CLASS)
-	if not util.valid(found) then return nil end
-	subsystem_path = util.path(found)
-	return found
-end
 
 ---@return UObject?
 local function create_icon(hud, panel, template)
@@ -91,7 +79,7 @@ local function show(state)
 end
 
 function M.tick()
-	local voice = subsystem()
+	local voice = player.voice_chat()
 	if not voice then return end
 	-- IsTransmitting follows the push-to-talk key whether or not voice chat is connected, so IsConnected tells a real transmission apart.
 	local state = OFF

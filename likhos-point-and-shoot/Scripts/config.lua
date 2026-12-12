@@ -83,6 +83,9 @@ return {
 	-- nil: vanilla color
 	voice_indicator_connected_color = "#33FF33",
 
+	-- The handler's radio click plays when push-to-talk starts and stops sending, whether or not voice chat is connected
+	ptt_static = true,
+
 	-- Volume of the sounds your body makes: footsteps, breathing, hit reacts and other sounds that play on your character
 	-- Lowers your own footsteps apart from enemy footsteps, which the game's Footsteps slider scales alike. Enemies hear you as before
 	-- 0 to 100: percent of the game's volume

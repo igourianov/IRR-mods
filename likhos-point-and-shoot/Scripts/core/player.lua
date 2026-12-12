@@ -13,6 +13,7 @@ local CHARACTER       = "/Script/Test_C.IRRBaseCharacter"
 local CORE_COMP       = "/Script/Test_C.FirstPersonCoreComponent"
 local SGA_AIM_CDO     = "/Game/Blueprints/SimpleGameplayAbilitySystem/Abilities/SGA_Aim.Default__SGA_Aim_C"
 local INPUT_SUBSYSTEM = "EnhancedInputLocalPlayerSubsystem"
+local VOICE_CHAT_SUBSYSTEM = "IRRVoiceChatSubsystem"
 local HUD             = "W_InGame_C"
 
 local controller = nil
@@ -125,6 +126,18 @@ function M.input_subsystem()
 	subsystem = FindFirstOf(INPUT_SUBSYSTEM)
 	subsystem_path = util.valid(subsystem) and util.path(subsystem) or nil
 	return subsystem_path and subsystem or nil
+end
+
+-- The game instance's voice chat subsystem path, resolved once. Voice features read it every frame.
+local voice_chat_path = nil
+
+---@return UObject?
+function M.voice_chat()
+	local subsystem = voice_chat_path and StaticFindObject(voice_chat_path)
+	if util.valid(subsystem) then return subsystem end
+	subsystem = FindFirstOf(VOICE_CHAT_SUBSYSTEM)
+	voice_chat_path = util.valid(subsystem) and util.path(subsystem) or nil
+	return voice_chat_path and subsystem or nil
 end
 
 -- The on-screen HUD's path, kept between calls so a lookup doesn't walk the object array.
