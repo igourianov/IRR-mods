@@ -57,7 +57,7 @@ Unverified. The build checks each.
 Owned, all in `likhos-point-and-shoot`:
 
 - `Scripts/hud/voice_indicator.lua`, a new module.
-- `Scripts/config.lua`: the `voice_indicator` and `voice_indicator_color` settings.
+- `Scripts/config.lua`: the `voice_indicator` and `voice_indicator_connected_color` settings.
 - `Scripts/main.lua`: installing the module, ticking it from the tick loop and resetting it on level load.
 - `Scripts/core/player.lua`: the `hud()` lookup.
 - `Scripts/actions/fire_mode.lua`: how it finds the fire mode card on screen. Its card placement, actions and pose stay as they are.
@@ -89,7 +89,7 @@ The card a fire mode hold shows is `W_WeaponUI.W_ShowFireMode` of `player.hud()`
 
 ### config.lua
 
-`voice_indicator = true`, with a comment saying it pops up the speaker icon above the health bar while the mic sends. `voice_indicator_color = "#33FF33"`, a bright green, with a comment that `"#RRGGBB"` is the icon color while voice chat is connected, the vanilla color showing while it isn't, and `nil` keeps the vanilla color in both.
+`voice_indicator = true`, with a comment saying it pops up the speaker icon above the health bar while the mic sends. `voice_indicator_connected_color = "#33FF33"`, a bright green, with a comment that `"#RRGGBB"` is the icon color while voice chat is connected, the vanilla color showing while it isn't, and `nil` keeps the vanilla color in both.
 
 ### main.lua
 

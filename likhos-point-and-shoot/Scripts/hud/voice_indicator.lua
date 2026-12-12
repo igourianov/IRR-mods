@@ -27,7 +27,7 @@ local HIT_TEST_INVISIBLE = 3
 local H_CENTER = 2
 local V_BOTTOM = 3
 
--- IconColor while voice chat is connected, from config.voice_indicator_color, nil for the template's color. Set by install().
+-- IconColor while voice chat is connected, from config.voice_indicator_connected_color, nil for the template's color. Set by install().
 local live_color = nil
 -- Path of the game instance's voice chat subsystem, found once per session.
 local subsystem_path = nil
@@ -133,12 +133,12 @@ end
 
 function M.install()
 	live_color = nil
-	if config.voice_indicator_color then
-		local tint = util.parse_color(config.voice_indicator_color)
+	if config.voice_indicator_connected_color then
+		local tint = util.parse_color(config.voice_indicator_connected_color)
 		if tint then
 			live_color = { SpecifiedColor = { R = tint.R, G = tint.G, B = tint.B, A = 1.0 }, ColorUseRule = 0 }
 		else
-			log.error("voice indicator: voice_indicator_color '%s' is not a #RRGGBB color, the icon keeps the vanilla color", tostring(config.voice_indicator_color))
+			log.error("voice indicator: voice_indicator_connected_color '%s' is not a #RRGGBB color, the icon keeps the vanilla color", tostring(config.voice_indicator_connected_color))
 		end
 	end
 end
