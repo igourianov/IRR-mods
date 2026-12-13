@@ -2,6 +2,9 @@
 tools/build/build.config.json
 tools/publish/nexus-api.key
 
+# Junction to the game's %LOCALAPPDATA%\Test_C\Saved folder (saves, config, logs)
+saved/
+
 # UE4SS dumps & generated SDK - large, regenerate per game patch
 *.usmap
 *.hpp
