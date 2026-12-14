@@ -4,6 +4,7 @@
 * rebalanced foregrips to fix underpowered outliers and create better stats spread on M-LOK grips
 * rebalanced Magpul CTR, LMT SOPMOD and Standard M4SS stocks 
 * buffed SOPMOD Ghillie handling to be better than the plain SOPMOD
+* fix items with stat value set zero by this mod to not show that stat instead of showing "0"
 
 # 1.5.64
 * adjusted bounciness and friction on all grenades
