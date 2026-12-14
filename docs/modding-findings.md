@@ -236,6 +236,17 @@ Checked on 1.4.0.5 (Steam build 27091646), 2026-12-07, in the cooked assets (`pa
 - `IA_DeactivateTarget` calls `ToggleInteractionTarget(false)` on its target. A door unlocked by the notify alone keeps its lock prompt, which offers its no key option. `BP_Unlock:ToggleInteractionTarget(false)` takes the prompt away.
 - Key tags (`DefaultGameplayTags.ini`): `Inventory.Items.Keys.<Map>.General Key` (`General Bunker Key` on Bunker), `.Large Safe Key` and `.Compact Safe Key` per map, `Bunker.Elevator Room`, `Bunker.Extraction Room Key` and `HAS.HAS-0023-B`, `HAS-0226-C`, `HAS-0410-A`.
 
+Checked on 1.4.0.5 (Steam build 27091646), 2026-12-13, in the cooked assets and in game on Quarry and Outskirts:
+
+- Only `BP_Door_Quarry_Locked` and its child `BP_Door_Delta_Locked` have the `BP_Unlock` target. The regular classes `BP_Door_Master`, `Quarry/BP_Door_Open`, `Delta/BP_Door_Delta_Open_New` and `_New2` don't, so tagging a regular door `Locked` gives it no key prompt. The Open and Peek targets are disabled by `Interactable.Door.Locked`.
+- `BP_Door_Quarry_Locked` (`pakchunk0`) isn't Quarry specific: `LVL_Bunker` places it with a per-instance `KeyTag` (`General Bunker Key`, `Elevator Room`, `Extraction Room Key`). Outskirts' placed regular doors are `BP_Door_Delta_Open_New2_C`.
+- `BP_Door_Master`'s class default tags are `Locked`, `Interactable.State.AllowInteraction` and `Undiscovered`.
+- Per-class and per-instance door settings on `BP_Door_Master`: `DoorColor`, `DoorMaterialSlotName`, `OpensBothWays?`, `DoorInverted?`, `UseHinge?`, `CheckDoorPhysics?`, `OpeningDirection`, `OpenDoorAngle`, `PeakDoorAngle`, `OpeningSpeed`, `bUseSmartLink`, `DoorOpenSound`, `DoorPeekSound` and `DoorCloseSound`. `BP_Door_Quarry_Locked` sets `DoorInverted?` true and `OpeningSpeed` 1.2.
+- Scene components: `DefaultSceneRoot` holds `DoorPivot`, `Collision_Portal` (with `AkPortal`) and the frame mesh. `DoorPivot` holds the leaf mesh `Door`, which holds the `Hinge` physics constraint, the four prompt widgets, `DoorSoundLocation` and `Box`. Classes differ in placement and meshes: Outskirts' `BP_Door_Delta_Open_New2` has `SM_WorkersDoor_Leaf` and an empty frame component `sm_Door_02_02`, while `BP_Door_Quarry_Locked` has a frame mesh `sm_DoorJamb_01_01`. A door of one class spawned at another's transform doesn't fit its frame.
+- The swing is set up from the component layout when the door begins play. Leaf and `Hinge` moved after that swing off axis and sink into the floor. Moved during the construction script, the door swings normally.
+- A door's level name is `door:GetWorld():GetFName()`, `LVL_<Map>` for every map, World Partition ones included.
+- `NotifyOnNewObject` on a placed door fires before the level sets its tags and `KeyTag`. Read 2 s later, they are set.
+
 ## Audio
 
 Checked on 1.4.0.5 (Steam build 27091646), 2026-12-12, in the cooked assets, the UE4SS object dump and in game in the hideout:
@@ -295,3 +306,12 @@ Not recorded yet:
 - A static UFunction is called on its class default object: `StaticFindObject("/Script/Test_C.Default__InventoryFunctionLibrary"):GetItemDefinitionFromTag(tag)`.
 - `StaticFindObject("/Script/GameplayTags.Default__BlueprintGameplayTagLibrary"):MatchesTag(tag, tag, false)` is true only for a registered tag. That makes it a check for whether a tag is registered.
 - `LoadAsset(path)` loads an asset that isn't loaded yet, a mod pak asset included. `StaticFindObject(path)` only finds one that is already loaded.
+
+Checked on 1.4.0.5 (Steam build 27091646), 2026-12-13, in game:
+
+- `NotifyOnNewObject` on a Blueprint class path also fires for its Blueprint subclasses, and for the class default object, which has no valid `GetWorld()`.
+- `Actor:K2_GetComponentsByClass` returns an array with no `ForEach`. `actor.BlueprintCreatedComponents` is a `TArray` property that walks with `ForEach` and holds the components the Blueprint created.
+- `StaticMeshComponent:GetStaticMesh` can't be called (UE4SS reports a `TrivialObject`). The `StaticMesh` property reads the mesh.
+- A deferred spawn: `Default__GameplayStatics:BeginDeferredActorSpawnFromClass(context, class, transform, 1, nil, 1)` (AlwaysSpawn, MultiplyWithRoot), then `FinishSpawningActor(actor, transform, 1)`. The transform is a Lua table whose `Rotation` is a quaternion computed in Lua. Properties set between the two calls are in place when the construction script runs.
+- A Lua hook on a Blueprint's `UserConstructionScript` fires for a deferred spawn inside `FinishSpawningActor`, before the actor begins play.
+- `Actor:AddComponentByClass(class, true, transform, false)` adds a component at runtime, which `K2_AttachToComponent` with `KeepRelative` (0) attaches under another component.
