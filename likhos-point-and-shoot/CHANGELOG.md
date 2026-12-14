@@ -1,6 +1,7 @@
 # Unreleased
 * added audio icon and mic static sound when using PTT
 * removed the TacMed first aid kit migration, since TacMed no longer turns the IFAK and MFAK into pouches
+* adjusted food prioritization to be less wasteful
 
 # 2.15.378
 * added feature to swap magazines in place instead of dropping them on full rig

@@ -1,6 +1,6 @@
 -- actions/consumables.lua : the Combat Heal and Adrenaline/Food keys.
 -- A Combat Heal tap takes the fastest painkiller carried, a hold treats a condition or starts an IV (docs/solutions/medical-rework.md).
--- An Adrenaline/Food tap shares Combat Heal's item search with a single stamina step (docs/solutions/adrenaline-bind.md). Its hold uses a usable food or drink, ranked by heal (docs/solutions/eat-food-bind.md).
+-- An Adrenaline/Food tap shares Combat Heal's item search with a single stamina step (docs/solutions/adrenaline-bind.md). Its hold uses a usable food or drink, ranked by how close its heal comes to the missing health (docs/solutions/eat-food-bind.md).
 --
 -- Combat Heal tap: one painkiller step, whatever the health or an active dose. A new dose refreshes the temporary health pool, so wasting one is the player's choice.
 -- Hold steps in order: heavy bleed, bleed, fracture, IV.
@@ -223,20 +223,20 @@ local function food_heal(definition)
 	return 0
 end
 
---- Use a usable food or drink item: the biggest heal with health missing, the smallest at full health. Game thread.
+--- Use a usable food or drink item: the one whose heal comes closest to the missing permanent health. Game thread.
 local function eat()
 	local pawn, comp = resolve("AdrenalineFoodHold")
 	if not pawn then return end
 
 	local health_comp = pawn:GetHealthComponent()
 	local health = util.valid(health_comp) and health_comp.Health or nil
-	local sign = util.valid(health) and health:GetCurrentMaxValue() > health:GetBaseValue() and -1 or 1
+	local missing = util.valid(health) and health:GetCurrentMaxValue() - health:GetBaseValue() or 0
 	local best, best_context, best_heal, best_key = nil, nil, nil, nil
 	-- In grid order: a tie goes to the first item.
 	for item in inventory.usable(comp, PROVISIONS) do
 		local definition = item.ItemDefinition
 		local heal = food_heal(definition)
-		local key = sign * heal
+		local key = math.abs(missing - heal)
 		if not best_key or key < best_key then
 			local contexts = definition.ItemContexts
 			for i = 1, #contexts do
