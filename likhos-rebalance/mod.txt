@@ -1,5 +1,5 @@
 [mod]
-version="1.6.72"
+version="1.8.75"
 ; Built pak. _P gives its files priority over the game's paks.
 pak="likhos_rebalance_P.pak"
 

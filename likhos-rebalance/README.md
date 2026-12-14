@@ -41,7 +41,7 @@ Each attachment type and weapon group has its own role instead of one do-all pic
 
 ### Weapons
 
-* AK fire rates match the real guns: AK-101 to AK-105 600 rpm, AK-74M and AKS-74 650 rpm, AK-12 and AKS-74U 700 rpm.
+* Fire rates match the real guns: AK-101 to AK-105 600 rpm, SCAR-L 625 rpm, AK-74M, AKS-74 and QBZ-97 650 rpm, AK-12, AKS-74U and MP5SD 700 rpm, MP5 and PP-19 800 rpm, MP5K and VSS 900 rpm, Vector 1100 rpm.
 * AKs recoil more per shot to offset the ARs' higher fire rate. An AK with a brake recoils less than an AR with a flash hider. With suppressors on both, the AR is ahead.
 * 7.62x39 AKs recoil more than 5.45 ones. A brake brings them to about AR level.
 * 5.56 rifles that fit no brake (M4A1, MCX Virtus, CQ, QBZ-97) recoil less.
@@ -50,7 +50,7 @@ Each attachment type and weapon group has its own role instead of one do-all pic
 * The SCAR-L and STV-380 built-in stocks count as mid-range AR and AK stocks. The STV-380 recoils between a braked and a suppressed AK-103 and can't take a brake or a suppressor.
 * 7.62x51 and 7.62x54R battle rifles and DMRs have much lower ergonomics and recoil a bit more than a braked 7.62x39 AK. The full auto FAL, M14 and SCAR-H match that per second of fire, the semi-auto ones per shot. The RFB handles about like an AR. The SVDS fits no brake, so it sits between braked and suppressed recoil.
 * The MK-47 is an all-around better SKS: it recoils less and handles much better.
-* SMGs recoil more than rifles, about as much as a suppressed AK, and reach the best ergonomics in the game. The AKS-74U recoils the most and the Vector the least. The PP-19 brake and P90 "flash hider" reduce much less recoil, while the AKS-74U and Honey Badger take rifle brakes and keep a bigger gap between braked and suppressed recoil.
+* SMGs recoil more than rifles, about as much as a suppressed AK, and reach the best ergonomics in the game. The AKS-74U recoils the most and the MP5SD the least. The PP-19 brake and P90 "flash hider" reduce much less recoil, while the AKS-74U and Honey Badger take rifle brakes and keep a bigger gap between braked and suppressed recoil.
 
 ## Versions
 

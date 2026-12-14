@@ -396,6 +396,66 @@
 	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/QSZ-92_9x19_15Rnd/ID_QSZ-92_9x19_15Rnd": {
 		"Ergonomics": 0
 	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/Glock_19_9x19_15rnd/ID_Glock_19_9x19_15rnd": {
+		"Ergonomics": 0
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/Glock_19_9x19_20rnd/ID_Glock_19_9x19_20rnd": {
+		"Ergonomics": -4
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/M9A3_9x19_17rnd/ID_M9A3_9x19_17rnd": {
+		"Ergonomics": 0
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/M9A3_9x19_20rnd/ID_M9A3_9x19_20rnd": {
+		"Ergonomics": -3
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/P320_9x19_17rnd/ID_P320_9x19_17rnd": {
+		"Ergonomics": 0
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/P320_9x19_21rnd/ID_P320_9x19_21rnd": {
+		"Ergonomics": -3
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/Five_Seven_57x28_20rnd/ID_Five_Seven_57x28_20rnd": {
+		"Ergonomics": 0
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/Five_Seven_57x28_30rnd/ID_Five_Seven_57x28_30rnd": {
+		"Ergonomics": -6
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/M2_Nordic_14_inch_12ga_5-shell/ID_M2_Nordic_14_inch_12ga_5-shell": {
+		"Ergonomics": 0
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/M2_Agency_Arms_18x5_Inch_12ga_7-shell/ID_M2_Agency_Arms_18x5_Inch_12ga_7-shell": {
+		"Ergonomics": -5
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/M2_Agency_Arms_21_Inch_12ga_8-shell/ID_M2_Agency_Arms_21_Inch_12ga_8-shell": {
+		"Ergonomics": -7
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/VR80_12ga_5rnd/ID_VR80_12ga_5rnd": {
+		"Ergonomics": 0
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/VR80_12ga_10rnd/ID_VR80_12ga_10rnd": {
+		"Ergonomics": -12
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/Saiga_12K_Sb5_5Rnd/ID_Saiga_12K_Sb5_5Rnd": {
+		"Ergonomics": 0
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/Saiga_12K_SAI-02_10Rnd/ID_Saiga_12K_SAI-02_10Rnd": {
+		"Ergonomics": -12
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/Saiga_12K_Powermag_Drum_20Rnd/ID_Saiga_12K_Powermag_Drum_20Rnd": {
+		"Ergonomics": -18
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/M700_x338_5rnd/ID_M700_x338_5rnd": {
+		"Ergonomics": 0
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/M700_x338_8rnd/ID_M700_x338_8rnd": {
+		"Ergonomics": -7
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/SRS-A2_x338_5rnd/ID_SRS-A2_x338_5rnd": {
+		"Ergonomics": 0
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/SRS-A2_x338_8rnd/ID_SRS-A2_x338_8rnd": {
+		"Ergonomics": -7
+	},
 	"/Game/Blueprints/InventorySystem/Items/Attachments/Rail/AK_Zenitco_B-13_Rail/ID_AK_Zenitco_B-13_Rail": {
 		"Ergonomics": -3
 	},
@@ -680,13 +740,15 @@
 	},
 	"/Game/Blueprints/InventorySystem/Items/Weapons/Rifle/QBZ-97/ID_QBZ-97": {
 		"Recoil": 34,
-		"Ergonomics": 80
+		"Ergonomics": 80,
+		"RoundsPerMinute": 650
 	},
 	"/Game/Blueprints/InventorySystem/Items/Weapons/Rifle/AUG/A3/ID_AUG_A3": {
 		"Ergonomics": 85
 	},
 	"/Game/Blueprints/InventorySystem/Items/Weapons/Rifle/FN_SCAR-L/ID_FN_SCAR-L": {
-		"Ergonomics": 70
+		"Ergonomics": 70,
+		"RoundsPerMinute": 625
 	},
 	"/Game/Blueprints/InventorySystem/Items/Weapons/Rifle/STV-380/ID_STV-380": {
 		"Recoil": 40,
@@ -736,7 +798,8 @@
 	},
 	"/Game/Blueprints/InventorySystem/Items/Weapons/SMG/PP-19_Vitayz/ID_PP-19_Vitayz": {
 		"Recoil": 57,
-		"Ergonomics": 65
+		"Ergonomics": 65,
+		"RoundsPerMinute": 800
 	},
 	"/Game/Blueprints/InventorySystem/Items/Weapons/SMG/FN_P90/ID_FN_P90": {
 		"Recoil": 40,
@@ -746,19 +809,23 @@
 		"Recoil": 61
 	},
 	"/Game/Blueprints/InventorySystem/Items/Weapons/SMG/KRISS_Vector_45ACP/ID_KRISS_Vector_45ACP": {
-		"Recoil": 47.5
+		"Recoil": 47.5,
+		"RoundsPerMinute": 1100
 	},
 	"/Game/Blueprints/InventorySystem/Items/Weapons/SMG/MP5/ID_MP5": {
 		"Recoil": 49,
-		"Ergonomics": 85
+		"Ergonomics": 85,
+		"RoundsPerMinute": 800
 	},
 	"/Game/Blueprints/InventorySystem/Items/Weapons/SMG/MP5K/ID_MP5K": {
 		"Recoil": 51,
-		"Ergonomics": 84
+		"Ergonomics": 84,
+		"RoundsPerMinute": 900
 	},
 	"/Game/Blueprints/InventorySystem/Items/Weapons/SMG/MP5SD/ID_MP5SD": {
 		"Recoil": 38,
-		"Ergonomics": 83
+		"Ergonomics": 83,
+		"RoundsPerMinute": 700
 	},
 	"/Game/Blueprints/InventorySystem/Items/Weapons/Rifle/Sig_Sauer_MCX_Rattler/ID_Sig_Sauer_MCX_Rattler": {
 		"Recoil": 55,
@@ -784,6 +851,7 @@
 	},
 	"/Game/Blueprints/InventorySystem/Items/Weapons/Rifle/VSS_Vintorez/ID_VSS_Vintorez": {
 		"Recoil": 67,
-		"Ergonomics": 66
+		"Ergonomics": 66,
+		"RoundsPerMinute": 900
 	}
 }

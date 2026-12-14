@@ -1,9 +1,10 @@
 # Unreleased
-* reduced fire rate on several AK rifles to match real values
+* set real fire rates on the AK family, MP5 family, Vector, VSS, PP-19, QBZ-97 and SCAR-L
 * increased ergo penalty on the .46 suppressor so it sits below specialized models
 * rebalanced foregrips to fix underpowered outliers and create better stats spread on M-LOK grips
-* rebalanced Magpul CTR, LMT SOPMOD and Standard M4SS stocks 
-* buffed SOPMOD Ghillie handling to be better than the plain SOPMOD
+* buffed Magpul CTR, LMT SOPMOD and Standard M4SS stocks 
+* buffed SOPMOD Ghillie ergos to be better than the plain SOPMOD
+* rebalanced pistol, shotgun and sniper rifle mags: standard mags are neutral, extended mags cost more the bigger they are
 * fix items with stat value set zero by this mod to not show that stat instead of showing "0"
 
 # 1.5.64
