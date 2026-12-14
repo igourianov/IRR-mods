@@ -30,16 +30,18 @@ Each attachment type and weapon group has its own role instead of one do-all pic
 ### Attachments
 
 * Suppressors only suppress sound. One mounted on a flash hider or brake cancels that device's recoil bonus, so a suppressed build recoils as if it had no muzzle device.
+* The SilencerCo Hybrid 46 fits most calibers, so it costs more ergonomics than the dedicated suppressors.
 * The AS VAL and VSS can't fire without their integral suppressors, which keep their vanilla stats. Their base recoil is raised instead, so they recoil about like a suppressed 7.62x39 AK and handle better.
 * Brakes and compensators reduce recoil much more at a small ergonomics cost. Flash hiders improve ergonomics and slightly reduce recoil. Thread protectors and adapters no longer affect recoil.
-* Stocks are rescaled by build. Lightweight and skeletonized stocks give the most ergonomics and the least recoil reduction, heavy padded stocks the opposite. AR, MCX/MPX, AK and FAL stocks follow this scale, with MCX, MPX and FAL on the AR scale.
+* Stocks are rescaled by build. Lightweight and skeletonized stocks give the most ergonomics and the least recoil reduction, heavy padded stocks the opposite.
 * Buffer tubes, the SKS SAGE and M14 Troy SASS chassis and the QBZ-97 cheek rest lose their recoil bonuses, since they stacked with the stock mounted on them. Buffer tubes also lose some ergonomics. The cheek rest keeps its ergonomics.
-* The Stark SE3 loses ergonomics and the Troy Modular Combat Grip loses recoil reduction, so no foregrip beats the others on every stat.
+* Foregrips now have better stats spread and variety
 * Mags trade capacity for handling. A standard mag is neutral, short mags handle better and extended mags and drums cost more the bigger they are. A weapon's only mag is neutral.
 * Red dots handle better than iron sights. Magnified, hybrid and thermal sights cost more the bigger they are.
 
 ### Weapons
 
+* AK fire rates match the real guns: AK-101 to AK-105 600 rpm, AK-74M and AKS-74 650 rpm, AK-12 and AKS-74U 700 rpm.
 * AKs recoil more per shot to offset the ARs' higher fire rate. An AK with a brake recoils less than an AR with a flash hider. With suppressors on both, the AR is ahead.
 * 7.62x39 AKs recoil more than 5.45 ones. A brake brings them to about AR level.
 * 5.56 rifles that fit no brake (M4A1, MCX Virtus, CQ, QBZ-97) recoil less.
@@ -83,7 +85,7 @@ The mod replaces these game files:
 - The item definitions (`ID_*` under `Items/Attachments`) of:
   - Every muzzle device except the AUG RAT Worx adapter, the M14 National Match brake and the AS VAL and VSS integral suppressors
   - Buffer tubes, AR, MCX, AK and FAL stocks, the SKS SAGE and M14 Troy SASS chassis and the QBZ-97 cheek rest
-  - The Stark SE3 and Troy Modular Combat Grip foregrips
+  - The Stark SE3, Troy Modular Combat Grip, Magpul MOE RVG and every M-LOK foregrip
   - Every rifle, SMG, DMR and LMG mag except the AUG 30 round mag, and the QSZ-92 mag
   - Every sight except iron sights and the CQ carry handle
 - The item definitions of these weapons (`ID_*` under `Items/Weapons`): AK-74M, AK-12, AK-105, AK-101, AK-102, AKS-74, AK-103, AK-104, M4A1, MCX Virtus, CQ, QBZ-97, AUG A3, SCAR-L, STV-380, MK-47, SKS, FAL, M14, SCAR-H, SR-25, Galil ACE, M305, RFB, SVDS, AKS-74U, PP-19 Vityaz, P90, MPX, Vector, MP5, MP5K, MP5SD, Honey Badger, KAC LAMG, RPK-74, RIA VR80, AS VAL and VSS

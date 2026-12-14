@@ -262,6 +262,7 @@ foreach ($e in (Read-EditList 'stats').PSObject.Properties) {
 	if (-not $it) { continue }
 	if ($null -ne $e.Value.Recoil) { $it.Recoil = [double] $e.Value.Recoil }
 	if ($null -ne $e.Value.Ergonomics) { $it.Ergo = [double] $e.Value.Ergonomics }
+	if ($null -ne $e.Value.RoundsPerMinute) { $it.Rpm = [double] $e.Value.RoundsPerMinute }
 }
 
 # A weapon's class is the parent of its tag, Inventory.Items.Weapons.<Class>.<Name>. A reclass.json value is <Class> or <Class>.<Name>.

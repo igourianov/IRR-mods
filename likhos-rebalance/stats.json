@@ -51,7 +51,8 @@
 		"Recoil": 0
 	},
 	"/Game/Blueprints/InventorySystem/Items/Attachments/Muzzle/SilencerCo_Hybrid_46_Suppressor/ID_SilencerCo_Hybrid_46_Suppressor": {
-		"Recoil": 0
+		"Recoil": 0,
+		"Ergonomics": -25
 	},
 	"/Game/Blueprints/InventorySystem/Items/Attachments/Muzzle/SilencerCo_Omega_45k_Suppressor/ID_SilencerCo_Omega_45k_Suppressor": {
 		"Recoil": 0
@@ -210,6 +211,24 @@
 	},
 	"/Game/Blueprints/InventorySystem/Items/Attachments/Foregrip/Troy_Modular_Combat_Grip/ID_Troy_Modular_Combat_Grip": {
 		"Recoil": -6
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Foregrip/BCM_Gunfighter_Mod3_Foregrip/ID_BCM_Gunfighter_Mod3_Foregrip": {
+		"Ergonomics": 4.5
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Foregrip/Daniel_Defense_M-LOK_Vertical_Foregrip/ID_Daniel_Defense_M-LOK_Vertical_Foregrip": {
+		"Recoil": -8,
+		"Ergonomics": 2
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Foregrip/Magpul_MVG_M-LOK_FDE_Vertical_Grip/ID_Magpul_MVG_M-LOK_FDE_Vertical_Grip": {
+		"Recoil": -6.5,
+		"Ergonomics": 3
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Foregrip/Fortis_SHIFT_Short_M-LOK_Angled_Foregrip/ID_Fortis_SHIFT_Short_M-LOK_Angled_Foregrip": {
+		"Recoil": -2.5,
+		"Ergonomics": 6
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Foregrip/Magpul_MOE_RVG_Forerip/ID_Magpul_MOE_RVG_Forerip": {
+		"Ergonomics": 4.5
 	},
 	"/Game/Blueprints/InventorySystem/Items/Attachments/Mag/AK_545x39_Bakelite_30rnd/ID_AK_545x39_Bakelite_30rnd": {
 		"Ergonomics": -1,
@@ -528,6 +547,22 @@
 		"Recoil": -16,
 		"Ergonomics": 8
 	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Stock/AR-15_Standard_M4SS_Buttstock/ID_AR-15_Standard_M4SS_Buttstock": {
+		"Recoil": -9.5,
+		"Ergonomics": 18
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Stock/AR-15_Magpul_CTR_Buttstock/ID_AR-15_Magpul_CTR_Buttstock": {
+		"Recoil": -11.5,
+		"Ergonomics": 17
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Stock/AR-15_LMT_Sopmod_Stock/ID_AR-15_LMT_Sopmod_Stock": {
+		"Recoil": -14,
+		"Ergonomics": 12
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Stock/AR-15_LMT_Sopmod_Ghillie_Stock/ID_AR-15_LMT_Sopmod_Ghillie_Stock": {
+		"Recoil": -14,
+		"Ergonomics": 17
+	},
 	"/Game/Blueprints/InventorySystem/Items/Attachments/Stock/MCX_Collapsible_Stock/ID_MCX_Collapsible_Stock": {
 		"Recoil": -7.5,
 		"Ergonomics": 25
@@ -604,28 +639,35 @@
 		"Ergonomics": -2
 	},
 	"/Game/Blueprints/InventorySystem/Items/Weapons/Rifle/AK-74M/ID_AK-74M": {
-		"Recoil": 55
+		"Recoil": 55,
+		"RoundsPerMinute": 650
 	},
 	"/Game/Blueprints/InventorySystem/Items/Weapons/Rifle/AK-12/ID_AK-12": {
 		"Recoil": 52
 	},
 	"/Game/Blueprints/InventorySystem/Items/Weapons/Rifle/AK-105/ID_AK-105": {
-		"Recoil": 55
+		"Recoil": 55,
+		"RoundsPerMinute": 600
 	},
 	"/Game/Blueprints/InventorySystem/Items/Weapons/Rifle/AK-101/ID_AK-101": {
-		"Recoil": 54
+		"Recoil": 54,
+		"RoundsPerMinute": 600
 	},
 	"/Game/Blueprints/InventorySystem/Items/Weapons/Rifle/AK-102/ID_AK-102": {
-		"Recoil": 54
+		"Recoil": 54,
+		"RoundsPerMinute": 600
 	},
 	"/Game/Blueprints/InventorySystem/Items/Weapons/Rifle/AKS-74/ID_AKS-74": {
-		"Recoil": 54
+		"Recoil": 54,
+		"RoundsPerMinute": 650
 	},
 	"/Game/Blueprints/InventorySystem/Items/Weapons/Rifle/AK-103/ID_AK-103": {
-		"Recoil": 61
+		"Recoil": 61,
+		"RoundsPerMinute": 600
 	},
 	"/Game/Blueprints/InventorySystem/Items/Weapons/Rifle/AK-104/ID_AK-104": {
-		"Recoil": 61
+		"Recoil": 61,
+		"RoundsPerMinute": 600
 	},
 	"/Game/Blueprints/InventorySystem/Items/Weapons/Rifle/Colt_M4A1/ID_Colt_M4A1": {
 		"Recoil": 50

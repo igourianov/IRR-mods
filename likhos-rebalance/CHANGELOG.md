@@ -1,3 +1,10 @@
+# Unreleased
+* reduced fire rate on several AK rifles to match real values
+* increased ergo penalty on the .46 suppressor so it sits below specialized models
+* rebalanced foregrips to fix underpowered outliers and create better stats spread on M-LOK grips
+* rebalanced Magpul CTR, LMT SOPMOD and Standard M4SS stocks 
+* buffed SOPMOD Ghillie handling to be better than the plain SOPMOD
+
 # 1.5.64
 * adjusted bounciness and friction on all grenades
 * smoke and gas grenades last 60 seconds instead of 20 and reach full volume much faster
