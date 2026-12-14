@@ -25,12 +25,8 @@ Extract the zip into `PROJECT QUARANTINE\Test_C\Content\Paks`. You should end up
 
 The mod doesn't need UE4SS or the IRR mod merger.
 
+It conflicts with other mods that change the adrenaline injector or food and drink.
+
 ## Uninstall
 
 Delete `likhos_tacmed_P.pak`.
-
-## Compatibility
-
-The mod replaces the item definitions of the adrenaline injector (`ID_Adrenaline_Injector`) and every food and drink item.
-
-It conflicts with any other mod that replaces those files, and it needs an update after every game patch that changes them.

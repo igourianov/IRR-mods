@@ -67,30 +67,11 @@ Extract the zip into `PROJECT QUARANTINE\Test_C\Content\Paks`. You should end up
 
 The mod doesn't need UE4SS or the IRR mod merger.
 
+It conflicts with other mods that change weapon or attachment stats or grenades, and with mods that move the same weapons to another class.
+
 ## Uninstall
 
 Delete `likhos_rebalance_P.pak`. Weapons, ammo and attachments already in your stash stay there and go back to their vanilla class, caliber and stats.
-
-## Compatibility
-
-The mod moves weapons between classes through its own tag file, `Config/Tags/likhos-rebalance.ini`, so it works alongside mods that replace or merge `DefaultGameplayTags.ini`. It conflicts with any mod that moves the same weapons to another class.
-
-The mod replaces these game files:
-
-- The Rattler's item definition and preset (`ID_Sig_Sauer_MCX_Rattler`, `DA_Sig_Sauer_MCX_Rattler`)
-- The item definition of the 7.62x39 HP round (`ID_762x39_HP`)
-- The F-1 grenade's explosive (`BP_F-1_Hand_Grenade_Explosive`)
-- The three grenade master Blueprints (`BP_MasterExplosive_InstantDamage`, `BP_MasterExplosive_AreaEffect`, `BP_MasterExplosive_Flash_Bang`)
-- The smoke and gas grenades' explosives (`BP_RGD_Smoke_Grenade_Explosive`, `BP_RGR_Gas_Grenade_Explosive`)
-- The item definitions (`ID_*` under `Items/Attachments`) of:
-  - Every muzzle device except the AUG RAT Worx adapter, the M14 National Match brake and the AS VAL and VSS integral suppressors
-  - Buffer tubes, AR, MCX, AK and FAL stocks, the SKS SAGE and M14 Troy SASS chassis and the QBZ-97 cheek rest
-  - The Stark SE3, Troy Modular Combat Grip, Magpul MOE RVG and every M-LOK foregrip
-  - Every rifle, SMG, DMR and LMG mag except the AUG 30 round mag, and the QSZ-92 mag
-  - Every sight except iron sights and the CQ carry handle
-- The item definitions of these weapons (`ID_*` under `Items/Weapons`): AK-74M, AK-12, AK-105, AK-101, AK-102, AKS-74, AK-103, AK-104, M4A1, MCX Virtus, CQ, QBZ-97, AUG A3, SCAR-L, STV-380, MK-47, SKS, FAL, M14, SCAR-H, SR-25, Galil ACE, M305, RFB, SVDS, AKS-74U, PP-19 Vityaz, P90, MPX, Vector, MP5, MP5K, MP5SD, Honey Badger, KAC LAMG, RPK-74, RIA VR80, AS VAL and VSS
-
-It conflicts with any other mod that replaces those files, and it needs an update after every game patch that changes them.
 
 ## Known issues
 

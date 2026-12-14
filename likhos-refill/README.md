@@ -20,12 +20,8 @@ Extract the zip into `PROJECT QUARANTINE\Test_C\Content\Paks`. You should end up
 
 The mod doesn't need UE4SS or the IRR mod merger.
 
+It conflicts with other mods that change ammo box or med box loot.
+
 ## Uninstall
 
 Delete `likhos_refill_P.pak`.
-
-## Compatibility
-
-The mod replaces the loot presets of the ammo box and the two med boxes (`DA_LootContainer_AmmoBox`, `DA_LootContainer_MedBox_01`, `DA_LootContainer_MedBox_02`).
-
-It conflicts with any other mod that replaces those files, and it needs an update after every game patch that changes them.

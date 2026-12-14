@@ -27,12 +27,8 @@ Extract the zip into `PROJECT QUARANTINE\Test_C\Content\Paks`. You should end up
 
 The mod doesn't need UE4SS or the IRR mod merger.
 
+It conflicts with other mods that change enemy loadouts.
+
 ## Uninstall
 
 Delete `likhos_rearmed_P.pak`.
-
-## Compatibility
-
-The mod replaces eleven NPC loadout presets (`DA_Inventory_AI_*`): IGC patrol A, guard and sniper, UICS patrol A, patrol B, guard and sniper, VLF patrol A, patrol B, guard and sniper.
-
-It conflicts with any other mod that replaces those files, and it needs an update after every game patch that changes them.
