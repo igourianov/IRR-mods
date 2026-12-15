@@ -68,12 +68,15 @@ local function on_drop(context, target, item, count)
 		log.debug("ReloadSwap: plan doesn't match the inventory, drop left alone")
 		return
 	end
-	if not comp:CanSwapItems(comp, new.item, comp, old.item, false, {}, {}, false) then
+	-- Out params come back in their tables, keyed by param name. bOutBRotated is how the old magazine fits the new one's cell.
+	local out_rotated = {}
+	if not comp:CanSwapItems(comp, new.item, comp, old.item, false, {}, out_rotated, false) then
 		log.debug("ReloadSwap: %s doesn't fit the cell of %s, drop left alone", id_of(old.item), id_of(new.item))
 		return
 	end
 	-- Deferred: the swap lands about 0.22 s later, ahead of the draw at about 0.5 s, which then finds the new magazine already in the weapon.
-	comp:RequestSwapItem(comp, comp, old.item, new.item, false)
+	-- A swap whose rotation doesn't fit the cell takes the old magazine out of the weapon and drops it anyway, past the stopped drop.
+	comp:RequestSwapItem(comp, comp, old.item, new.item, out_rotated.bOutBRotated == true)
 	count:set(0)
 	log.debug("ReloadSwap: %s swapped into the cell of %s instead of dropped", id_of(old.item), id_of(new.item))
 end
