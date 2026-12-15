@@ -24,7 +24,7 @@ Behavior details, config files and further switches are in `tools/CLAUDE.md`. Re
 ```powershell
 .\tools\build\build.ps1                          # build and deploy every mod folder that has mod.txt
 .\tools\build\build.ps1 likhos-point-and-shoot   # one mod
-.\tools\build\build.ps1 likhos-point-and-shoot likhos-rearmed   # several mods
+.\tools\build\build.ps1 likhos-point-and-shoot,likhos-rearmed   # several mods
 ```
 
 ### tools/publish/publish.ps1
