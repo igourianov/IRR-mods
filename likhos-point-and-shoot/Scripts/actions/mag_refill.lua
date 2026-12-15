@@ -106,6 +106,15 @@ local function penetration(definition)
 	return stat and stat.Value or 0
 end
 
+--- Whether an item sits loose, not held by a magazine's or a weapon's storage, in the containers of only when given.
+local function loose_in(items, entry, only)
+	if only and not only[entry.holder] then return false end
+	local holder = items[entry.holder]
+	local holder_id = holder and id_of(holder.item) or ""
+	-- A weapon's storage holds its chambered round.
+	return holder_id:sub(1, #MAG) ~= MAG and holder_id:sub(1, #WEAPON) ~= WEAPON
+end
+
 --- Source UIDs for the magazine in use order: loose stacks the magazine takes, of its caliber, held in the containers of only when given, by penetration as config says, then smallest stack first.
 ---@return string[]
 local function pick_sources(comp, items, storages, mag_key, only)
@@ -119,11 +128,7 @@ local function pick_sources(comp, items, storages, mag_key, only)
 	for key, entry in pairs(items) do
 		local item = entry.item
 		local id = id_of(item)
-		local holder = items[entry.holder]
-		local holder_id = holder and id_of(holder.item) or ""
-		-- Loose: not held by a magazine's or a weapon's storage. A weapon's storage holds its chambered round.
-		local loose = holder_id:sub(1, #MAG) ~= MAG and holder_id:sub(1, #WEAPON) ~= WEAPON
-		if id:sub(1, #AMMO) == AMMO and loose and (not only or only[entry.holder]) and item.Count > 0 and (not want or caliber(id) == want)
+		if id:sub(1, #AMMO) == AMMO and item.Count > 0 and (not want or caliber(id) == want) and loose_in(items, entry, only)
 			and comp:IsContainerSupportingItem(storage, 0, item) then
 			candidates[#candidates + 1] = { key = key, id = id, count = item.Count, rank = sign * penetration(item.ItemDefinition), n = #candidates }
 		end
@@ -251,22 +256,35 @@ local function run_round()
 	-- Set again every round, as the SKS reload does, for tiles built since the last one.
 	set_tiles({ [session.mag] = true, [source_key] = true }, PENDING)
 	session.fill = fill
-	-- Read before the request: source.item reads the live array, which the request updates at once.
+	-- Everything from items is read before the request: an entry's item reads the live array, which the request updates at once.
+	-- The emptied stack leaves its container's array, so an item after it would then read its neighbour's slot.
 	local last = source.item.Count <= 1
+	local next_key
+	if last then
+		local sources = session.sources
+		-- Checked again here, as a stack moved since the refill started may now sit in a magazine or outside the allowed containers.
+		local only = config.restrict_ammo_source and inventory.rig_and_pockets(comp) or nil
+		local next_source
+		repeat
+			session.at = session.at + 1
+			next_key = sources[session.at]
+			next_source = next_key and items[next_key]
+			if next_source and not loose_in(items, next_source, only) then
+				log.debug("MagRefill: skipped stack %s, no longer a valid source", id_of(next_source.item))
+				next_source = nil
+			end
+		until not next_key or next_source
+		if next_key then
+			session.source_where = where(next_source)
+			log.debug("MagRefill: next stack %s", id_of(next_source.item))
+		end
+	end
 	comp:RequestInternalReload(source.item, guid.copy(mag.item.ItemUID))
 
 	if last then
 		-- Released here, as a stack the request failed to empty would otherwise stay locked.
 		set_tiles({ [source_key] = true }, NONE)
-		local sources = session.sources
-		repeat session.at = session.at + 1 until not sources[session.at] or items[sources[session.at]]
-		local next_key = sources[session.at]
-		if next_key then
-			local next_source = items[next_key]
-			session.source_where = where(next_source)
-			set_tiles({ [next_key] = true }, PENDING)
-			log.debug("MagRefill: next stack %s", id_of(next_source.item))
-		end
+		if next_key then set_tiles({ [next_key] = true }, PENDING) end
 	end
 end
 

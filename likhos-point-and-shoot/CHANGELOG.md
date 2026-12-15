@@ -1,3 +1,7 @@
+# Unreleased
+* fixed Refill Magazine sometimes stopping when an ammo stack runs out even though another stack of the same ammo is left
+* Refill Magazine skips an ammo stack that was moved into a magazine, or out of the rig and pockets with `restrict_ammo_source`, after the refill started
+
 # 2.16.414
 * added audio icon and mic static sound when using PTT
 * removed the TacMed first aid kit migration, since TacMed no longer turns the IFAK and MFAK into pouches
