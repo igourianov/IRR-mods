@@ -1,9 +1,8 @@
 # Unreleased
 * fixed Refill Magazine sometimes stopping when an ammo stack runs out even though another stack of the same ammo is left
-* Refill Magazine skips an ammo stack that was moved into a magazine, or out of the rig and pockets with `restrict_ammo_source`, after the refill started
-* fixed reload on full rig still dropping the old magazine when the new one sat rotated in the rig, e.g. the P90 magazine in the Wartech rig
-* `restrict_ammo_source` is on by default, so Refill Magazine takes ammo only from the rig and pockets
-* `player_body_volume` defaults to 60
+* fixed Refill Magazine picking up ammo stack that have been moved out
+* fixed reload on full rig P90 magazines in some rigs
+* set `restrict_ammo_source=true` and `player_body_volume=60` config defaults
 
 # 2.16.414
 * added audio icon and mic static sound when using PTT
