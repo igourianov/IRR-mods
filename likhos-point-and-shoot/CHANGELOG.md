@@ -1,8 +1,9 @@
 # Unreleased
+* added 2 mixed ammo modes to the Refill Magazine function (set in config.lua)
 * fixed Refill Magazine sometimes stopping when an ammo stack runs out even though another stack of the same ammo is left
 * fixed Refill Magazine picking up ammo stack that have been moved out
 * fixed reload on full rig P90 magazines in some rigs
-* set `restrict_ammo_source=true` and `player_body_volume=60` config defaults
+* set `restrict_ammo_source=true`, `mag_refill_ammo="mix_even"` and `player_body_volume=60` config defaults
 
 # 2.16.414
 * added audio icon and mic static sound when using PTT

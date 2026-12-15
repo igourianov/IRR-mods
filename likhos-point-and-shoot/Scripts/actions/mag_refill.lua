@@ -1,4 +1,5 @@
 -- actions/mag_refill.lua : the Refill Magazine key loads the fullest magazine in the rig or pockets one round at a time from loose ammo anywhere in the inventory, or only in the rig and pockets when config.restrict_ammo_source is set (docs/solutions/mag-refill.md).
+-- config.mag_refill_ammo picks the order of the ammo types, or mixes them in shares (docs/solutions/mag-refill-mix.md).
 --
 -- Game names come from docs/modding-findings.md (Items, Magazines and ammo).
 -- A press starts a refill and a second press ends it. tick() runs it from main.lua's frame loop, since the bind's own phases run only while the key is down.
@@ -29,9 +30,18 @@ local NONE, PENDING = 0, 1
 local ZERO_GUID = { A = 0, B = 0, C = 0, D = 0 }
 local ROUND_S = config.mag_refill_round_ms / 1000
 
+-- config.mag_refill_ammo values. order: the sign on penetration when types are sorted ascending. weight: a type's target weight from its loose rounds at start.
+-- Weight 0 ties every type on every round, so the first type in order with stacks left takes it.
+local MODES = {
+	best      = { order = -1, weight = function() return 0 end },
+	worst     = { order = 1,  weight = function() return 0 end },
+	mix_even  = { order = -1, weight = function() return 1 end },
+	mix_ratio = { order = -1, weight = function(rounds) return rounds end },
+}
+
 -- The running refill, or nil.
--- mag and source: guid.str UIDs. where: the item's holder and slot when the session took it, so a move ends the refill.
--- sources: the source UIDs in use order, at: index of the current one, past the end once the last is used up.
+-- mag: guid.str UID. mag_where: its holder and slot when the session took it, so a move ends the refill.
+-- types: ammo types in order. Each has id, stacks (source UIDs in use order), at (index of the current stack, past the end once the last is used up), where (the current stack's holder and slot when taken), weight and loaded (rounds this refill requested from it).
 -- fill: the magazine's rounds before the last request, nil before the first. next_at: os.clock() when the next round runs.
 local session = nil
 
@@ -89,11 +99,38 @@ local function set_tiles(uids, state)
 	end
 end
 
+--- The type the next round takes: the one furthest below its target share of the rounds loaded from the types with stacks left, the first in order on a tie. Nil once every type is used up.
+local function next_type()
+	local loaded, weight = 0, 0
+	for _, ammo in ipairs(session.types) do
+		if ammo.stacks[ammo.at] then loaded, weight = loaded + ammo.loaded, weight + ammo.weight end
+	end
+	local pick, pick_score
+	for _, ammo in ipairs(session.types) do
+		if ammo.stacks[ammo.at] then
+			-- The type's shortfall after one more round, scaled by the total weight to stay in integers.
+			local score = ammo.weight * (loaded + 1) - ammo.loaded * weight
+			if not pick or score > pick_score then pick, pick_score = ammo, score end
+		end
+	end
+	return pick
+end
+
+--- UIDs of the session's magazine and the current stack of every type it draws from: the next type, and in a mix every type with stacks left.
+local function locked()
+	local uids = { [session.mag] = true }
+	local next_ammo = next_type()
+	for _, ammo in ipairs(session.types) do
+		local key = ammo.stacks[ammo.at]
+		-- Only a mix mode gives weight, so "best" and "worst" lock the next type alone.
+		if key and (ammo == next_ammo or ammo.weight > 0) then uids[key] = true end
+	end
+	return uids
+end
+
 local function stop(reason)
 	if not session then return end
-	local uids = { [session.mag] = true }
-	local source = session.sources[session.at]
-	if source then uids[source] = true end
+	local uids = locked()
 	-- Cleared first, so a failure to release the tiles still ends the refill.
 	session = nil
 	log.debug("MagRefill: stopped, %s", reason)
@@ -115,14 +152,13 @@ local function loose_in(items, entry, only)
 	return holder_id:sub(1, #MAG) ~= MAG and holder_id:sub(1, #WEAPON) ~= WEAPON
 end
 
---- Source UIDs for the magazine in use order: loose stacks the magazine takes, of its caliber, held in the containers of only when given, by penetration as config says, then smallest stack first.
----@return string[]
-local function pick_sources(comp, items, storages, mag_key, only)
+--- Ammo types for the magazine in order, each with its source UIDs in use order and its loose rounds: loose stacks the magazine takes, of its caliber, held in the containers of only when given.
+--- Types go by penetration times order ascending, then by tag. A type's stacks go smallest first.
+---@return { id: string, stacks: string[], rounds: integer }[]
+local function pick_types(comp, items, storages, mag_key, only, order)
 	local storage = storages[mag_key]
 	local loaded = storage.ContainerItems
 	local want = #loaded > 0 and caliber(id_of(loaded[1])) or nil
-	-- Sorted ascending, so "best" negates penetration to put the highest first.
-	local sign = config.mag_refill_ammo == "worst" and 1 or -1
 
 	local candidates = {}
 	for key, entry in pairs(items) do
@@ -130,7 +166,7 @@ local function pick_sources(comp, items, storages, mag_key, only)
 		local id = id_of(item)
 		if id:sub(1, #AMMO) == AMMO and item.Count > 0 and (not want or caliber(id) == want) and loose_in(items, entry, only)
 			and comp:IsContainerSupportingItem(storage, 0, item) then
-			candidates[#candidates + 1] = { key = key, id = id, count = item.Count, rank = sign * penetration(item.ItemDefinition), n = #candidates }
+			candidates[#candidates + 1] = { key = key, id = id, count = item.Count, rank = order * penetration(item.ItemDefinition), n = #candidates }
 		end
 	end
 
@@ -143,17 +179,26 @@ local function pick_sources(comp, items, storages, mag_key, only)
 
 	-- An empty magazine takes the caliber of the first source.
 	want = want or (candidates[1] and caliber(candidates[1].id))
-	local out = {}
+	-- Sorted by tag before count, so a type's stacks sit together.
+	local types = {}
 	for _, c in ipairs(candidates) do
-		if caliber(c.id) == want then out[#out + 1] = c.key end
+		if caliber(c.id) == want then
+			local ammo = types[#types]
+			if not (ammo and ammo.id == c.id) then
+				ammo = { id = c.id, stacks = {}, rounds = 0 }
+				types[#types + 1] = ammo
+			end
+			ammo.stacks[#ammo.stacks + 1] = c.key
+			ammo.rounds = ammo.rounds + c.count
+		end
 	end
-	return out
+	return types
 end
 
---- The fullest magazine directly in the rig or pockets that isn't full and has ammo, first in grid order on a tie, with its sources.
+--- The fullest magazine directly in the rig or pockets that isn't full and has ammo, first in grid order on a tie, with its ammo types.
 ---@return string? uid
----@return string[]? sources
-local function pick_mag(comp, items, storages)
+---@return { id: string, stacks: string[], rounds: integer }[]? types
+local function pick_mag(comp, items, storages, order)
 	local rig_and_pockets = inventory.rig_and_pockets(comp)
 	local only = config.restrict_ammo_source and rig_and_pockets or nil
 	local mags = {}
@@ -169,8 +214,8 @@ local function pick_mag(comp, items, storages)
 		return a.n < b.n
 	end)
 	for _, mag in ipairs(mags) do
-		local sources = pick_sources(comp, items, storages, mag.key, only)
-		if #sources > 0 then return mag.key, sources end
+		local types = pick_types(comp, items, storages, mag.key, only, order)
+		if #types > 0 then return mag.key, types end
 	end
 	return nil
 end
@@ -183,21 +228,20 @@ local function start()
 		return
 	end
 	local items, storages = index(comp)
-	local mag, sources = pick_mag(comp, items, storages)
+	local mode = MODES[config.mag_refill_ammo] or MODES.best
+	local mag, types = pick_mag(comp, items, storages, mode.order)
 	if not mag then
 		log.debug("MagRefill: no magazine with ammo to fill in the rig or pockets")
 		return
 	end
 
-	local mag_entry, first = items[mag], sources[1]
-	local first_entry = items[first]
-	session = {
-		mag = mag, mag_where = where(mag_entry),
-		sources = sources, at = 1, source_where = where(first_entry),
-		next_at = os.clock() + ROUND_S,
-	}
-	set_tiles({ [mag] = true, [first] = true }, PENDING)
-	log.debug("MagRefill: filling %s from %d stack(s), first %s", id_of(mag_entry.item), #sources, id_of(first_entry.item))
+	for _, ammo in ipairs(types) do
+		ammo.at, ammo.where, ammo.weight, ammo.loaded = 1, where(items[ammo.stacks[1]]), mode.weight(ammo.rounds), 0
+	end
+	local mag_entry = items[mag]
+	session = { mag = mag, mag_where = where(mag_entry), types = types, next_at = os.clock() + ROUND_S }
+	set_tiles(locked(), PENDING)
+	log.debug("MagRefill: filling %s from %d ammo type(s), first %s", id_of(mag_entry.item), #types, types[1].id)
 end
 
 ---@return UObject?
@@ -242,32 +286,33 @@ local function run_round()
 		stop("magazine full")
 		return
 	end
-	local source_key = session.sources[session.at]
-	if not source_key then
+	local ammo = next_type()
+	if not ammo then
 		stop("out of ammo")
 		return
 	end
+	local source_key = ammo.stacks[ammo.at]
 	local source = items[source_key]
-	if not (source and where(source) == session.source_where) then
+	if not (source and where(source) == ammo.where) then
 		stop("ammo gone or moved")
 		return
 	end
 
 	-- Set again every round, as the SKS reload does, for tiles built since the last one.
-	set_tiles({ [session.mag] = true, [source_key] = true }, PENDING)
+	set_tiles(locked(), PENDING)
 	session.fill = fill
 	-- Everything from items is read before the request: an entry's item reads the live array, which the request updates at once.
 	-- The emptied stack leaves its container's array, so an item after it would then read its neighbour's slot.
 	local last = source.item.Count <= 1
 	local next_key
 	if last then
-		local sources = session.sources
+		local stacks = ammo.stacks
 		-- Checked again here, as a stack moved since the refill started may now sit in a magazine or outside the allowed containers.
 		local only = config.restrict_ammo_source and inventory.rig_and_pockets(comp) or nil
 		local next_source
 		repeat
-			session.at = session.at + 1
-			next_key = sources[session.at]
+			ammo.at = ammo.at + 1
+			next_key = stacks[ammo.at]
 			next_source = next_key and items[next_key]
 			if next_source and not loose_in(items, next_source, only) then
 				log.debug("MagRefill: skipped stack %s, no longer a valid source", id_of(next_source.item))
@@ -275,10 +320,11 @@ local function run_round()
 			end
 		until not next_key or next_source
 		if next_key then
-			session.source_where = where(next_source)
+			ammo.where = where(next_source)
 			log.debug("MagRefill: next stack %s", id_of(next_source.item))
 		end
 	end
+	ammo.loaded = ammo.loaded + 1
 	comp:RequestInternalReload(source.item, guid.copy(mag.item.ItemUID))
 
 	if last then
