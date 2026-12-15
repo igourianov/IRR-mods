@@ -51,7 +51,7 @@ return {
 	-- Refill Magazine: source of loose ammo
 	-- true: pockets and rig only
 	-- false: whole player inventory
-	restrict_ammo_source = false,
+	restrict_ammo_source = true,
 	-- Refill Magazine: which ammo type goes in first when the magazine's caliber has several in the inventory
 	-- "best": the highest penetration first
 	-- "worst": the lowest first
@@ -90,7 +90,7 @@ return {
 	-- Lowers your own footsteps apart from enemy footsteps, which the game's Footsteps slider scales alike. Enemies hear you as before
 	-- 0 to 100: percent of the game's volume
 	-- nil: vanilla volume
-	player_body_volume = nil,
+	player_body_volume = 60,
 
 	-- Holding the Hold Breath key holds breath until release. A tap still toggles
 	hold_breath = true,

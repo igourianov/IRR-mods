@@ -22,7 +22,7 @@ Every mod feature, that isn't a new keybind, can be disabled in `config.lua`.
 - `⌨` **Combat Heal (Tap/Hold):** tap for a painkiller, hold to treat bleed, fracture or missing health. One problem per press. Uses items from anywhere in the inventory. Quickest items first.
 - `⌨` **Adrenaline/Food (Tap/Hold):** tap to inject adrenaline, hold to consume food or drink. Uses items from anywhere in the inventory. Recommended to use with [Likho's TacMed](https://www.nexusmods.com/incursionredriver/mods/440), which makes adrenaline, food and drink passive buffs worth keeping up.
 - `⌨` **Select Grenade (Tap/Hold/Double Tap):** equips a grenade by type: tap for frag, hold for smoke or gas, double tap for flashbang. Like vanilla, equips grenades only from the rig or pockets.
-- `⌨` **Refill Magazine:** loads a magazine in your rig or pockets one round at a time (like the SKS reload) from loose ammo anywhere in the inventory. Press again to stop.
+- `⌨` **Refill Magazine:** loads a magazine in your rig or pockets one round at a time (like the SKS reload) from loose ammo in your rig or pockets. Press again to stop.
 
 ## Movement and stance
 
@@ -50,7 +50,7 @@ Every mod feature, that isn't a new keybind, can be disabled in `config.lua`.
 ## Vanilla fixes
 
 - **Right click on a keybind:** vanilla binds the right mouse button to it right away. Now *Right Click* clears the keybind to None. The right mouse button can still be bound after a *Click* on the keybind.
-- **Player body volume:** config var to lower your own footsteps volume without lowering enemy footsteps. Enemies hear you as before. Set in `config.lua`, off by default.
+- **Player body volume:** config var to lower your own footsteps volume without lowering enemy footsteps. Enemies hear you as before.
 
 
 # Install UE4SS (prerequisite)
