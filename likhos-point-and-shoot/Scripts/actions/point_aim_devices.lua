@@ -118,7 +118,7 @@ local function relight(weapon)
 	end
 end
 
---- Make `selection` the selection of `weapon`, or clear it when it already is.
+--- Make `selection` the selection of `weapon`, or clear it when it already is or `selection` is nil.
 function M.select(weapon, selection)
 	selected[weapon] = selected[weapon] ~= selection and selection or nil
 	log.info("Device menu: weapon %s selection %s", weapon, selected[weapon] and selected[weapon].key or "none")

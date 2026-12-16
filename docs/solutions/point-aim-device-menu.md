@@ -5,7 +5,7 @@
 The player chooses what point aim lights on each gun, through a menu rather than a key toggle. Like a real gun, point aim works one thumb button: it lights either the white light or the laser unit in one of its preset modes, never a combination of the player's making.
 
 * Holding a key shows a tactical menu of four slots, one per selection, each always in the same place: white light, visible laser, IR laser, and IR laser with IR light. A slot is empty when the gun lacks what it needs, and it still keeps its place.
-* The selections are mutually exclusive. Pointing at a slot and releasing selects it, replacing the gun's previous selection. Releasing on the selected slot deselects it, so point aim lights nothing. Selecting lights nothing by itself.
+* The selections are mutually exclusive. Pointing at a slot and releasing selects it, replacing the gun's previous selection. Releasing on the selected slot or on an empty one deselects, so point aim leaves the devices alone. Selecting lights nothing by itself.
 * Unlike the vanilla wheel, the menu shows which slot is selected.
 * While the menu is up, the weapon takes the same pose as Cycle Fire Mode's hold: the support hand comes off, as in the open inventory, and goes back on when the menu closes.
 * Point aim lights the gun's selection, whatever the NVG state. The player switches the selection when switching NVG on or off, as with the mode selector of a real laser unit.
@@ -41,7 +41,7 @@ The menu's selections follow these modes without the power levels. IR illuminato
 ### Decided
 
 * The menu is the mod's own widget, not the vanilla wheel. The vanilla wheel varies in slot count and has no selection to show. The vanilla wheel, its key and the vanilla tactical device keys (cycle and toggle) are untouched.
-* The menu always has four slots, added to the ring in one fixed order: white light, visible laser, IR laser, IR laser with IR light. A slot the equipped gun can't fill is still added, as an empty slot, so each selection keeps its place wherever the ring's own layout puts it. The IR laser with IR light slot is filled when one attachment carries both, as one unit's mode switch works them. Its picture is that unit's. Releasing on an empty slot does nothing.
+* The menu always has four slots, added to the ring in one fixed order: white light, visible laser, IR laser, IR laser with IR light. A slot the equipped gun can't fill is still added, as an empty slot, so each selection keeps its place wherever the ring's own layout puts it. The IR laser with IR light slot is filled when one attachment carries both, as one unit's mode switch works them. Its picture is that unit's. Releasing on an empty slot clears the gun's selection. Releasing with nothing pointed at changes nothing.
 * A slot shows its label. The selected slot, when filled, shows the selected look, a blue border like the objective marker's, distinct from the others and from the green NVG tint. Hover highlight works as in the vanilla wheel. The menu shows the selection only, never whether a device is lit.
 * A new bind, Point Aim Device Menu (Hold), opens the menu on press and closes it on release, acting on the slot pointed at when released. Pointing at nothing changes nothing. With no weapon equipped the menu doesn't open. Ruled out: the vanilla wheel key and a Flashlight hold or double tap.
 * While the menu is open, mouse look is ignored. Other input works as usual.
@@ -108,7 +108,7 @@ Cycle Fire Mode's hold, held and release drive a hand-off pose of its own from `
 
 ### keybinds/map.lua
 
-A `LikhosDeviceMenu` entry after Flashlight, displayed as `Point Aim Device Menu (Hold)`. Its description: hold to choose what point aim activates on the equipped gun, each gun keeping its own choice; point at a slot and release to select it, or release on the selected one to deselect; one selection at a time, switched by the player along with NVG. The Point Aim description says point aim activates the selection made in the menu.
+A `LikhosDeviceMenu` entry after Flashlight, displayed as `Point Aim Device Menu (Hold)`. Its description: hold to choose what point aim activates on the equipped gun, each gun keeping its own choice; point at a slot and release to select it, or release on the selected one or an empty one to deselect; one selection at a time, switched by the player along with NVG. The Point Aim description says point aim activates the selection made in the menu.
 
 ### config.lua, README.md and CHANGELOG.md
 

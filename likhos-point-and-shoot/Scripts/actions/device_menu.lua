@@ -175,7 +175,7 @@ local function hide()
 	if ring then ring:SetVisibility(COLLAPSED) end
 end
 
---- Select the slot pointed at, if the weapon can fill it, close the menu and put the hand back on.
+--- Select the slot pointed at, or clear the selection on an empty one, close the menu and put the hand back on.
 local function release()
 	local state = open
 	open = nil
@@ -184,7 +184,7 @@ local function release()
 	hide()
 	pose.stop()
 	local slot = state and state.slots[index + 1]
-	if slot and slot.filled then point_aim_devices.select(state.weapon, slot.selection) end
+	if slot then point_aim_devices.select(state.weapon, slot.filled and slot.selection or nil) end
 end
 
 --- Define the Tactical Device action. Its held does nothing until the hold has opened the menu.

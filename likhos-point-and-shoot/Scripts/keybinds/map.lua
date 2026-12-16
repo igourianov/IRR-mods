@@ -44,9 +44,7 @@ Activates the tactical device selected with Tactical Device.]],
 		description = [[
 Tap to toggle the tactical device selected for the equipped gun. Point Aim activates the same selection.
 
-Hold for a menu to choose it: white light, vis laser, IR laser or IR laser + light. Point at a slot and release to select it. Release on the selected one to clear it. Each gun keeps its own choice.
-
-Switch it along with NVG.]],
+Hold for a menu to choose it: white light, vis laser, IR laser or IR laser + light. Point at a slot and release to select it. Release on the selected or an empty slot to clear it. Each gun keeps its own choice.]],
 	},
 	{
 		name = "LikhosSwitchFireMode",
