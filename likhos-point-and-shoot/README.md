@@ -21,7 +21,7 @@ Every mod feature, that isn't a new keybind, can be disabled in `config.lua`.
 - `⌨` **Combat Heal (Tap/Hold):** tap for a painkiller, hold to treat bleed, fracture or missing health. One problem per press. Uses items from anywhere in the inventory. Quickest items first.
 - `⌨` **Adrenaline/Food (Tap/Hold):** tap to inject adrenaline, hold to consume food or drink. Uses items from anywhere in the inventory. Recommended to use with [Likho's TacMed](https://www.nexusmods.com/incursionredriver/mods/440), which makes adrenaline, food and drink passive buffs worth keeping up.
 - `⌨` **Select Grenade (Tap/Hold/Double Tap):** equips a grenade by type: tap for frag, hold for smoke or gas, double tap for flashbang. Like vanilla, equips grenades only from the rig or pockets.
-- `⌨` **Refill Magazine:** loads a magazine in your rig or pockets one round at a time (like the SKS reload) from loose ammo in your rig or pockets. Press again to stop.
+- `⌨` **Refill Magazine:** loads the fullest magazine in your rig or pockets from loose ammo in your rig or pockets, best ammo first, stack after stack. In a raid the weapon is holstered and the rounds go in one by one, aiming or the stop key interrupts it. In the hideout it's instant. Press again to stop.
 
 ## Movement and stance
 

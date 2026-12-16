@@ -84,7 +84,7 @@ Double tap: flashbang.]],
 		name = "LikhosMagRefill",
 		display = "Refill Magazine",
 		description = [[
-Loads the fullest magazine in the rig or pockets one round at a time, from loose ammo anywhere in player's inventory.
+Loads the fullest magazine in the rig or pockets from loose ammo, the way dragging the ammo onto it does.
 
 Press again to stop.]],
 	},

@@ -46,19 +46,15 @@ return {
 	-- false: whole player inventory
 	restrict_medical_source = false,
 
-	-- Refill Magazine: milliseconds to load one round
-	mag_refill_round_ms = 350,
 	-- Refill Magazine: source of loose ammo
 	-- true: pockets and rig only
 	-- false: whole player inventory
 	restrict_ammo_source = true,
-	-- Refill Magazine: how ammo types go in when the magazine's caliber has several available
+	-- Refill Magazine: which ammo type goes in first when the magazine's caliber has several available
 	-- "best": the highest penetration first
 	-- "worst": the lowest first
-	-- "mix_even": mixed in equal shares
-	-- "mix_ratio": mixed in proportion to the loose rounds of each type
-	---@type "best"|"worst"|"mix_even"|"mix_ratio"
-	mag_refill_ammo = "mix_even",
+	---@type "best"|"worst"
+	mag_refill_ammo = "best",
 
 	-- A reload with a full rig puts the old magazine where the new one was instead of dropping it, when it fits there
 	reload_swap = true,
