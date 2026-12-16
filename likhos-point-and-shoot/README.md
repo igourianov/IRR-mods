@@ -10,7 +10,7 @@ Every mod feature, that isn't a new keybind, can be disabled in `config.lua`.
 
 - **Reload on full rig:** swap magazines if they're the same size instead of dropping used mag on the ground.
 - `⌨` **Point Aim (Hold):** goes straight into the point aim pose, bypassing ADS. Works best on a mouse side button.
-- `⌨` **Point Aim Device Menu (Hold):** a radial menu with one slot per tactical device type, to arm or disarm what point aim activates. Each gun keeps its own choice. Armed devices are highlighted. Vis laser and white light exclude each other.
+- `⌨` **Point Aim Device Menu (Hold):** a radial menu with one slot per tactical device type, to select what point aim activates. Each gun keeps its own choice. Vis laser and white light exclude each other (you only have one thumb on the left hand). Filtered by NVG state.
 - `⌨` **Flashlight (Hold/Toggle):** activates the white weapon light, without the radial menu.
 - `⌨` **Cycle Fire Mode (Tap/Hold):** an enhanced version of the vanilla switch. Tap to switch, hold to see the selected fire mode without switching.
 - `⌨` **Select Fire Mode (Tap/Hold/Double Tap):** selects the desired fire mode directly: tap for semi, double tap for burst, hold for auto. Alternative to the above.

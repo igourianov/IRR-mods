@@ -48,6 +48,8 @@ Activates the tactical devices armed in the Point Aim Device Menu that suit your
 		description = [[
 Hold to choose the tactical devices Point Aim activates on the equipped gun. Each gun keeps its own choice. Point at a device and release to arm or disarm it. Armed devices are highlighted.
 
+Point Aim picks IR or visible devices by NVG state.
+
 Vis laser and white light exclude each other: arming one disarms the other.]],
 	},
 	{
