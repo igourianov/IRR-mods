@@ -1,3 +1,6 @@
+# 1.5.50
+* rebuilt for game patch 1.4.1.0
+
 # 1.5.49
 * fixed pork pâté stamina buff (vanilla had none)
 * reworked food/drink healing values

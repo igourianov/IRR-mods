@@ -1,3 +1,6 @@
+# 1.8.77
+* rebuilt for game patch 1.4.1.0
+
 # 1.8.75
 * set real fire rates on the AK family, MP5 family, Vector, VSS, PP-19, QBZ-97 and SCAR-L
 * increased ergo penalty on the .46 suppressor so it sits below specialized models

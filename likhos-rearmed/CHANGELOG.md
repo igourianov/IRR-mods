@@ -1,3 +1,6 @@
+# 3.0.118
+* rebuilt for game patch 1.4.1.0
+
 # 3.0.117
 * VLF patrols now carry the SKS and Norinco CQ
 * VLF guards: QBZ-97, STV-380 and AK-101 to AK-104
