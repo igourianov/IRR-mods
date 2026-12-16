@@ -1,6 +1,6 @@
--- actions/devices.lua : a weapon's tactical devices by kind and vision, and whether the player's NVG is on (docs/solutions/point-aim-ir-light.md).
+-- actions/devices.lua : a weapon's tactical devices by kind and vision (docs/solutions/point-aim-ir-light.md).
 --
--- Every game name here comes from the Recon sections of docs/solutions/point-aim-auto-laser.md (lasers) and docs/solutions/point-aim-devices.md (lights, night vision).
+-- Every game name here comes from the Recon sections of docs/solutions/point-aim-auto-laser.md (lasers) and docs/solutions/point-aim-devices.md (lights).
 -- Works on a WeaponComponent handed in by the caller and holds no UObject between calls.
 -- A missing game name raises. A caller that must go on without its device calls through M.try.
 
@@ -16,7 +16,6 @@ local hooks = hook.new("device handling", "the action continues without it")
 ---@return any? # fn's result, nil when it fails
 M.try = hooks.try
 
-local NVG_SUBSYSTEM = "IRRNightVision_Subsystem"
 local DEVICE_OFF, DEVICE_ON = 0, 1   -- EIRRTacticalDeviceState
 
 -- The infrared flags read false on IR lasers. Visible and IR lasers differ only in their default laser material.
@@ -43,13 +42,6 @@ local KINDS = {
 		vision = function(dev) return dev.bHasInfraredMode and "ir" or "visible" end,
 	},
 }
-
-function M.nvg_on()
-	-- A per-level object, so it is looked up on every call.
-	local nvg = FindFirstOf(NVG_SUBSYSTEM)
-	if not util.valid(nvg) then error(NVG_SUBSYSTEM .. " not found") end
-	return nvg:IsInfraredModeEnabledOnPlayer()
-end
 
 --- The first device on `wc` of `kind` ("laser" or "light") and `vision` ("ir" or "visible").
 ---@return UObject? # nil when the weapon has none

@@ -18,7 +18,6 @@ local hooks = hook.new("device menu", "the menu stays closed")
 local RING_CLASS    = "/Game/ThirdParty/GenericRadialMenus/UMG/UMG_RadialMenu.UMG_RadialMenu_C"
 local ICON_CLASS    = "/Game/ThirdParty/GenericRadialMenus/UMG/UMG_BasicRadialIcon.UMG_BasicRadialIcon_C"
 local CANVAS_CLASS  = "/Script/UMG.CanvasPanel"
-local INVENTORY_LIB = "/Script/Test_C.Default__InventoryFunctionLibrary"
 local WIDGET_LIB    = "/Script/UMG.Default__WidgetBlueprintLibrary"
 
 -- The vanilla wheel's ring settings that differ from the ring's class defaults.
@@ -39,11 +38,11 @@ local HIT_TEST_INVISIBLE = 3
 -- EHorizontalAlignment, EVerticalAlignment
 local FILL = 0
 
--- Path of the canvas holding the ring, on the HUD it was made on.
-local canvas_path = nil
+-- Path of the ring, on the HUD it was made on. Its canvas stays shown, empty and click-through, and the ring shows only while the menu is open.
+local ring_path = nil
 -- Non-nil while the menu is open. Plain values only.
 --   weapon : key of the weapon the menu opened on, whose selection a release changes
---   slots  : by ring index + 1, { key, filled }
+--   slots  : by ring index + 1, { selection, filled }
 --   x, y   : the pointer, the mouse movement summed since the menu opened, clamped to the ring's input radius
 local open = nil
 -- Whether this module asked the controller to ignore look input. The controller counts requests, so each one is undone exactly once.
@@ -59,33 +58,33 @@ local function clamp(v, limit)
 	return math.max(-limit, math.min(limit, v))
 end
 
---- The canvas on the live HUD that holds the ring, created on first use there.
---- Its ring takes the vanilla ring's settings and its slot layout, a 720 square at the center.
-local function menu_canvas(hud, template)
-	local canvas = canvas_path and StaticFindObject(canvas_path)
+---@return UObject? # the ring last made, wherever its HUD is now
+local function last_ring()
+	local ring = ring_path and StaticFindObject(ring_path)
+	return util.valid(ring) and ring or nil
+end
+
+--- The ring on the live HUD, created on first use there in a canvas of its own.
+--- It takes the vanilla ring's settings and its slot layout, a 720 square at the center.
+local function menu_ring(hud, template)
+	local ring = last_ring()
+	local canvas = ring and ring:GetParent()
 	local parent = util.valid(canvas) and canvas:GetParent() or nil
-	if util.valid(parent) and parent:GetFullName() == hud.Content:GetFullName() then return canvas end
+	if util.valid(parent) and parent:GetFullName() == hud.Content:GetFullName() then return ring end
 
 	canvas = StaticConstructObject(StaticFindObject(CANVAS_CLASS), hud.WidgetTree)
-	local ring = StaticFindObject(WIDGET_LIB):Create(hud, StaticFindObject(RING_CLASS), hud:GetOwningPlayer())
+	ring = StaticFindObject(WIDGET_LIB):Create(hud, StaticFindObject(RING_CLASS), hud:GetOwningPlayer())
 	if not (util.valid(canvas) and util.valid(ring)) then error("device menu widgets not created") end
 	-- Set before the ring is built: PreConstruct reads them.
 	for _, property in ipairs(RING_PROPERTIES) do ring[property] = template[property] end
-	canvas:SetVisibility(COLLAPSED)
+	ring:SetVisibility(COLLAPSED)
+	canvas:SetVisibility(HIT_TEST_INVISIBLE)
 	local slot = hud.Content:AddChild(canvas)
 	slot:SetHorizontalAlignment(FILL)
 	slot:SetVerticalAlignment(FILL)
 	canvas:AddChild(ring):SetLayout(template.Slot:GetLayout())
-	canvas_path = util.path(canvas)
-	return canvas
-end
-
---- The item of the attachment carrying dev, which gives its slot the attachment's picture.
-local function device_item(dev)
-	local owner = dev:GetOwner()
-	local inventory = util.valid(owner) and StaticFindObject(INVENTORY_LIB):GetInventoryComponent(owner) or nil
-	if not util.valid(inventory) then return nil end
-	return inventory.PickUpContainerItem.ContainerItem
+	ring_path = util.path(ring)
+	return ring
 end
 
 --- Put one icon per slot on the ring, in menu order, empty ones included so each selection keeps its place.
@@ -105,7 +104,8 @@ local function fill(hud, ring, style, slots)
 			[UNHIGHLIGHT] = (filled and slot.selected) and SELECTED_COLOR or copy_color(style[UNHIGHLIGHT]),
 			[TRANSITION]  = style[TRANSITION],
 		}
-		local item = filled and device_item(slot.devices[1])
+		-- The picture of the attachment carrying the selection's first device.
+		local item = filled and player.item(slot.devices[1]:GetOwner())
 		if item then icon.Item = item end
 		ring:AddChildToRadialMenu(icon, {})
 		if filled then
@@ -114,7 +114,7 @@ local function fill(hud, ring, style, slots)
 			icon.ActionText:SetText(FText(slot.selection.label))
 			icon.ActionText:SetVisibility(HIT_TEST_INVISIBLE)
 		end
-		plain[i] = { key = slot.selection.key, filled = filled }
+		plain[i] = { selection = slot.selection, filled = filled }
 	end
 	return plain
 end
@@ -133,18 +133,12 @@ local function press()
 	if not util.valid(template) then error("vanilla attachment wheel not found") end
 
 	local slots, weapon = point_aim_devices.slots(wc)
-	local canvas = menu_canvas(hud, template)
-	local ring = canvas:GetChildAt(0)
-	-- Shown before filling, so each icon is built, and its construct run, as it is added.
-	canvas:SetVisibility(HIT_TEST_INVISIBLE)
-	-- A fill that raises would leave a partly built ring on screen until release.
-	local ok, plain = pcall(fill, hud, ring, wheel.IconStyle, slots)
-	if not ok then
-		canvas:SetVisibility(COLLAPSED)
-		error(plain, 0)
-	end
+	local ring = menu_ring(hud, template)
+	-- Filled while hidden, so a fill that raises leaves nothing on screen. Each icon is built, and its construct run, as it is added.
+	local plain = fill(hud, ring, wheel.IconStyle, slots)
 	-- As the vanilla wheel does on open: nothing pointed at until the mouse moves.
 	ring.Index = -1
+	ring:SetVisibility(HIT_TEST_INVISIBLE)
 	open = { weapon = weapon, slots = plain, x = 0, y = 0 }
 	if not look_ignored then
 		pc:SetIgnoreLookInput(true)
@@ -158,9 +152,8 @@ local function held()
 	if not open then return end
 	pose.update()
 	local pc = player.controller()
-	local canvas = canvas_path and StaticFindObject(canvas_path)
-	if not (pc and util.valid(canvas)) then return end
-	local ring = canvas:GetChildAt(0)
+	local ring = last_ring()
+	if not (pc and ring) then return end
 	local dx, dy = {}, {}
 	-- Out params come back in the tables, keyed by param name.
 	pc:GetInputMouseDelta(dx, dy)
@@ -178,20 +171,20 @@ local function hide()
 		local pc = player.controller()
 		if pc then pc:SetIgnoreLookInput(false) end
 	end
-	local canvas = canvas_path and StaticFindObject(canvas_path)
-	if util.valid(canvas) then canvas:SetVisibility(COLLAPSED) end
+	local ring = last_ring()
+	if ring then ring:SetVisibility(COLLAPSED) end
 end
 
 --- Select the slot pointed at, if the weapon can fill it, close the menu and put the hand back on.
 local function release()
 	local state = open
 	open = nil
-	local canvas = canvas_path and StaticFindObject(canvas_path)
-	local index = (state and util.valid(canvas)) and canvas:GetChildAt(0).Index or -1
+	local ring = last_ring()
+	local index = (state and ring) and ring.Index or -1
 	hide()
 	pose.stop()
 	local slot = state and state.slots[index + 1]
-	if slot and slot.filled then point_aim_devices.select(state.weapon, slot.key) end
+	if slot and slot.filled then point_aim_devices.select(state.weapon, slot.selection) end
 end
 
 --- Define the Point Aim Device Menu action.

@@ -78,6 +78,14 @@ function M.inventory()
 	return util.valid(comp) and comp or nil
 end
 
+--- The inventory item an actor stands for, such as a weapon or the attachment carrying a tactical device.
+---@return StructValue? # its ContainerItem, nil when the actor has no inventory component
+function M.item(actor)
+	local library = StaticFindObject(INVENTORY_LIB)
+	local inventory = util.valid(actor) and util.valid(library) and library:GetInventoryComponent(actor) or nil
+	return util.valid(inventory) and inventory.PickUpContainerItem.ContainerItem or nil
+end
+
 ---@return UObject?
 function M.weapon_component()
 	local pawn = M.pawn()
