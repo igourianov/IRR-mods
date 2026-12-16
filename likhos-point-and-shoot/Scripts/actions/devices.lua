@@ -63,11 +63,4 @@ function M.set(dev, on)
 	dev:SetDeviceState(on and DEVICE_ON or DEVICE_OFF)
 end
 
---- Turn off the device on `wc` with this full name, if it is still there and on.
---- Lets a caller reach a device it recorded earlier without holding it.
-function M.off(wc, name)
-	local dev = util.find(wc.TacticalAttachments, function(d) return d:GetFullName() == name end)
-	if dev and M.is_on(dev) then M.set(dev, false) end
-end
-
 return M

@@ -46,7 +46,7 @@ local function start_tick_loop(binds)
 		util.safe("tick", function()
 			input.poll(binds)
 			triggers.tick(binds)
-			if config.point_aim_devices then point_aim_devices.tick() end
+			point_aim_devices.tick()
 			mag_refill.tick()
 			if config.voice_indicator then voice_indicator.tick() end
 			if config.ptt_static then ptt_static.tick() end
@@ -68,7 +68,6 @@ local function init()
 		triggers.reset()
 		registry.reset()
 		magnifier.reset()
-		point_aim_devices.reset()
 		voice_indicator.reset()
 		-- A hot reload needs no call: the registration lives in the engine's user settings, not in Lua.
 		keymap.when_live("controller")
@@ -76,7 +75,7 @@ local function init()
 	require("keybinds.menu").install()
 	if config.keybind_fixes then require("keybinds.key_button").install() end
 	require("actions.point_aim").install()
-	require("actions.flashlight").install()
+	point_aim_devices.install()
 	require("actions.device_menu").install()
 	require("actions.fire_mode").install()
 	require("actions.consumables").install()

@@ -1,5 +1,5 @@
 [mod]
-version="2.18.437"
+version="2.18.438"
 
 [ue4ss]
 ; UE4SS version this mod was developed and tested against.
