@@ -41,7 +41,7 @@ The menu's selections follow these modes without the power levels. IR illuminato
 ### Decided
 
 * The menu is the mod's own widget, not the vanilla wheel. The vanilla wheel varies in slot count and has no selection to show. The vanilla wheel, its key and the vanilla tactical device keys (cycle and toggle) are untouched.
-* The menu always has four slots, added to the ring in one fixed order: white light, visible laser, IR laser, IR laser with IR light. A slot the equipped gun can't fill is still added, as an empty slot, so each selection keeps its place wherever the ring's own layout puts it. The IR laser with IR light slot is filled when the gun carries both. Releasing on an empty slot does nothing.
+* The menu always has four slots, added to the ring in one fixed order: white light, visible laser, IR laser, IR laser with IR light. A slot the equipped gun can't fill is still added, as an empty slot, so each selection keeps its place wherever the ring's own layout puts it. The IR laser with IR light slot is filled when one attachment carries both, as one unit's mode switch works them. Its picture is that unit's. Releasing on an empty slot does nothing.
 * A slot shows its label. The selected slot, when filled, shows the selected look, a blue border like the objective marker's, distinct from the others and from the green NVG tint. Hover highlight works as in the vanilla wheel. The menu shows the selection only, never whether a device is lit.
 * A new bind, Point Aim Device Menu (Hold), opens the menu on press and closes it on release, acting on the slot pointed at when released. Pointing at nothing changes nothing. With no weapon equipped the menu doesn't open. Ruled out: the vanilla wheel key and a Flashlight hold or double tap.
 * While the menu is open, mouse look is ignored. Other input works as usual.
@@ -49,7 +49,7 @@ The menu's selections follow these modes without the power levels. IR illuminato
 * The selection is one value per gun, keyed by the weapon item's `ItemUID`: one of the four slots, or nothing. Ruled out: one selection shared by every gun, which forces reselecting after every switch, and keying by device full name, which isn't stable across weapon instances or levels.
 * A gun the menu hasn't selected anything on has nothing selected, so point aim leaves its devices alone until the player picks.
 * Point aim lights each device of the gun's selection that the gun carries, resolved at each point aim entry. NVG doesn't enter into it. Ruled out: choosing visible or IR devices by NVG state, which no real laser unit does, and independent arming of each device type, which allowed combinations one thumb button can't make.
-* One device lights per type: the first match on the weapon, through `devices.pick`, as before. A second device of the same type is off like any other device outside the selection.
+* One device lights per type: the first match on the weapon, through `devices.pick`, as before. A selection of several types takes them from one attachment: the first match of its first type, the rarest, and the others on that same attachment. A second device of the same type is off like any other device outside the selection.
 * Selections are plain session values. They aren't saved, so they reset on game restart and on hot reload. They aren't cleared on level load, so they carry from raid to raid.
 * Selecting while in point aim takes effect at the next point aim entry.
 * Point aim owns the gun's tactical devices while it lasts, whoever turned them on, when the gun has a selection. With nothing selected, point aim doesn't touch the devices, on entry or on exit, so Flashlight and the vanilla keys work through it. On entry the selection's devices are on and every other tactical device on the gun is off. On exit every tactical device on the gun is off. Nothing from before point aim is restored. Ruled out: leaving a device the player had already turned on alone, on entry or on exit.
@@ -77,7 +77,7 @@ Context only: `actions/devices.lua` (used as is), `actions/flashlight.lua`, `cor
 
 Owns the selections and what they light.
 
-* The four selections, in menu order, each with a display label and the device types it lights, named by the kind and vision `devices.pick` takes: white light (light, visible), visible laser (laser, visible), IR laser (laser, IR), IR laser with IR light (laser, IR and light, IR).
+* The four selections, in menu order, each with a display label and the device types it lights, named by the kind and vision `devices.pick` takes: white light (light, visible), visible laser (laser, visible), IR laser (laser, IR), IR laser with IR light (light, IR first, then laser, IR on the same attachment).
 * The selected slot per weapon item UID, nil for nothing. Module level, untouched by `M.reset`.
 * A query giving, for a weapon component, its weapon's key and, per selection, its devices on that weapon, whether the slot is filled (every device it names is present) and whether it is the weapon's selection.
 * A select for a weapon's key and a selection: it becomes the weapon's selection, or clears it when it already is, logged at info level.

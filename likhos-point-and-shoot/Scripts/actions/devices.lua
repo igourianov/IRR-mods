@@ -43,14 +43,16 @@ local KINDS = {
 	},
 }
 
---- The first device on `wc` of `kind` ("laser" or "light") and `vision` ("ir" or "visible").
+--- The first device on `wc` of `kind` ("laser" or "light") and `vision` ("ir" or "visible"), on the attachment with full name `owner` when given.
 ---@return UObject? # nil when the weapon has none
 --- Selection is by presence: an already-on device still counts as the pick.
-function M.pick(wc, kind, vision)
+function M.pick(wc, kind, vision, owner)
 	local spec = KINDS[kind]
 	local cls = StaticFindObject(spec.class)
 	if not util.valid(cls) then error(spec.class .. " not found") end
-	return util.find(wc.TacticalAttachments, function(dev) return dev:IsA(cls) and spec.vision(dev) == vision end)
+	return util.find(wc.TacticalAttachments, function(dev)
+		return dev:IsA(cls) and spec.vision(dev) == vision and (not owner or dev:GetOwner():GetFullName() == owner)
+	end)
 end
 
 function M.is_on(dev)
