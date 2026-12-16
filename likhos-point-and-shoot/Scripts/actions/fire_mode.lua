@@ -1,5 +1,5 @@
 -- actions/fire_mode.lua : the Cycle Fire Mode (Tap/Hold) key switches the fire mode on a tap and shows the current one on a hold (docs/solutions/fire-mode-check.md).
--- The hold also takes the support hand off the weapon, with the open inventory's montages, until the release.
+-- The hold also takes the support hand off the weapon, with pose/hand_off.lua, until the release.
 -- The Select Fire Mode key switches straight to a mode: tap Semi, double tap Burst, hold Auto (docs/solutions/smart-fire-mode.md).
 -- The fire mode card shows where the magazine check card does.
 --
@@ -13,6 +13,7 @@ local util     = require("lib.util")
 local player   = require("core.player")
 local registry = require("core.registry")
 local hook     = require("lib.hook")
+local hand_off = require("pose.hand_off")
 local config   = require("config")
 
 local M = {}
@@ -35,71 +36,14 @@ local SWITCH_NOTIFY = "Notify_SwitchFireMode"
 -- The card hides on its own timer a few seconds after it is shown, also while the key is held. Showing it again within that keeps it up.
 local REFRESH_MS = 1000
 
-local PLAY_MONTAGE = "/Script/Test_C.Default__AsyncAction_PlayMontage"
--- The inventory ability waits for this linked anim graph to play no montage before taking the hand off.
-local COMBAT_GRAPH = "Combat"
-
 -- os.clock() of the last show while the key is held past the tap window, nil otherwise.
 local shown_at = nil
 
--- The hands-off pose of this hold: nil, PENDING until it can start, STARTED once its montage plays. Plain values only.
-local PENDING, STARTED = "pending", "started"
-local pose = nil
+-- The hands-off pose of this hold.
+local pose = hand_off.new("fire mode")
 
 local function switch()
 	player.inject_press(IA_SWITCH_FIRE_MODE)
-end
-
---- Play one of the weapon's character montage sets the way SGA_OpenInventory_C and SGA_SwitchFireMode_C do.
-local function play_montages(pawn, wc, data, set, stop_previous)
-	local factory = StaticFindObject(PLAY_MONTAGE)
-	local weapon = wc:GetOwner()
-	if not (util.valid(factory) and util.valid(weapon)) then return end
-	local montages = { TP_Animation = set.TP_Animation, FP_Animation = set.FP_Animation, Weapon_Animation = set.Weapon_Animation }
-	local proxy = factory:CreateProxyObjectForPlayCharacterMontage(pawn, weapon, data:GetLinkedAnimGraph(), FName("None"), montages, 1.0, stop_previous, false, true)
-	if util.valid(proxy) then proxy:Activate() end
-end
-
-local function linked_anim(pawn, tag)
-	local mesh = pawn.Mesh
-	local anim = util.valid(mesh) and mesh:GetLinkedAnimGraphInstanceByTag(tag)
-	return util.valid(anim) and anim or nil
-end
-
-local function start_pose()
-	if pose ~= PENDING then return end
-	local pawn = player.pawn()
-	local wc = player.weapon_component()
-	if not (pawn and wc) then return end
-	local anim = linked_anim(pawn, FName(COMBAT_GRAPH))
-	if not anim or anim:IsAnyMontagePlaying() then return end
-	local data = wc:GetWeaponDataAsset()
-	if not util.valid(data) then return end
-
-	play_montages(pawn, wc, data, data:GetNoMagMontageSet().HandOffMontageSet, false)
-	pose = STARTED
-	log.debug("fire mode: hand off")
-end
-
---- Put the hand back on, as the closing inventory does, while the equipped weapon's hand-off montage still holds the pose.
-local function end_pose()
-	local started = pose == STARTED
-	pose = nil
-	if not started then return end
-	local pawn = player.pawn()
-	local wc = player.weapon_component()
-	local data = wc and wc:GetWeaponDataAsset()
-	if not (pawn and util.valid(data)) then return end
-
-	local set = data:GetNoMagMontageSet()
-	local off = set.HandOffMontageSet.FP_Animation
-	local anim = linked_anim(pawn, data:GetLinkedAnimGraph())
-	local active = anim and anim:GetCurrentActiveMontage()
-	-- The hand-off montage stops on its last frame, so Montage_IsPlaying is false while it holds the pose. It stays the active montage until another replaces it.
-	-- A montage that cut in, or a swapped weapon's, leaves nothing to undo.
-	if not (util.valid(off) and util.valid(active) and active:GetFullName() == off:GetFullName()) then return end
-	play_montages(pawn, wc, data, set.HandOnMontageSet, true)
-	log.debug("fire mode: hand on")
 end
 
 ---@return UObject? # the fire mode card of the HUD on screen
@@ -199,7 +143,7 @@ local function select_mode(target)
 	end
 
 	if before ~= current then wc:SwitchFireMode(from, mode_tag(settings, before)) end
-	play_montages(pawn, wc, data, set, false)
+	hand_off.play_montages(pawn, wc, data, set, false)
 	log.debug("fire mode: %s via %s to %s", from.TagName:ToString(), tostring(before), to.TagName:ToString())
 	-- The animation's notify makes the switch later, so the card names the target rather than the mode the weapon is in now.
 	show(target)
@@ -208,13 +152,12 @@ end
 local function hold()
 	shown_at = os.clock()
 	show()
-	pose = PENDING
-	start_pose()
+	pose.start()
 end
 
 local function held()
 	if not shown_at then return end
-	start_pose()
+	pose.update()
 	if (os.clock() - shown_at) * 1000 < REFRESH_MS then return end
 	shown_at = os.clock()
 	show()
@@ -222,12 +165,12 @@ end
 
 local function release()
 	shown_at = nil
-	end_pose()
+	pose.stop()
 end
 
 local function clear()
 	shown_at = nil
-	pose = nil
+	pose.clear()
 end
 
 --- Move the card into the magazine check card's panel, with the magazine card's slot layout. A placed card is left as it is.
