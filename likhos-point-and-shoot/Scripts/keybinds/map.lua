@@ -35,7 +35,7 @@ M.BINDS = {
 		description = [[
 Hold to go straight into the point aim pose bypassing aim.
 
-Activates the tactical devices armed in the Point Aim Device Menu that suit your vision: vis laser or white light without NVG, IR laser and IR light under NVG.]],
+Activates the tactical device selected in the Point Aim Device Menu.]],
 	},
 	{
 		name = "LikhosFlashlight",
@@ -46,11 +46,11 @@ Activates the tactical devices armed in the Point Aim Device Menu that suit your
 		name = "LikhosDeviceMenu",
 		display = "Point Aim Device Menu (Hold)",
 		description = [[
-Hold to choose the tactical devices Point Aim activates on the equipped gun. Each gun keeps its own choice. Point at a device and release to arm or disarm it. Armed devices are highlighted.
+Hold to choose what Point Aim activates on the equipped gun: white light, vis laser, IR laser or IR laser + light. Each gun keeps its own choice.
 
-Point Aim picks IR or visible devices by NVG state.
+Point at a slot and release to select it. Release on the selected one to clear it.
 
-Vis laser and white light exclude each other: arming one disarms the other.]],
+Switch it along with NVG.]],
 	},
 	{
 		name = "LikhosSwitchFireMode",

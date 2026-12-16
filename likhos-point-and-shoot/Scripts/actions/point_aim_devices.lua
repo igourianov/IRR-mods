@@ -1,6 +1,6 @@
--- actions/point_aim_devices.lua : the tactical device types the player armed, and lighting the armed ones that suit the player's vision while in point aim, however the aim was started (docs/solutions/point-aim-device-menu.md).
+-- actions/point_aim_devices.lua : each gun's selection in the Point Aim Device Menu, and lighting it while in point aim, however the aim was started (docs/solutions/point-aim-device-menu.md).
 --
--- Every game name here comes from docs/solutions/point-aim-bind.md (Recon).
+-- Point aim owns the gun's tactical devices while it lasts, when the gun has a selection: the selection is on, every other device is off, and all are off when it ends. With nothing selected it leaves them alone.
 -- Holds no UObject between ticks.
 
 local log     = require("lib.log")
@@ -12,24 +12,17 @@ local M = {}
 
 local INVENTORY_LIB = "/Script/Test_C.Default__InventoryFunctionLibrary"
 
---- The device types in menu order. key names the type in the armed state.
-M.TYPES = {
-	{ key = "vis_laser",   kind = "laser", vision = "visible", label = "Vis Laser" },
-	{ key = "white_light", kind = "light", vision = "visible", label = "White Light" },
-	{ key = "ir_laser",    kind = "laser", vision = "ir",      label = "IR Laser" },
-	{ key = "ir_light",    kind = "light", vision = "ir",      label = "IR Light" },
+--- The selections in menu order, each with the device types it lights, as the kind and vision devices.pick takes.
+--- One thumb button works one of them, as on a real gun with the laser unit's preset modes.
+M.SELECTIONS = {
+	{ key = "white_light", label = "White Light",      types = { { "light", "visible" } } },
+	{ key = "vis_laser",   label = "Vis Laser",        types = { { "laser", "visible" } } },
+	{ key = "ir_laser",    label = "IR Laser",         types = { { "laser", "ir" } } },
+	{ key = "ir_dual",     label = "IR Laser + Light", types = { { "laser", "ir" }, { "light", "ir" } } },
 }
 
--- Resolves as armed only on a weapon with no visible laser.
-local AUTO = "auto"
--- The visible types exclude each other, so point aim never lights both: arming one disarms the other.
-local EXCLUDES = { vis_laser = "white_light", white_light = "vis_laser" }
-
--- The armed state of a weapon the menu hasn't changed anything on. Type key -> true, false or AUTO.
-local DEFAULTS = { vis_laser = true, white_light = AUTO, ir_laser = true, ir_light = false }
-
--- Weapon key -> its own copy of DEFAULTS, made on its first toggle. Session only: level loads leave it alone.
-local armed = {}
+-- Weapon key -> the key of its selection. A weapon with none selected has no entry. Session only: level loads leave it alone.
+local selected = {}
 
 --- The weapon's item UID as a string, which names the weapon across level loads, unlike its full name.
 local function weapon_key(wc)
@@ -39,63 +32,60 @@ local function weapon_key(wc)
 	return ("%d-%d-%d-%d"):format(uid.A, uid.B, uid.C, uid.D)
 end
 
---- The key of the weapon `wc` sits on, and each type in menu order with its device there and whether it resolves as armed: armed AND present.
---- Every lookup runs before the caller switches anything, so one that raises leaves nothing half done.
----@return { type: table, device: UObject?, armed: boolean }[], string
+--- The key of the weapon `wc` sits on, and each selection in menu order with its devices there, whether the weapon carries all of them and whether it is the weapon's selection.
+---@return { selection: table, devices: UObject[], filled: boolean, selected: boolean }[], string
 function M.slots(wc)
 	local weapon = weapon_key(wc)
-	local state = armed[weapon] or DEFAULTS
+	-- kind/vision -> device, false when the weapon has none. The IR laser counts for two selections.
+	local picked = {}
 	local result = {}
-	for i, t in ipairs(M.TYPES) do
-		result[i] = { type = t, device = devices.pick(wc, t.kind, t.vision) }
-	end
-	local vis_laser_present = result[1].device ~= nil
-	for _, slot in ipairs(result) do
-		local on = state[slot.type.key]
-		if on == AUTO then on = not vis_laser_present end
-		slot.armed = slot.device ~= nil and on
+	for i, s in ipairs(M.SELECTIONS) do
+		local found, filled = {}, true
+		for _, t in ipairs(s.types) do
+			local id = t[1] .. "/" .. t[2]
+			if picked[id] == nil then picked[id] = devices.pick(wc, t[1], t[2]) or false end
+			if picked[id] then found[#found + 1] = picked[id] else filled = false end
+		end
+		result[i] = { selection = s, devices = found, filled = filled, selected = selected[weapon] == s.key }
 	end
 	return result, weapon
 end
 
---- Flip a type on `weapon` from the armed state it shows (`shown`), disarming the type it excludes when it is armed.
-function M.toggle(weapon, key, shown)
-	local state = armed[weapon]
-	if not state then
-		state = {}
-		for k, v in pairs(DEFAULTS) do state[k] = v end
-		armed[weapon] = state
+--- Make `key` the selection of `weapon`, or clear it when it already is.
+function M.select(weapon, key)
+	selected[weapon] = selected[weapon] ~= key and key or nil
+	log.info("Device menu: weapon %s selection %s", weapon, selected[weapon] or "none")
+end
+
+--- Switch every tactical device on `wc` on when its full name is in `wanted`, off otherwise.
+local function set_devices(wc, wanted)
+	-- Collected before any switch, so a failed read leaves nothing half done.
+	local all = {}
+	wc.TacticalAttachments:ForEach(function(_, element)
+		local dev = element:get()
+		if util.valid(dev) then all[#all + 1] = { dev = dev, on = wanted[dev:GetFullName()] == true } end
+	end)
+	for _, entry in ipairs(all) do
+		if devices.is_on(entry.dev) ~= entry.on then devices.set(entry.dev, entry.on) end
 	end
-	local on = not shown
-	state[key] = on
-	local other = EXCLUDES[key]
-	if on and other then state[other] = false end
-	log.info("Device menu: %s %s on weapon %s", key, on and "armed" or "disarmed", weapon)
+end
+
+--- The full names of the devices of the weapon's selection that it carries. Nil when nothing is selected.
+local function selection_devices(wc)
+	for _, slot in ipairs(M.slots(wc)) do
+		if slot.selected then
+			local wanted = {}
+			for _, dev in ipairs(slot.devices) do wanted[dev:GetFullName()] = true end
+			return wanted
+		end
+	end
+	return nil
 end
 
 -- Non-nil while in point aim. Plain values only, no UObjects.
---   weapon  : full name of the weapon component point aim started on
---   devices : full names of the devices this turned on
+--   weapon : full name of the weapon component point aim started on
+--   owned  : whether this point aim switched the devices, so its end switches them off. With nothing selected it leaves them alone.
 local lit = nil
-
---- Turn dev on and return its full name.
---- Nil when it was already on, so only what this feature lit is put out.
-local function switch_on(dev)
-	if devices.is_on(dev) then return nil end
-	devices.set(dev, true)
-	return dev:GetFullName()
-end
-
---- Turn on the armed devices of the player's vision.
----@return string[] # full names of the devices this call turned on
-local function devices_on(wc)
-	local vision = devices.nvg_on() and "ir" or "visible"
-	local names = {}
-	for _, slot in ipairs(M.slots(wc)) do
-		if slot.armed and slot.type.vision == vision then names[#names + 1] = switch_on(slot.device) end
-	end
-	return names
-end
 
 local function update()
 	local aiming = player.aiming()
@@ -110,12 +100,16 @@ local function update()
 	local point_aim = aiming and wc and wc.bIsPointSight
 	if point_aim and not lit then
 		-- Set before the lookup, so one that raises isn't retried every frame.
-		lit = { weapon = weapon, devices = {} }
-		lit.devices = devices_on(wc)
+		lit = { weapon = weapon, owned = false }
+		local wanted = selection_devices(wc)
+		if wanted then
+			lit.owned = true
+			set_devices(wc, wanted)
+		end
 	elseif lit and not point_aim then
-		local names = lit.devices
+		local owned = lit.owned
 		lit = nil
-		for _, name in ipairs(names) do devices.try(devices.off, wc, name) end
+		if owned then set_devices(wc, {}) end
 	end
 end
 
@@ -124,7 +118,7 @@ function M.tick()
 	devices.try(update)
 end
 
---- Drop the record. Called on level load. The armed state stays.
+--- Drop the record. Called on level load. The selections stay.
 function M.reset()
 	lit = nil
 end

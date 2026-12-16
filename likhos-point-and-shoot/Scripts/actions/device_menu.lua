@@ -1,4 +1,4 @@
--- actions/device_menu.lua : Device Menu (Hold) shows a radial menu of the four tactical device types and arms or disarms the one pointed at on release (docs/solutions/point-aim-device-menu.md).
+-- actions/device_menu.lua : Point Aim Device Menu (Hold) shows a radial menu of the four point aim selections and selects the one pointed at on release, or clears it when already selected (docs/solutions/point-aim-device-menu.md).
 --
 -- Built from the vanilla attachment wheel's plugin classes and styled after it.
 -- Holds no UObject between calls: the menu is kept by path.
@@ -29,9 +29,9 @@ local ANIMATION   = "AnimationStyle_2_C5857E2F4AC7D5363326C8B5363D9ADD"
 local HIGHLIGHT   = "HighlightColor_7_FCF133C849CA59F3A456E984F1122433"
 local UNHIGHLIGHT = "UnhighlightColor_9_20CEE6F940EC3C0A462D609528F7D138"
 local TRANSITION  = "ColorTransitionSpeed_12_2636B2604C9B6A366DD018A588954C28"
--- An armed slot's resting border color, in place of the unhighlighted one: the objective marker's blue, since green blends into the NVG tint.
-local ARMED_COLOR = util.parse_color("#33B5FF")
-ARMED_COLOR.A = 0.85
+-- The selected slot's resting border color, in place of the unhighlighted one: the objective marker's blue, since green blends into the NVG tint.
+local SELECTED_COLOR = util.parse_color("#33B5FF")
+SELECTED_COLOR.A = 0.85
 
 -- ESlateVisibility
 local COLLAPSED          = 1
@@ -42,8 +42,8 @@ local FILL = 0
 -- Path of the canvas holding the ring, on the HUD it was made on.
 local canvas_path = nil
 -- Non-nil while the menu is open. Plain values only.
---   weapon : key of the weapon the menu opened on, whose armed state a toggle changes
---   slots  : by ring index + 1, { key, filled, armed }
+--   weapon : key of the weapon the menu opened on, whose selection a release changes
+--   slots  : by ring index + 1, { key, filled }
 --   x, y   : the pointer, the mouse movement summed since the menu opened, clamped to the ring's input radius
 local open = nil
 -- Whether this module asked the controller to ignore look input. The controller counts requests, so each one is undone exactly once.
@@ -88,7 +88,7 @@ local function device_item(dev)
 	return inventory.PickUpContainerItem.ContainerItem
 end
 
---- Put one icon per slot on the ring, in menu order, empty ones included so each type keeps its place.
+--- Put one icon per slot on the ring, in menu order, empty ones included so each selection keeps its place.
 ---@return table[] # the slots as plain values, by ring index + 1
 local function fill(hud, ring, style, slots)
 	ring:ClearChildren()
@@ -97,24 +97,24 @@ local function fill(hud, ring, style, slots)
 	local icon_class = StaticFindObject(ICON_CLASS)
 	local plain = {}
 	for i, slot in ipairs(slots) do
-		local filled = slot.device ~= nil
+		local filled = slot.filled
 		local icon = library:Create(hud, icon_class, hud:GetOwningPlayer())
 		icon.Settings = {
 			[ANIMATION]   = style[ANIMATION],
 			[HIGHLIGHT]   = copy_color(style[HIGHLIGHT]),
-			[UNHIGHLIGHT] = slot.armed and ARMED_COLOR or copy_color(style[UNHIGHLIGHT]),
+			[UNHIGHLIGHT] = (filled and slot.selected) and SELECTED_COLOR or copy_color(style[UNHIGHLIGHT]),
 			[TRANSITION]  = style[TRANSITION],
 		}
-		local item = filled and device_item(slot.device)
+		local item = filled and device_item(slot.devices[1])
 		if item then icon.Item = item end
 		ring:AddChildToRadialMenu(icon, {})
 		if filled then
 			-- The icon's construct, run inside the add, labels it only from a vanilla action, which the mod's slots don't have, and without an item shows the empty slot.
 			icon.WidgetSwitcher_0:SetActiveWidgetIndex(0)
-			icon.ActionText:SetText(FText(slot.type.label))
+			icon.ActionText:SetText(FText(slot.selection.label))
 			icon.ActionText:SetVisibility(HIT_TEST_INVISIBLE)
 		end
-		plain[i] = { key = slot.type.key, filled = filled, armed = slot.armed }
+		plain[i] = { key = slot.selection.key, filled = filled }
 	end
 	return plain
 end
@@ -182,7 +182,7 @@ local function hide()
 	if util.valid(canvas) then canvas:SetVisibility(COLLAPSED) end
 end
 
---- Toggle the slot pointed at, if it holds a device, close the menu and put the hand back on.
+--- Select the slot pointed at, if the weapon can fill it, close the menu and put the hand back on.
 local function release()
 	local state = open
 	open = nil
@@ -191,10 +191,10 @@ local function release()
 	hide()
 	pose.stop()
 	local slot = state and state.slots[index + 1]
-	if slot and slot.filled then point_aim_devices.toggle(state.weapon, slot.key, slot.armed) end
+	if slot and slot.filled then point_aim_devices.select(state.weapon, slot.key) end
 end
 
---- Define the Device Menu action.
+--- Define the Point Aim Device Menu action.
 function M.install()
 	registry.define("LikhosDeviceMenu", {
 		press   = hooks.guard(press),
