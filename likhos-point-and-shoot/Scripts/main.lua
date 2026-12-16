@@ -77,6 +77,7 @@ local function init()
 	if config.keybind_fixes then require("keybinds.key_button").install() end
 	require("actions.point_aim").install()
 	require("actions.flashlight").install()
+	require("actions.device_menu").install()
 	require("actions.fire_mode").install()
 	require("actions.consumables").install()
 	require("actions.smart_grenade").install()

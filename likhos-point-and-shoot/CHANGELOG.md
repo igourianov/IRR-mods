@@ -1,8 +1,10 @@
 # Unreleased
+* added Point Aim Device Menu key to choose, per gun, which tactical devices point aim activates: vis laser, white light, IR laser and IR light. Default: vis laser, IR laser and white light on guns with no vis laser
+* point aim under NVG no longer activates the IR light unless it is armed, and no longer falls back to the vis laser on guns with no IR laser
 * added 2 mixed ammo modes to the Refill Magazine function (set in config.lua)
 * fixed Refill Magazine sometimes stopping when an ammo stack runs out even though another stack of the same ammo is left
-* fixed Refill Magazine picking up ammo stack that have been moved out
-* fixed reload on full rig P90 magazines in some rigs
+* fixed Refill Magazine picking up ammo stacks that have been moved out
+* fixed reload on full rig dropping P90 magazines in some rigs
 * set `restrict_ammo_source=true`, `mag_refill_ammo="mix_even"` and `player_body_volume=60` config defaults
 
 # 2.16.414

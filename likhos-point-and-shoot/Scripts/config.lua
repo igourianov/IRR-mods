@@ -15,7 +15,7 @@ return {
 	-- On a key that also takes a double tap, a single tap waits out this window, so a higher value delays the tap's action
 	double_tap_ms = 200,
 
-	-- Point aim, vanilla and Point Aim (Hold), turns on the weapon's tactical device: IR light and laser under NVG, visible laser otherwise
+	-- Point aim, vanilla and Point Aim (Hold), turns on the tactical devices armed in the Point Aim Device Menu that suit your vision: visible laser or white light without NVG, IR laser and IR light under NVG
 	point_aim_devices = true,
 
 	-- Scroll forward unfolds a hybrid sight's magnifier, scroll back folds it
