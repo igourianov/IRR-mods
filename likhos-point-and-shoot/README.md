@@ -9,9 +9,8 @@ Every mod feature, that isn't a new keybind, can be disabled in `config.lua`.
 ## Weapon handling
 
 - **Reload on full rig:** swap magazines if they're the same size instead of dropping used mag on the ground.
-- `⌨` **Point Aim (Hold):** goes straight into the point aim pose, bypassing ADS. Optionally activates tac device. Works best on a mouse side button.
-- `⌨` **Point Aim Device Menu (Hold):** a radial menu to select what point aim and Tactical Device activate: white light, vis laser, IR laser or IR laser + light, one at a time (you only have one thumb available). Each gun keeps its own choice.
-- `⌨` **Tactical Device (Hold/Toggle):** activates the device selected in the radial menu without point aim. Tap to toggle, hold for momentary activation.
+- `⌨` **Point Aim (Hold):** goes straight into the point aim pose, bypassing ADS. Optionally activates tac device selected below. Works best on a mouse side button.
+- `⌨` **Tactical Device (Tap/Hold):** tap to toggle the selected device, hold for a radial menu to select it: white light, vis laser, IR laser or IR laser + light, one at a time (you only have one thumb available). Each gun keeps its own choice.
 - `⌨` **Cycle Fire Mode (Tap/Hold):** an enhanced version of the vanilla switch. Tap to switch, hold to see the selected fire mode without switching.
 - `⌨` **Select Fire Mode (Tap/Hold/Double Tap):** selects the desired fire mode directly: tap for semi, double tap for burst, hold for auto. Alternative to the above.
 - **Hold Breath:** enhances the vanilla binding with a hold mode. Releasing the key lets the breath out, and a tap still toggles.

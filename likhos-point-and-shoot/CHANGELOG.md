@@ -1,6 +1,6 @@
 # Unreleased
-* reworked point aim device activation to use explicit selection from deice menu (default=none)
-* replaced the Flashlight keybind with Tactical Device, which activates the device selected in the device menu (saved key preserved)
+* reworked point aim device activation to use explicit selection from device menu (default=none)
+* replaced the Flashlight keybind with Tactical Device: tap toggles the device selected in the device menu, hold opens that menu (saved key preserved)
 * added 2 mixed ammo modes to the Refill Magazine function (set in config.lua)
 * fixed Refill Magazine sometimes stopping when an ammo stack runs out even though another stack of the same ammo is left
 * fixed Refill Magazine picking up ammo stacks that have been moved out

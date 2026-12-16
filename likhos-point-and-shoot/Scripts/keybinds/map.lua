@@ -35,21 +35,16 @@ M.BINDS = {
 		description = [[
 Hold to go straight into the point aim pose bypassing aim.
 
-Activates the tactical device selected in the Point Aim Device Menu.]],
+Activates the tactical device selected with Tactical Device.]],
 	},
 	{
 		-- Named before the feature became Tactical Device. Kept so the saved key carries over.
 		name = "LikhosFlashlight",
-		display = "Tactical Device (Hold/Toggle)",
-		description = "Activates the tactical device selected in the Point Aim Device Menu. Hold for momentary activation. Tap to toggle.",
-	},
-	{
-		name = "LikhosDeviceMenu",
-		display = "Point Aim Device Menu (Hold)",
+		display = "Tactical Device (Tap/Hold)",
 		description = [[
-Hold to choose what Point Aim and Tactical Device activate on the equipped gun: white light, vis laser, IR laser or IR laser + light. Each gun keeps its own choice.
+Tap to toggle the tactical device selected for the equipped gun. Point Aim activates the same selection.
 
-Point at a slot and release to select it. Release on the selected one to clear it.
+Hold for a menu to choose it: white light, vis laser, IR laser or IR laser + light. Point at a slot and release to select it. Release on the selected one to clear it. Each gun keeps its own choice.
 
 Switch it along with NVG.]],
 	},

@@ -1,15 +1,14 @@
--- actions/point_aim_devices.lua : each gun's selection in the Point Aim Device Menu, and its activation by point aim, however the aim was started, and by the Tactical Device bind (docs/solutions/device-switch-bind.md).
+-- actions/point_aim_devices.lua : each gun's selection in the Tactical Device menu, and its activation by point aim, however the aim was started, and by Tactical Device's tap (docs/solutions/device-switch-bind.md).
 --
--- Activating lights the selection and turns the gun's other tactical devices off. Deactivating turns them all off. Point aim and the bind switch the same activation.
--- A gun with nothing selected is never activated, so its devices are left alone.
+-- Activating lights the selection and turns the gun's other tactical devices off. Deactivating turns them all off. Point aim and the tap switch the same activation.
+-- A gun with nothing selected, or none of its selected devices, is never activated, so its devices are left alone.
 -- Holds no UObject between ticks.
 
-local log      = require("lib.log")
-local util     = require("lib.util")
-local config   = require("config")
-local player   = require("core.player")
-local registry = require("core.registry")
-local devices  = require("actions.devices")
+local log     = require("lib.log")
+local util    = require("lib.util")
+local config  = require("config")
+local player  = require("core.player")
+local devices = require("actions.devices")
 
 local M = {}
 
@@ -79,26 +78,19 @@ local function set_devices(wc, wanted)
 	end
 end
 
---- The full names of the devices of the weapon's selection that it carries. Nil when nothing is selected.
-local function selection_devices(wc)
-	local selection = selected[weapon_key(wc)]
-	if not selection then return nil end
-	local wanted = {}
-	for _, dev in ipairs((find(wc, selection))) do wanted[dev:GetFullName()] = true end
-	return wanted
-end
-
 -- Full name of the weapon component the selection is active on, nil when inactive.
 local active = nil
 -- Full name of the weapon component point aim was last seen on, nil out of point aim. Tells the tick when point aim starts and ends.
 local aimed = nil
--- Whether the bind's last press activated, so the release of its hold deactivates.
-local pressed = false
 
---- Light the selection on `wc` and turn its other tactical devices off. Nothing when the weapon has no selection.
+--- Light the selection on `wc` and turn its other tactical devices off. Nothing when the weapon has no selection or none of its devices.
 local function activate(wc)
-	local wanted = selection_devices(wc)
-	if not wanted then return end
+	local selection = selected[weapon_key(wc)]
+	if not selection then return end
+	local found = find(wc, selection)
+	if #found == 0 then return end
+	local wanted = {}
+	for _, dev in ipairs(found) do wanted[dev:GetFullName()] = true end
 	active = wc:GetFullName()
 	set_devices(wc, wanted)
 end
@@ -160,8 +152,7 @@ function M.tick()
 	devices.try(update)
 end
 
-local function press()
-	pressed = false
+local function switch()
 	local wc = player.weapon_component()
 	if not wc then
 		log.debug("Tactical Device: no pawn or equipped weapon right now")
@@ -172,29 +163,18 @@ local function press()
 		return
 	end
 	activate(wc)
-	pressed = active ~= nil
-	if not pressed then log.debug("Tactical Device: nothing selected on this weapon") end
+	if not active then log.debug("Tactical Device: nothing selected on this weapon, or none of its devices on it") end
 end
 
--- A tap leaves the selection active until the next press.
-local function hold_release()
-	local activated = pressed
-	pressed = false
-	local wc = activated and active_weapon()
-	if wc then deactivate(wc) end
+--- Deactivate the equipped weapon when active, activate it otherwise.
+function M.toggle()
+	devices.try(switch)
 end
 
---- Define the Tactical Device action. Level loads drop the activation, the selections stay.
-function M.install()
-	registry.define("LikhosFlashlight", {
-		press        = function() devices.try(press) end,
-		hold_release = function() devices.try(hold_release) end,
-		reset        = function()
-			active = nil
-			aimed = nil
-			pressed = false
-		end,
-	})
+--- Drop the activation state. Called on level load. The selections stay.
+function M.reset()
+	active = nil
+	aimed = nil
 end
 
 return M

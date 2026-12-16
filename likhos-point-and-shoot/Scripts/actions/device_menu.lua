@@ -1,4 +1,4 @@
--- actions/device_menu.lua : Point Aim Device Menu (Hold) shows a radial menu of the four point aim selections and selects the one pointed at on release, or clears it when already selected (docs/solutions/point-aim-device-menu.md).
+-- actions/device_menu.lua : Tactical Device (Tap/Hold) toggles the selection on tap. Its hold shows a radial menu of the four selections and selects the one pointed at on release, or clears it when already selected (docs/solutions/device-switch-bind.md).
 --
 -- Built from the vanilla attachment wheel's plugin classes and styled after it.
 -- Holds no UObject between calls: the menu is kept by path.
@@ -119,7 +119,7 @@ local function fill(hud, ring, style, slots)
 	return plain
 end
 
-local function press()
+local function show()
 	open = nil
 	local wc = player.weapon_component()
 	local hud = player.hud()
@@ -187,13 +187,14 @@ local function release()
 	if slot and slot.filled then point_aim_devices.select(state.weapon, slot.selection) end
 end
 
---- Define the Point Aim Device Menu action.
+--- Define the Tactical Device action. Its held does nothing until the hold has opened the menu.
 function M.install()
-	registry.define("LikhosDeviceMenu", {
-		press   = hooks.guard(press),
-		held    = hooks.guard(held),
-		release = hooks.guard(release),
-		reset   = function()
+	registry.define("LikhosFlashlight", {
+		tap          = point_aim_devices.toggle,
+		hold         = hooks.guard(show),
+		held         = hooks.guard(held),
+		hold_release = hooks.guard(release),
+		reset        = function()
 			open = nil
 			pose.clear()
 			hide()

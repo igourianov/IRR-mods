@@ -15,7 +15,7 @@ return {
 	-- On a key that also takes a double tap, a single tap waits out this window, so a higher value delays the tap's action
 	double_tap_ms = 200,
 
-	-- Point aim, vanilla and Point Aim (Hold), turns on the tactical device selected in the Point Aim Device Menu. Tactical Device (Hold/Toggle) works either way
+	-- Point aim, vanilla and Point Aim (Hold), turns on the tactical device selected with Tactical Device (Tap/Hold). Tactical Device works either way
 	point_aim_devices = true,
 
 	-- Scroll forward unfolds a hybrid sight's magnifier, scroll back folds it
