@@ -1,9 +1,9 @@
-# Unreleased
-* reworked point aim device activation to use explicit selection from device menu (default=none)
-* replaced the Flashlight keybind with Tactical Device: tap toggles the device selected in the device menu, hold opens that menu (saved key preserved)
-* added 2 mixed ammo modes to the Refill Magazine function (set in config.lua)
-* fixed Refill Magazine sometimes stopping when an ammo stack runs out even though another stack of the same ammo is left
-* fixed Refill Magazine picking up ammo stacks that have been moved out
+# 3.0.442
+* reworked point aim device activation to use explicit selection from the new device menu (default=none)
+* replaced the Flashlight keybind with Tactical Device: tap toggles the device selected in the device menu, hold opens that menu
+* added 2 new modes (mix_even and mix_ratio) to the Refill Magazine function (set in config.lua)
+* fixed Refill Magazine sometimes stopping when an ammo stack runs out even though another stack of the same ammo is available
+* fixed Refill Magazine picking up ammo stacks that have been moved out reach after refill started
 * fixed reload on full rig dropping P90 magazines in some rigs
 * set `restrict_ammo_source=true`, `mag_refill_ammo="mix_even"` and `player_body_volume=60` config defaults
 
