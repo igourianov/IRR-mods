@@ -1,3 +1,7 @@
+# Unreleased
+* fixed Refill Magazine getting stuck with the weapon holstered for a co-op client. It now runs the game's own magazine loading, one ammo stack at a time, and is instant in the hideout
+* removed the mix_even and mix_ratio Refill Magazine modes. `mag_refill_ammo` takes "best" (default) or "worst"
+
 # 3.0.456
 * rebuilt magazine refill feature to use new animation and widgets added in 1.4.1.0
 
