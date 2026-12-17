@@ -88,6 +88,7 @@ local function init()
 	if config.sprint_cancels_crouch then require("pose.sprint_stand").install() end
 	if config.objective_marker then require("world.objective_marker").install() end
 	if config.whole_uses then require("inventory.tile_counts").install() end
+	if config.mag_ring_fill then require("inventory.mag_ring").install() end
 	if config.quick_sell then require("inventory.quick_sell").install() end
 	if config.hide_sell_menu then require("inventory.quick_sell").hide_menu() end
 	if config.quick_slot_refill then require("inventory.quick_slots").install() end

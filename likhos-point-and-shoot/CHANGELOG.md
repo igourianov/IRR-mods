@@ -1,4 +1,5 @@
 # Unreleased
+* the progress ring on a magazine shows how full the magazine is, instead of the progress through one ammo stack. Set `mag_ring_fill = false` in config.lua for vanilla
 * fixed Refill Magazine getting stuck with the weapon holstered for a co-op client. It now runs the game's own magazine loading, one ammo stack at a time, and is instant in the hideout
 * removed the mix_even and mix_ratio Refill Magazine modes. `mag_refill_ammo` takes "best" (default) or "worst"
 
