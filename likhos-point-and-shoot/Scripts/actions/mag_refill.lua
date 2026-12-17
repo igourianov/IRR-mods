@@ -266,13 +266,13 @@ local function publish(comp, writes)
 	comp:OnRep_MagLoadOperation(old)
 end
 
---- The next round: the magazine's entry, fill and capacity with the type and stack entry it comes from.
+--- The next round: the magazine's entry, fill and capacity with the type and stack entry it comes from, read from the index given or a fresh one.
 --- Nil with the reason once the refill is over, and with true when it is over because the magazine is full or no stack is left.
 ---@return { mag: table, fill: integer, capacity: integer, ammo: table, source: table }?
 ---@return string? reason
 ---@return boolean? completed
-local function next_round(comp)
-	local items, storages = index(comp)
+local function next_round(comp, items, storages)
+	if not items then items, storages = index(comp) end
 	local mag = items[session.mag]
 	if not (mag and where(mag) == session.mag_where) then return nil, "magazine gone or moved", false end
 	local fill, capacity = fill_of(storages[session.mag])
@@ -310,7 +310,7 @@ local function load_round(comp)
 	end
 	comp:RequestInternalReload(round.source.item, guid.copy(round.mag.item.ItemUID))
 	-- Read afresh: the request updates the arrays the old entries read.
-	local _, storages = index(comp)
+	local items, storages = index(comp)
 	if (fill_of(storages[session.mag]) or 0) <= round.fill then
 		finish(comp, "round not loaded", false)
 		return
@@ -320,7 +320,7 @@ local function load_round(comp)
 
 	-- Picked now, so the operation names the next stack and the refill ends with its last round rather than one round later.
 	local after
-	after, reason, completed = next_round(comp)
+	after, reason, completed = next_round(comp, items, storages)
 	local writes = { { "RoundsDone", session.done } }
 	if after then writes[2] = { "AmmoUID", guid.copy(after.source.item.ItemUID) } end
 	publish(comp, writes)
