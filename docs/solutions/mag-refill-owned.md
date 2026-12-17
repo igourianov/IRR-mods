@@ -92,11 +92,11 @@ It then calls the OnRep with the previous operation. A press while any load or u
 5. Counts the round to its type.
 6. Writes `RoundsDone` and `AmmoUID` and calls the OnRep.
 
-**Stack tiles.** Every active stack's tile flashes. That is the current stack of every type that still has rounds to give: all of them in a mix mode, and only the next pick's stack in `best` and `worst`. A tile is set to `Pending` when its stack becomes active, again when a new tile shows up (for example when the inventory opens), and to `None` when its stack stops being active or the refill ends.
+**Stack tiles.** Every active stack's tile flashes. That is the current stack of every type that still has rounds to give: all of them in a mix mode, and only the next pick's stack in `best` and `worst`. A tile is set to `Pending` when its stack becomes active and to `None` when its stack stops being active or the refill ends. The tiles are synced at the start and after every round. A tile built in between, for example by opening the inventory during the hands wait, starts flashing at the next round.
 
 **Ending.**
 - **Full or out of ammo:** the refill writes `Mode` None with `EndReason` Completed and calls the OnRep.
-- **Magazine gone or moved, or a round that doesn't land:** the refill ends the load with `CancelMagLoad`.
+- **Magazine gone or moved, a round that doesn't land, or an error while following:** the refill ends its own load with `CancelMagLoad`, so the weapon never stays holstered behind a stopped refill.
 - **Load ended or replaced by something else:** if the operation's `Serial` changes or its `Mode` leaves Load for any other reason (aiming, right mouse button, the tile's X, the press, a vanilla load or unload), the refill ends without touching the operation.
 - Every ending releases the tiles.
 
@@ -108,7 +108,7 @@ It then calls the OnRep with the previous operation. A press while any load or u
 
 ### README and changelog
 
-- **README:** the Refill Magazine line says it loads the fullest magazine in the rig or pockets from loose ammo, mixing types or best first as set in `config.lua`. The weapon holsters and the rounds go in one by one, in a raid and in the hideout. Aiming or the stop key interrupts it, and pressing again stops it.
+- **README:** the Refill Magazine line says it loads the fullest magazine in the rig or pockets from loose ammo in the rig or pockets, the shipped `restrict_ammo_source` default, mixing types or best first as set in `config.lua`. The weapon holsters and the rounds go in one by one, in a raid and in the hideout. Aiming or the stop key interrupts it, and pressing again stops it.
 - **Changelog:** the `# Unreleased` entries describe the change against 3.0.442. Refill Magazine runs the game's timed magazine loading (game 1.4.1.0) as one load across all its ammo stacks and types, in a raid and in the hideout: weapon holstered once, vanilla pace, sound, progress ring and stop key, interrupted by aiming, and the stacks it draws from flash. A second entry records that the `mag_refill_round_ms` setting is gone.
 
 ### Result

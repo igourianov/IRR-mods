@@ -1,5 +1,5 @@
 -- actions/mag_refill.lua : the Refill Magazine key loads the fullest magazine in the rig or pockets from loose ammo anywhere in the inventory, or only in the rig and pockets when config.restrict_ammo_source is set, through a timed magazine load of its own (docs/solutions/mag-refill-owned.md).
--- config.mag_refill_ammo picks the order of the ammo types.
+-- config.mag_refill_ammo picks the order of the ammo types, or mixes them in shares.
 --
 -- Game names come from docs/modding-findings.md (Items, Magazines and ammo).
 -- The refill writes a load operation into the inventory component and publishes it as replication does, so vanilla brings the holster, ring, X, sound and interruptions, in a raid and in the hideout alike.
@@ -39,8 +39,10 @@ local PACE = { LoadSecondsPerRound = 0.25, LoadIntervalScale = 0.75, LoadRampRou
 -- config.mag_refill_ammo values. order: the sign on penetration when types are sorted ascending. weight: a type's target weight from its loose rounds at start.
 -- Weight 0 ties every type on every round, so the first type in order with stacks left takes it.
 local MODES = {
-	best  = { order = -1, weight = function() return 0 end },
-	worst = { order = 1,  weight = function() return 0 end },
+	best      = { order = -1, weight = function() return 0 end },
+	worst     = { order = 1,  weight = function() return 0 end },
+	mix_even  = { order = -1, weight = function() return 1 end },
+	mix_ratio = { order = -1, weight = function(rounds) return rounds end },
 }
 
 -- The running refill, or nil.
@@ -223,15 +225,18 @@ local function set_tiles(states)
 	end
 end
 
---- Flash the tiles of the active stacks and release those that stopped being active.
+--- Flash the tiles of the active stacks, the current stack of every type the next rounds can come from, and release those that stopped being active.
 --- Vanilla flashes no stack of an operation it didn't start. Set again every round for tiles built since, as when the inventory opens.
 local function sync_tiles(next_ammo)
 	local active, states = {}, {}
 	for key in pairs(session.lit) do states[key] = PICKUP_NONE end
-	local key = next_ammo and next_ammo.stacks[next_ammo.at]
-	if key then
-		active[key] = true
-		states[key] = PICKUP_PENDING
+	for _, ammo in ipairs(session.types) do
+		local key = ammo.stacks[ammo.at]
+		-- Only a mix mode gives weight, so "best" and "worst" have the next type's stack alone.
+		if key and (ammo == next_ammo or ammo.weight > 0) then
+			active[key] = true
+			states[key] = PICKUP_PENDING
+		end
 	end
 	session.lit = active
 	set_tiles(states)
@@ -418,7 +423,16 @@ end
 function M.tick()
 	if not session then return end
 	-- An error would otherwise repeat every frame.
-	if not util.safe("mag refill", follow) then stop("error") end
+	if util.safe("mag refill", follow) then return end
+	local serial = session and session.serial
+	-- The operation never lands a round itself, so left running it would keep the weapon holstered.
+	-- Cancelled before the stop, whose tile release may fail the same way the follow did.
+	util.safe("mag refill cancel", function()
+		local comp = player.inventory()
+		local op = comp and comp.MagLoadOperation
+		if op and op.Serial == serial and op.Mode == MODE_LOAD then comp:CancelMagLoad() end
+	end)
+	stop("error")
 end
 
 --- Define the Refill Magazine action.

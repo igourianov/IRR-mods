@@ -1,6 +1,6 @@
 # Unreleased
-* Refill Magazine runs the game's own timed magazine loading (game 1.4.1.0) as one load across all its ammo stacks, in a raid and in the hideout: weapon holstered once, vanilla pace, sound, progress ring and stop key, interrupted by aiming. The stack it draws from flashes
-* removed the mix_even and mix_ratio Refill Magazine modes and the `mag_refill_round_ms` setting. `mag_refill_ammo` takes "best" (default) or "worst"
+* Refill Magazine runs the game's own timed magazine loading (game 1.4.1.0) as one load across all its ammo stacks and types, in a raid and in the hideout: weapon holstered once, vanilla pace, sound, progress ring and stop key, interrupted by aiming. The stacks it draws from flash
+* removed the `mag_refill_round_ms` setting
 
 # 3.0.442
 * reworked point aim device activation to use explicit selection from the new device menu (default=none)

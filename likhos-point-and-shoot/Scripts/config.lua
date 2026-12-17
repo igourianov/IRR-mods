@@ -50,11 +50,13 @@ return {
 	-- true: pockets and rig only
 	-- false: whole player inventory
 	restrict_ammo_source = true,
-	-- Refill Magazine: which ammo type goes in first when the magazine's caliber has several available
+	-- Refill Magazine: how ammo types go in when the magazine's caliber has several available
 	-- "best": the highest penetration first
 	-- "worst": the lowest first
-	---@type "best"|"worst"
-	mag_refill_ammo = "best",
+	-- "mix_even": mixed in equal shares
+	-- "mix_ratio": mixed in proportion to the loose rounds of each type
+	---@type "best"|"worst"|"mix_even"|"mix_ratio"
+	mag_refill_ammo = "mix_even",
 
 	-- A reload with a full rig puts the old magazine where the new one was instead of dropping it, when it fits there
 	reload_swap = true,
