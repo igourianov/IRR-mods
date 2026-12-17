@@ -73,6 +73,8 @@ The human readable game version, used in changelog entries (`1.4.0.4`), is `Proj
 .\tools\repak\repak.exe get "<game dir>\Test_C\Content\Paks\pakchunk0-Windows.pak" Test_C/Config/DefaultGame.ini | Select-String ProjectVersion
 ```
 
+The game's patch notes are online at https://pompeiic.github.io/irr-patch-notes/patches.json, newest build first. Each entry has the build, date, title, notes in markdown and flags for the saves the patch wipes. The URL is `PatchManifestURL` in the same `DefaultGame.ini`.
+
 ## Local config
 
 A mod's `Scripts/config.lua` holds the shipped defaults. Personal settings go in `Scripts/config_local.lua` beside it, a gitignored table of only the keys to override, which `util.load_config()` writes over `config.lua`'s. Build deploys it and publish leaves it out of the zip. A `nil` there can't clear a default, so use `false`.
