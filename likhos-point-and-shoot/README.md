@@ -38,8 +38,8 @@ Every mod feature, that isn't a new keybind, can be disabled in `config.lua`.
 - **Quick sell:** *Shift+Click* sells an item in the hideout.
 - **Hide Sell option from the context menu:** off by default. Set `hide_sell_menu = true` in config.lua to take *Sell* out of the item context menu, so it can't be picked by accident instead of *Repair*. You can still use *Bulk Sale* and *Shift+Click* to sell.
 - **Quick slot auto refill:** a quick slot refills with an item of the same type after use and shows how many single-use items you have left. *Click* a quick slot in the inventory to clear it.
-- **Magazine progress ring:** shows how full the magazine is while it loads or unloads, instead of the progress through one ammo stack.
 - **Item use counts and condition:** less visual clutter in the inventory. Weapon and USB hack device condition shows as a percentage.
+- **Magazine progress ring:** is driven by the magazine load rather than the source ammo stack size.
 
 ## HUD
 
