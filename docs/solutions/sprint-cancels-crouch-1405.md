@@ -35,11 +35,7 @@ From the UE4SS object dump, the cooked ability assets and in-game tag logs of ga
 - `SGA_Crouch_C`'s graph references `Sprinting.Is Sprinting` and `Wants To Sprint` through `GameplayTagsComponent:UpdateGameplayTags`, and ends the crouch through `UnCrouch`.
 - `AdvancedMovementComponent:SetSprinting` and `SetTacSprinting` are not called through script, so hooks on them never fire.
 - The player's key mapping for Run is the Enhanced Input row `IA_Run`. `keybinds/map.lua`'s key lookup returns its keys, as it does for `IA_HoldBreath`.
-
-### Unverified assumptions
-
-1. Under a low ceiling, finishing the crouch keeps the player crouched until there is room.
-2. With hold to crouch, releasing a Crouch key still held through the sprint does not start a new crouch.
+- Under a low ceiling, finishing the crouch keeps the player crouched, with no sprint, until there is room. Confirmed in game by the user on 2026-12-17.
 
 ### Ruled out
 
