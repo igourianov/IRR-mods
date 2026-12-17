@@ -2,7 +2,8 @@
 -- config.mag_refill_ammo picks the order of the ammo types.
 --
 -- Game names come from docs/modding-findings.md (Items, Magazines and ammo).
--- Each stack is one vanilla load, started as a drag and drop starts it. Vanilla brings the holster, pace, sound, ring, X and HUD, and its interruptions end the refill.
+-- One vanilla load, started as a drag and drop starts it, runs through every stack: the session raises its total to the magazine's free space and points it at the next stack when one runs out, as the operation takes each round from the stack its AmmoUID names at that moment.
+-- Vanilla brings the holster, pace, sound, ring, X and HUD, and its interruptions end the refill.
 -- A press starts a refill and a second press ends it. tick() follows it from main.lua's frame loop.
 -- Holds no UObject between frames: the session keeps item UIDs and re-reads the inventory when it acts.
 
@@ -23,9 +24,13 @@ local WEAPON      = "Inventory.Items.Weapons."
 local MAG_STORAGE = "U_Ammunition_C"
 -- Config class of an ammo definition's penetration stat.
 local PENETRATION = "U_Penetration_C"
+local TILE        = "W_InventoryItem_C"
+-- EPickupState. Pending is the in-use state, which flashes the tile.
+local PICKUP_NONE, PICKUP_PENDING = 0, 1
+local ZERO_GUID   = { A = 0, B = 0, C = 0, D = 0 }
 -- EIRRMagLoadMode and EIRRMagLoadEndReason values.
 local MODE_NONE, MODE_LOAD = 0, 1
-local END_COMPLETED = 1
+local END_COMPLETED, END_AMMO_GONE = 1, 4
 -- Seconds a load may take to show up after its request. A co-op client sees it only once it replicates back.
 local START_WAIT_S = 2
 
@@ -34,8 +39,9 @@ local ORDER = { best = -1, worst = 1 }
 
 -- The running refill, or nil.
 -- mag: guid.str UID. mag_where: its holder and slot when the session took it, so a move ends the refill.
--- stacks: source UIDs in use order. at: index of the current stack.
--- serial: Serial of the load started for the current stack, nil while waiting for it. asked_at: os.clock() of that request.
+-- stacks: source UIDs in use order. at: index of the current stack, the one the load's AmmoUID names.
+-- serial: Serial of the load the session follows, nil while waiting for it. asked_at: os.clock() of its request. from: UID of the stack it was requested from. done: its RoundsDone already seen.
+-- lit: UID of the stack whose tile the session set flashing, or nil.
 local session = nil
 
 --- uid -> { item, holder } for every item of comp, and uid -> main container for every storage.
@@ -161,15 +167,54 @@ local function ours(op)
 	return op.Mode == MODE_LOAD and guid.str(op.MagUID) == session.mag and guid.str(op.AmmoUID) == session.stacks[session.at]
 end
 
+--- The current stack's entry, after moving past stacks that are gone, empty or no longer a valid source, or nil once none is left.
+--- A stack leaves the inventory with its last round, and one moved since the refill started may now sit in a magazine or outside the allowed containers.
+local function current(comp, items)
+	local only = config.restrict_ammo_source and inventory.rig_and_pockets(comp) or nil
+	while session.at <= #session.stacks do
+		local entry = items[session.stacks[session.at]]
+		if entry and entry.item.Count > 0 and loose_in(items, entry, only) then return entry end
+		if entry then log.debug("MagRefill: skipped stack %s, no longer a valid source", id_of(entry.item)) end
+		session.at = session.at + 1
+	end
+	return nil
+end
+
+--- Set the tiles of the items in states, uid -> EPickupState, that aren't in that state yet.
+--- A tile already flashing is left alone, as setting it again restarts the flash, and every frame freezes it dimmed.
+local function set_tiles(states)
+	if next(states) == nil then return end
+	for _, tile in ipairs(FindAllOf(TILE) or {}) do
+		if util.valid(tile) then
+			local state = states[guid.str(tile.ContainerItem.ItemUID)]
+			if state and tile.PickupState ~= state then
+				tile:HandlePickupStateUpdated({ State = state, ReplicationUID = ZERO_GUID })
+			end
+		end
+	end
+end
+
+--- Flash the current stack's tile and release the one lit before it.
+--- Vanilla flashes only the stack the load started from. Set again every round for tiles built since, as when the inventory opens.
+local function light(key)
+	local states = {}
+	if session.lit and session.lit ~= key then states[session.lit] = PICKUP_NONE end
+	if key then states[key] = PICKUP_PENDING end
+	session.lit = key
+	set_tiles(states)
+end
+
 local function stop(reason)
 	if not session then return end
+	local lit = session.lit
+	-- Cleared first, so a failure to release the tile still ends the refill.
 	session = nil
 	log.debug("MagRefill: stopped, %s", reason)
+	if lit then set_tiles({ [lit] = PICKUP_NONE }) end
 end
 
 --- Ask for the current stack, or the next one still usable. In the hideout the load lands within the request, so this goes on through the stacks until the magazine is full.
 local function request(comp)
-	local only = config.restrict_ammo_source and inventory.rig_and_pockets(comp) or nil
 	while true do
 		local items, storages = index(comp)
 		local mag = items[session.mag]
@@ -187,24 +232,15 @@ local function request(comp)
 			return
 		end
 
-		-- Checked again here, as a stack moved since the refill started may now sit in a magazine or outside the allowed containers.
-		local source
-		while session.at <= #session.stacks do
-			local entry = items[session.stacks[session.at]]
-			if entry and entry.item.Count > 0 and loose_in(items, entry, only) then
-				source = entry
-				break
-			end
-			if entry then log.debug("MagRefill: skipped stack %s, no longer a valid source", id_of(entry.item)) end
-			session.at = session.at + 1
-		end
+		local source = current(comp, items)
 		if not source then
 			stop("out of ammo")
 			return
 		end
 
 		log.debug("MagRefill: loading %s x%d", id_of(source.item), source.item.Count)
-		session.serial, session.asked_at = nil, os.clock()
+		session.serial, session.asked_at, session.from = nil, os.clock(), session.stacks[session.at]
+		light(nil)
 		-- The client-side entry a drag and drop goes through. In a raid it starts vanilla's timed load, which takes the stack by its UID.
 		comp:TryMoveItem(comp, comp, source.item, guid.copy(mag.item.ItemUID), 0, -1, false, nil)
 
@@ -236,7 +272,21 @@ local function start()
 	request(comp)
 end
 
---- Follow the session's load: note it once it shows up, start the next stack once it completes, end the refill on anything else.
+--- Point the load at the current stack after a round landed, before the next round is due: the load ends with AmmoGone at a round whose stack is gone.
+--- With no stack left it is left alone to end that way.
+local function steer(comp, op)
+	local source = current(comp, index(comp))
+	if not source then return end
+	local key = session.stacks[session.at]
+	if guid.str(op.AmmoUID) ~= key then
+		op.AmmoUID = guid.copy(source.item.ItemUID)
+		log.debug("MagRefill: next round from %s x%d", id_of(source.item), source.item.Count)
+	end
+	-- Vanilla flashes the stack the load started from.
+	light(key ~= session.from and key or nil)
+end
+
+--- Follow the session's load: note it once it shows up, steer it after every round, ask again if it ends with room and stacks left, end the refill on anything else.
 local function follow()
 	local comp = player.inventory()
 	if not comp then
@@ -247,7 +297,9 @@ local function follow()
 
 	if not session.serial then
 		if ours(op) then
-			session.serial = op.Serial
+			session.serial, session.done = op.Serial, op.RoundsDone
+			-- Vanilla sizes the load from its first stack alone. Raised to the magazine's free space, it runs on across stacks until the magazine is full.
+			op.RoundsTotal = op.MagCapacity - op.MagRoundsAtStart
 		elseif op.Mode == MODE_LOAD then
 			stop("another load took over")
 		elseif os.clock() - session.asked_at > START_WAIT_S then
@@ -260,12 +312,21 @@ local function follow()
 		stop("another load took over")
 		return
 	end
-	if op.Mode ~= MODE_NONE then return end
-	if op.EndReason ~= END_COMPLETED then
-		stop(string.format("load ended, reason %d", op.EndReason))
+	local done = op.RoundsDone
+	if op.Mode == MODE_LOAD then
+		if done ~= session.done then
+			session.done = done
+			steer(comp, op)
+		end
 		return
 	end
-	-- TODO co-op client: the completed state can replicate before the last round's inventory changes, so this may ask again for the emptied stack and stop with "load didn't start". Wait for the magazine's fill to reach MagRoundsAtStart + RoundsDone first.
+	local reason = op.EndReason
+	if reason ~= END_COMPLETED and reason ~= END_AMMO_GONE then
+		stop(string.format("load ended, reason %d", reason))
+		return
+	end
+	-- Ends the refill when the magazine is full or no stack is left. Otherwise the steering missed, as on a co-op client, whose writes reach only its replicated copy, and a new load goes on from the current stack.
+	-- TODO co-op client: the ended state can replicate before the last round's inventory changes, so this may ask again for the emptied stack and stop with "load didn't start". Wait for the magazine's fill to reach MagRoundsAtStart + RoundsDone first.
 	request(comp)
 end
 

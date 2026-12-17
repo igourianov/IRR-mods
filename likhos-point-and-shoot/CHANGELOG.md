@@ -1,5 +1,5 @@
 # Unreleased
-* Refill Magazine runs the game's own timed magazine loading (game 1.4.1.0): weapon holstered, vanilla pace, sound, progress ring and stop key, interrupted by aiming, instant in the hideout
+* Refill Magazine runs the game's own timed magazine loading (game 1.4.1.0) as one load across all its ammo stacks: weapon holstered once, vanilla pace, sound, progress ring and stop key, interrupted by aiming, instant in the hideout
 * removed the mix_even and mix_ratio Refill Magazine modes and the `mag_refill_round_ms` setting. `mag_refill_ammo` takes "best" (default) or "worst"
 
 # 3.0.442
