@@ -62,7 +62,7 @@ return {
 	-- A reload with a full rig puts the old magazine where the new one was instead of dropping it, when it fits there. Single player and co-op host only
 	reload_swap = true,
 
-	-- Shift+Click sells an item in the hideout
+	-- Shift+Click sells an item in the hideout, or delivers it if a mission needs it
 	quick_sell = true,
 	-- Sell leaves the item context menu, where it sits next to Repair. With quick_sell on, Shift+Click still sells
 	hide_sell_menu = false,
