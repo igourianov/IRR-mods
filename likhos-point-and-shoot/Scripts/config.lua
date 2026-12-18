@@ -59,7 +59,7 @@ return {
 	-- The progress ring on a magazine being loaded or unloaded shows how full the magazine is, instead of the progress through one ammo stack
 	mag_ring_fill = true,
 
-	-- A reload with a full rig puts the old magazine where the new one was instead of dropping it, when it fits there
+	-- A reload with a full rig puts the old magazine where the new one was instead of dropping it, when it fits there. Single player and co-op host only
 	reload_swap = true,
 
 	-- Shift+Click sells an item in the hideout
