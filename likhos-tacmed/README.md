@@ -4,7 +4,10 @@ Rework for adrenaline, food and drink.
 
 ## Adrenaline injector
 
-Stamina boost increased from 10% to 75%. Now it's actually useful for covering large distances. It lasts 1 minute instead of 3.
+Now it's actually useful for covering large open areas.
+
+* Stamina boost increased to 75% from 10%.
+* Duration reduced to 1 minute from 3.
 
 ## Food and drink
 

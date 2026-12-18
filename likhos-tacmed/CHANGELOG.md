@@ -1,4 +1,4 @@
-# Unreleased
+# 1.6.54
 * buffed adrenaline drain mutiplier and reduced duration to 1 minute (was 3 minutes)
 * buffed food/drink stamina duration to 3 minutes (was 2)
 * fixed vanilla food/drink display showing incorrect usage time
