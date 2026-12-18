@@ -4,7 +4,7 @@ Rebalances weapons and attachments and fixes classification for several guns.
 
 ## Classification
 
-Not included in the public co-op version of this mod.
+*Not included in the public co-op version of this mod.*
 
 * FAL: Rifle -> DMR.
 * SVD: Sniper -> DMR.
