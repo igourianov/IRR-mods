@@ -1,4 +1,4 @@
-# Unreleased
+# 1.0.5
 * ammo box stacks roll 10-90 rounds instead of 30-90
 
 # 1.0.4
