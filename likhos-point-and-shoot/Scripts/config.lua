@@ -28,7 +28,6 @@ return {
 	sprint_cancels_crouch = true,
 
 	-- Quest objective markers get a colored ring and show from farther away: bomb and bug placement spots, mission phones, quest items, mission boxes and delivery boxes
-	-- Every interaction marker shows through walls within its range, and F reaches it through them
 	objective_marker = true,
 	-- Objective ring color
 	-- "#RRGGBB": the color

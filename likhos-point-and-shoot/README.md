@@ -31,7 +31,7 @@ Every mod feature, that isn't a new keybind, can be disabled in `config.lua`.
 ## Interaction
 
 - `⌨` **Interact (Instant):** opens containers without the hold delay. Locked containers still take the unlock time, but without holding the key. The vanilla *Interact* is unaffected.
-- **Objective markers:** quest objectives get a bright blue ring instead of vanilla's pale grey one, visible from at least 10 m, so you no longer need the map to find them. Interaction markers also show through walls, so a quest item clipped into a table is still marked.
+- **Objective markers:** quest objectives get a bright blue ring instead of vanilla's pale grey one, visible from at least 10 m, so you no longer need the map to find them.
 
 ## Inventory
 

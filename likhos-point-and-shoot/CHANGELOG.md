@@ -1,5 +1,6 @@
 # Unreleased
 * Shift+Click in the hideout delivers mission items again, since the game has brought back Deliver in the item context menu
+* reverted interaction range increase for objective markers - it was allowing objectives to be used through walls
 
 # 3.1.463
 * removed the mix_even and mix_ratio Refill Magazine modes - unfortunately I couldn't make them work reliably on co-op clients.
