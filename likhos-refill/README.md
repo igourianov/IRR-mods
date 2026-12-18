@@ -7,7 +7,7 @@ In-raid ammo boxes hold more and better ammo. Med boxes hold only medical items.
 Ammo containers now hold more ammo and lean towards better rounds.
 
 * 2-5 stacks per box instead of 1-3.
-* 30-90 rounds per stack instead of 10-40. Stacks cap at 60, so any roll above 60 gives a full stack.
+* 10-90 rounds per stack instead of 10-40. Stacks cap at 60, so any roll above 60 gives a full stack.
 * Tier 1 rounds (5.56 FMJ, 9x19 PSO, 5.45 PS, 12ga buckshot, 7.62x39 HP) roll about a third less often, effectively making higher tiers more common.
 
 ## Med boxes
