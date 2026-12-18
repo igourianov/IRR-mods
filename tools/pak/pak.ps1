@@ -15,7 +15,7 @@
 	The new tag and a redirect from the old one go into the mod's own tag file, Config/Tags/<mod folder>.ini, which the engine loads beside every other tag file. The engine applies redirects when it loads cooked assets and saves, so every item definition, loadout and preset that names the old tag follows. The old tag stays registered, since a tag file can't remove one.
 	Then stages a renamed copy of every cooked asset listed in clone.json, e.g. a slot class with one of its tags renamed.
 	Then it extracts every cooked asset listed in retarget.json and points its references to one asset at another, e.g. a weapon preset's mag from the 5.56 mag preset to the 300 BLK one.
-	Then it extracts every item definition listed in stats.json and sets its stat values, e.g. the 7.62x39 HP round's damage or the adrenaline injector's stamina recovery, and which stamina a StaminaBoost effect influences, e.g. a food item's arm stamina instead of body stamina, and a HealOverTime effect's total heal and duration, e.g. a food item's. An Ergonomics stat the definition doesn't carry yet is added, e.g. a red dot's. A stat value set to 0 has its entry removed instead, so the game shows no stat rather than 0 or -0. <Stat>From copies a stat with its effect from another item definition, e.g. a StaminaBoost onto pork pâté from canned corn. A definition also listed in retarget.json gets its retarget here, since both stages write the same file.
+	Then it extracts every item definition listed in stats.json and sets its stat values, e.g. the 7.62x39 HP round's damage or the adrenaline injector's stamina recovery, and which stamina a StaminaBoost effect influences and for how long (StaminaDuration), e.g. a food item's arm stamina instead of body stamina, and a HealOverTime effect's total heal and duration, e.g. a food item's. An Ergonomics stat the definition doesn't carry yet is added, e.g. a red dot's. A stat value set to 0 has its entry removed instead, so the game shows no stat rather than 0 or -0. <Stat>From copies a stat with its effect from another item definition, e.g. a StaminaBoost onto pork pâté from canned corn. A definition also listed in retarget.json gets its retarget here, since both stages write the same file.
 	Then it extracts every asset listed in supported.json and sets the tags a slot or supported-items list accepts, e.g. which muzzle devices a 5.56 barrel takes or which rounds a weapon's chamber and mag well take. An asset also listed in stats.json gets them in the stats stage.
 	Then it extracts every NPC loadout preset listed in loadouts.json and sets the weapons it picks from, each with its weight.
 	Then it extracts every loot container preset listed in loot.json and sets its loot generation settings, e.g. how many ammo stacks an ammo box holds.
@@ -767,6 +767,8 @@ for ($n = 0; $n -lt $entries.Count; $n++) {
 			# Stamina multipliers live in the Influence struct of the StaminaBoost stat's effect.
 			$influence = Get-EffectProperty (Find-StatEffect 'StaminaBoost') 'StaminaBoost' 'Influence'
 			$property = @($influence.Value | Where-Object Name -eq $stat.Name)
+		} elseif ($stat.Name -eq 'StaminaDuration') {
+			$property = @(Get-EffectProperty (Find-StatEffect 'StaminaBoost') 'StaminaBoost' 'DurationMagnitude')
 		} elseif ($stat.Name -in 'HealAmount', 'HealDuration') {
 			# The HealOverTime stat's effect heals Amount in total over DurationMagnitude seconds, so a shorter duration keeps the total.
 			$name = if ($stat.Name -eq 'HealAmount') { 'Amount' } else { 'DurationMagnitude' }

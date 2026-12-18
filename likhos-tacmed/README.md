@@ -10,7 +10,7 @@ Stamina boost increased from 10% to 75%. Now it's actually useful for covering l
 
 Made consumables into passive buff to offset arm drain from low ergo guns. Reworked healing.
 
-* Replaced the *body* stamina buff with the *arm* stamina buff (15%).
+* Replaced the *body* stamina buff with the *arm* stamina buff (15%), lasting 3 minutes for every item.
 * Healing scales with how long the item takes to use, from 1 HP for the quickest to 15 HP for the slowest, at about 1 HP per 8 to 10 seconds.
 * Fixed *pork pâté* to have the stamina buff it was missing.
 * Fixed *beer* to heal instead of draining health.
