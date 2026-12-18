@@ -1,5 +1,6 @@
 # Unreleased
 * food and drink arm stamina buff lasts 3 minutes on every item (vanilla 90 to 180 seconds)
+* fixed food and drink usage time, which showed 5 seconds for every item (vanilla). It shows the time until the effect applies, rounded to 0.5 seconds
 
 # 1.5.50
 * rebuilt for game patch 1.4.1.0

@@ -12,6 +12,7 @@ Made consumables into passive buff to offset arm drain from low ergo guns. Rewor
 
 * Replaced the *body* stamina buff with the *arm* stamina buff (15%), lasting 3 minutes for every item.
 * Healing scales with how long the item takes to use, from 1 HP for the quickest to 15 HP for the slowest, at about 1 HP per 8 to 10 seconds.
+* Fixed the usage time shown for every item, which read 5 seconds for all of them. It now shows the time until the effect applies, from 3 seconds for beer to 9 for peanut butter.
 * Fixed *pork pâté* to have the stamina buff it was missing.
 * Fixed *beer* to heal instead of draining health.
 

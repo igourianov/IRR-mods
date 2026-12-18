@@ -4,6 +4,7 @@
 		"DrainMultiplier": 0.4
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Drinks/Beer_BiaSaigon_Bottle/ID_Beer_BiaSaigon_Bottle": {
+		"UsageTime": 3,
 		"HealAmount": 1,
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
 		"RecoverMultiplier": 1.15,
@@ -12,6 +13,7 @@
 		"HealDuration": 10
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Drinks/Beer_Biere_Larue_Can/ID_Beer_Biere_Larue_Can": {
+		"UsageTime": 3.5,
 		"HealAmount": 2,
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
 		"RecoverMultiplier": 1.15,
@@ -20,6 +22,7 @@
 		"HealDuration": 20
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Drinks/Condensed_Milk/ID_Condensed_Milk": {
+		"UsageTime": 6.5,
 		"HealAmount": 10,
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
 		"RecoverMultiplier": 1.15,
@@ -28,6 +31,7 @@
 		"HealDuration": 90
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Drinks/Milk/ID_Milk": {
+		"UsageTime": 6,
 		"HealAmount": 8,
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
 		"RecoverMultiplier": 1.15,
@@ -36,6 +40,7 @@
 		"HealDuration": 70
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Drinks/Misprinted_Condensed_Milk/ID_Misprinted_Condensed_Milk": {
+		"UsageTime": 6.5,
 		"HealAmount": 10,
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
 		"RecoverMultiplier": 1.15,
@@ -44,6 +49,7 @@
 		"HealDuration": 90
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Drinks/Water_Bottle/ID_Water_Bottle": {
+		"UsageTime": 6.5,
 		"HealAmount": 10,
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
 		"RecoverMultiplier": 1.15,
@@ -52,6 +58,7 @@
 		"HealDuration": 90
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Canned_BeefStew/ID_Canned_BeefStew": {
+		"UsageTime": 8,
 		"HealAmount": 13,
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
 		"RecoverMultiplier": 1.15,
@@ -60,6 +67,7 @@
 		"HealDuration": 110
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Canned_Corn/ID_Canned_Corn": {
+		"UsageTime": 7.5,
 		"HealAmount": 12,
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
 		"RecoverMultiplier": 1.15,
@@ -68,6 +76,7 @@
 		"HealDuration": 100
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Canned_PorkPatey/ID_Canned_PorkPatey": {
+		"UsageTime": 7.5,
 		"HealAmount": 12,
 		"StaminaBoostFrom": "/Game/Blueprints/InventorySystem/Items/Provisions/Food/Canned_Corn/ID_Canned_Corn",
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
@@ -77,6 +86,7 @@
 		"HealDuration": 100
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Canned_Sardines/ID_Canned_Sardines": {
+		"UsageTime": 7.5,
 		"HealAmount": 12,
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
 		"RecoverMultiplier": 1.15,
@@ -85,6 +95,7 @@
 		"HealDuration": 100
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Canned_Soup/ID_Canned_Soup": {
+		"UsageTime": 7.5,
 		"HealAmount": 12,
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
 		"RecoverMultiplier": 1.15,
@@ -93,6 +104,7 @@
 		"HealDuration": 100
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Canned_Squid/ID_Canned_Squid": {
+		"UsageTime": 8,
 		"HealAmount": 13,
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
 		"RecoverMultiplier": 1.15,
@@ -101,6 +113,7 @@
 		"HealDuration": 110
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Canned_TunaMix/ID_Canned_TunaMix": {
+		"UsageTime": 7.5,
 		"HealAmount": 12,
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
 		"RecoverMultiplier": 1.15,
@@ -109,6 +122,7 @@
 		"HealDuration": 100
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Chips/ID_Chips": {
+		"UsageTime": 6,
 		"HealAmount": 9,
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
 		"RecoverMultiplier": 1.15,
@@ -117,6 +131,7 @@
 		"HealDuration": 80
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Cornflakes/ID_Cornflakes": {
+		"UsageTime": 3.5,
 		"HealAmount": 2,
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
 		"RecoverMultiplier": 1.15,
@@ -125,6 +140,7 @@
 		"HealDuration": 20
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Peanut_Butter/ID_Peanut_Butter": {
+		"UsageTime": 9,
 		"HealAmount": 15,
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
 		"RecoverMultiplier": 1.15,
@@ -133,6 +149,7 @@
 		"HealDuration": 130
 	},
 	"/Game/Blueprints/InventorySystem/Items/Provisions/Food/Squid_Chips/ID_Squid_Chips": {
+		"UsageTime": 6,
 		"HealAmount": 8,
 		"StaminaIdentifier": "Character.Attributes.Stamina.Arm",
 		"RecoverMultiplier": 1.15,
