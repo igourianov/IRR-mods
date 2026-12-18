@@ -231,7 +231,7 @@ $distDir = Join-Path $root 'dist'
 New-Item -ItemType Directory -Force $distDir | Out-Null
 $pakMatch = [regex]::Match($modText,'(?m)^\s*pak\s*=\s*"([^"]+)"')
 
-# The standard file comes first: it carries the changelog and is the primary mod manager download.
+# The standard file comes first, since it carries the changelog.
 $files = @(@{ Id = $fileId; Name = "$Mod.zip"; PakDir = $distDir; Standard = $true; Description = $settings.description })
 if ($settings.coop_file_id) {
 	if (-not $pakMatch.Success) { Write-Error "$Mod has coop_file_id in publish.config.json but is not a pak mod." }
@@ -290,15 +290,15 @@ if ($changelogRequest.changelog) {
 foreach ($file in $files) {
 	if (-not $file.Publish) { continue }
 
+	# primary_mod_manager_download is left out, so a new version keeps the primary setting of the one it replaces, as set on the mod page.
 	$versionRequest = @{
-		upload_id                    = $null
-		name                         = $file.Name
-		description                  = $file.Description
-		version                      = $version
-		file_category                = $fileCategory
-		archive_existing_file        = (-not $NoArchive)
-		update_mod_version           = $bumpModVersion
-		primary_mod_manager_download = ($file.Standard -and $fileCategory -eq 'main')
+		upload_id             = $null
+		name                  = $file.Name
+		description           = $file.Description
+		version               = $version
+		file_category         = $fileCategory
+		archive_existing_file = (-not $NoArchive)
+		update_mod_version    = $bumpModVersion
 	}
 
 	Write-Host "publishing $($file.Name) v$version -> mod file $($file.Id) ($fileCategory, $([math]::Round($file.Size / 1MB, 2)) MiB)"

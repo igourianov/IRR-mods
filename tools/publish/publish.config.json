@@ -14,6 +14,12 @@
 			"coop_description": "Public co-op version without classification changes."
 		},
 		"likhos-refill": { "mod_id": 439, "file_id": 8541717 },
-		"likhos-tacmed": { "mod_id": 440, "file_id": 8542140 }
+		"likhos-tacmed": {
+			"mod_id": 440,
+			"file_id": 8636526,
+			"coop_file_id": 8542140,
+			"description": "Standard version with IFAK and MFAK medical pouches included. Every co-op player needs it.",
+			"coop_description": "Public co-op version with vanilla IFAK and MFAK."
+		}
 	}
 }

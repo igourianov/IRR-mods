@@ -1,4 +1,7 @@
 # 1.6.54
+* the mod now comes as two files. The existing file is the public co-op version and has no changes. The new file is the standard version
+* standard file: IFAK and MFAK are medical pouches again. Kits you already own stop working, so sell them and get new ones
+* standard file: every co-op player needs it, the game refuses players without it
 * buffed adrenaline drain mutiplier and reduced duration to 1 minute (was 3 minutes)
 * buffed food/drink stamina duration to 3 minutes (was 2)
 * fixed vanilla food/drink display showing incorrect usage time

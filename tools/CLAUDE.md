@@ -16,14 +16,14 @@ Called only by `build.ps1`, once per pak mod. It builds and installs that mod.
 - Needs the usmap in the UE4SS folder, generated in game with the UE4SS mappings dump key after every game patch. Copies it into UAssetGUI's mappings folder, one copy per processor.
 - Caches the game data it reads in `cache\`, stamped with the Steam build ID, the usmap and UAssetGUI. A different stamp empties the cache. After a game update the build stops until the usmap is regenerated.
 - Stages the files from the mod's edit lists into `stage\<mod>`, kept until that mod's next build. Packs them into `dist\<pak>` and copies that into `Content\Paks\~mods`.
-- A mod whose build stages a tag file (`reclass.json`) also gets a coop pak in `dist\coop\<pak>`, packed from the same stage without the tag file. The game matches players in public co-op by a hash of the gameplay tag list, so only a pak that registers no tags can join or host public games with players who don't run the mod. Installed instead of the standard pak with `build.ps1 -Coop`.
+- A mod whose build stages a tag file (`reclass.json`) or container items (`containers.json`) also gets a coop pak in `dist\coop\<pak>`, packed from the same stage without them. The game matches players in public co-op by a hash of the gameplay tag list, so only a pak that registers no tags can join or host public games with players who don't run the mod. A mod with container items registers a marker tag, `Mod.<mod folder>`, so the game refuses players who don't have them. Installed instead of the standard pak with `build.ps1 -Coop`.
 
 ## publish/publish.ps1
 
 - Leaves `config_local.lua` out of the zip.
 - Mod name is required unless `tools\publish\publish.config.json` lists only one mod.
 - Needs `tools\publish\publish.config.json` (`mod_id`, `file_id` per mod) and the API key in `tools\publish\nexus-api.key` (gitignored) or `-ApiKey`.
-- A pak mod's entry may hold `coop_file_id`, a second file on the same mod page. The publish then also uploads the coop pak from `dist\coop\` as `dist\<mod>-coop.zip` to that file under the same version, after the standard file. Only the standard file is the primary mod manager download.
+- A pak mod's entry may hold `coop_file_id`, a second file on the same mod page. The publish then also uploads the coop pak from `dist\coop\` as `dist\<mod>-coop.zip` to that file under the same version, after the standard file. The primary mod manager download is chosen once on the mod page. The script doesn't send it, so each new version keeps the setting of the one it replaces.
 - Sends each new file version a description: `description` or `coop_description` from the mod's entry, else the live version's. Nexus keeps a description per version and has no endpoint to edit one after upload.
 - Skips a file whose live Nexus version equals the published one, so a rerun after a failed upload publishes only the file still behind. Refuses when every file is skipped or any live version is newer, unless `-Force`.
 - Posts the `CHANGELOG.md` sections newer than the standard file's live version, up to the published one, as the Nexus changelog, once, with the standard file. Every heading must be a bare version (`# 1.2.38`).
