@@ -4,6 +4,7 @@ paths:
   - "likhos-rearmed/**"
   - "likhos-refill/**"
   - "likhos-tacmed/**"
+  - "likhos-hotspot/**"
   - "tools/pak/**"
 ---
 

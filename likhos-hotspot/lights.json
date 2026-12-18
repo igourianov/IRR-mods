@@ -1,0 +1,27 @@
+{
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Tactical/Inforce_APLc_Compact_Flashlight/BP_Inforce_APLc_Compact_Flashlight": {
+		"hotspot": { "angle": 5, "candela": 6000 },
+		"flood": { "angle": 32, "candela": 350 },
+		"range": 90
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Tactical/Inforce_WMLx_Flashlight/BP_Inforce_WMLx_Flashlight": {
+		"hotspot": { "angle": 7, "candela": 20000 },
+		"flood": { "angle": 42, "candela": 550 },
+		"range": 120
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Tactical/Streamlight_TLR1-HL_Flashlight/BP_Streamlight_TLR1-HL_Flashlight": {
+		"hotspot": { "angle": 5, "candela": 30000 },
+		"flood": { "angle": 35, "candela": 1050 },
+		"range": 120
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Tactical/SureFire_Mini_Scout_Flashight/BP_SureFire_Mini_Scout_Flashight": {
+		"hotspot": { "angle": 7, "candela": 32000 },
+		"flood": { "angle": 32, "candela": 2150 },
+		"range": 120
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Handguard/MP5_ICS_With_Flashlight_Handguard/BP_MP5_ICS_With_Flashlight_Handguard": {
+		"hotspot": { "angle": 6, "candela": 15200 },
+		"flood": { "angle": 32, "candela": 650 },
+		"range": 50
+	}
+}

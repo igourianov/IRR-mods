@@ -1,0 +1,29 @@
+# Likho's Hotspot
+
+Weapon flashlights get a real beam: a bright hot spot in the middle of a wider flood that reaches further.
+
+Each flashlight has its own beam. How they compare in brightness follows the real lights:
+
+* **SureFire Mini Scout**: the strongest light, with the brightest hot spot and flood. It matches the full-size M600, which is what the in-game model is.
+* **Streamlight TLR-1 HL**: a tight hot spot almost as bright as the SureFire's, with a dimmer flood.
+* **Inforce WMLx**: a strong hot spot and the widest flood.
+* **MP5 handguard flashlight**: a SureFire class beam with the shortest range.
+* **Inforce APLc**: the weakest, as the smallest light.
+
+NPCs use the same flashlights, so theirs get brighter too. IR illuminators are unchanged.
+
+## Co-op
+
+The mod changes only what you see. Other players don't need it, and see the vanilla beams without it.
+
+## Installation
+
+Extract the zip into `PROJECT QUARANTINE\Test_C\Content\Paks`. You should end up with `PROJECT QUARANTINE\Test_C\Content\Paks\~mods\likhos_hotspot_P.pak`.
+
+The mod doesn't need UE4SS or the IRR mod merger.
+
+It conflicts with other mods that change flashlights.
+
+## Uninstall
+
+Delete `likhos_hotspot_P.pak`.
