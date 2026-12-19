@@ -77,9 +77,9 @@ An illuminator is an even flood with no hot spot, wider than vanilla and reachin
 Turns each entry into two staged assets:
 
 * An IES profile of its own, built from the game's `LEDBeam1` under a new name in the mod's own content folder. Its curve is a bright core that falls off smoothly to an even flood, which fades to nothing at the flood's edge. Without a hot spot it is the flood alone.
-* The flashlight Blueprint, pointing at that profile, with the cone just wider than the flood's edge so the cone never cuts the beam, the range from the entry, the intensity that gives the peak brightness asked for and no light function material. That intensity is the infrared one on an illuminator and the white one on a flashlight.
+* The flashlight Blueprint, pointing at that profile, with the cone just wider than the flood's edge so the cone never cuts the beam, the range from the entry, the intensity that gives the peak brightness asked for and no light function material. That intensity is the infrared one on an illuminator and the white one on a flashlight. The `SpotLight`'s own intensity is kept in step with it.
 
-Everything else in the Blueprint stays as the game has it, the other intensity and the lasers included. The stage uses the existing cached reads, round trip check and queued writes. It fails with the entry's name on a Blueprint without a `SpotLight` and a flashlight component, on a missing value, on an unknown key and on a hot spot wider or dimmer than its flood.
+Everything else in the Blueprint stays as the game has it, the other intensity and the lasers included. The stage uses the existing cached reads, round trip check and queued writes. It fails with the entry's name on a Blueprint without a `SpotLight` and a flashlight component, on a missing value, on an unknown key at the top level of the entry and on a hot spot wider or dimmer than its flood.
 
 ### In game
 
