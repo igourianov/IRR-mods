@@ -1,7 +1,7 @@
-# Unreleased
-* new White Light keybind: tap toggles the white light, hold lights it while held, whatever device is selected in the device menu
-* point aim and Tactical Device now switch only the attachment carrying the selected device, so a white light stays on next to a laser
-* Shift+Click in the hideout delivers mission items again, since the game has brought back Deliver in the item context menu
+# 3.3.477
+* brought back the dedicated White Light keybind
+* refactored tac device activation code
+* brought back Shift+Click on mission items to deliver them, since the game has brought back the Deliver context item
 * reverted interaction range increase for objective markers - it was allowing objectives to be used through walls
 
 # 3.1.463
