@@ -28,17 +28,17 @@ Constraints:
 
 Owned:
 
-- `likhos-point-and-shoot/Scripts/actions/point_aim_devices.lua`: the selections and switching them on and off, for point aim, Tactical Device and the White Light key.
-- `likhos-point-and-shoot/Scripts/actions/white_light.lua`: the White Light action.
+- `likhos-point-and-shoot/Scripts/actions/devices.lua`: finding a gun's tactical devices, the selections, switching them on and off for point aim, Tactical Device and the White Light key, and the White Light action.
+- `likhos-point-and-shoot/Scripts/actions/device_menu.lua`: only its calls into `actions/devices.lua`.
 - `likhos-point-and-shoot/Scripts/keybinds/map.lua`: the `LikhosWhiteLight` entry of `BINDS`.
 - `likhos-point-and-shoot/Scripts/main.lua`: installing the module.
 - `likhos-point-and-shoot/README.md`, `CHANGELOG.md` and `mod.txt`: the feature's line, its entries and the minor version.
 
-Context only: `actions/devices.lua` (device lookup and switching), `actions/device_menu.lua` (the Tactical Device action, which calls the toggle and the select), `core/triggers.lua` (tap and hold phases), `core/registry.lua` (action definition and reset on level load), `keybinds/menu.lua` (builds the row from `BINDS`).
+Context only: the rest of `actions/device_menu.lua` (the radial menu and the Tactical Device action, which calls the toggle and the select), `core/triggers.lua` (tap and hold phases), `core/registry.lua` (action definition and reset on level load), `keybinds/menu.lua` (builds the row from `BINDS`).
 
 ## Solution
 
-`actions/point_aim_devices.lua` switches a selection on one gun, and only on the attachment that carries it:
+`actions/devices.lua` is the one module for tactical devices. It switches a selection on one gun, and only on the attachment that carries it:
 
 - On: the selection's devices are lit and the same attachment's other devices are off.
 - Off: all of that attachment's devices are off.
@@ -53,7 +53,7 @@ Three callers use it:
 
 Changing the gun's selection in the menu while the old one is on moves the light over: the old selection goes off and the new one on. Clearing the selection turns it off. While the old one is off, changing it lights nothing.
 
-`actions/white_light.lua` defines the White Light action through `core/registry.lua`, like the other bind features, and holds no UObject between calls. The light reacts on the press. The release of a hold puts the light out if that press lit it and the same gun is still equipped. The release of a tap, or of a press that put the light out, changes nothing. A level load drops what the press left behind. Without an equipped gun or a white light on it, the key does nothing.
+It also defines the White Light action through `core/registry.lua`, like the other bind features, and holds no UObject between calls. The light reacts on the press. The release of a hold puts the light out if that press lit it and the same gun is still equipped. The release of a tap, or of a press that put the light out, changes nothing. A level load drops what the press left behind. Without an equipped gun or a white light on it, the key does nothing.
 
 `keybinds/map.lua` lists `LikhosWhiteLight` right after Tactical Device, shown in the controls menu as **White Light (Hold/Toggle)**. Its description says a tap toggles the white light, a hold lights it while held and the key works whatever Tactical Device has selected.
 

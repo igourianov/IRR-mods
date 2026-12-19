@@ -9,7 +9,7 @@ local hook     = require("lib.hook")
 local hand_off = require("pose.hand_off")
 local player   = require("core.player")
 local registry = require("core.registry")
-local point_aim_devices = require("actions.point_aim_devices")
+local devices  = require("actions.devices")
 
 local M = {}
 
@@ -132,7 +132,7 @@ local function show()
 	local template = util.valid(wheel) and wheel.CategoryRing or nil
 	if not util.valid(template) then error("vanilla attachment wheel not found") end
 
-	local slots, weapon = point_aim_devices.slots(wc)
+	local slots, weapon = devices.slots(wc)
 	local ring = menu_ring(hud, template)
 	-- Filled while hidden, so a fill that raises leaves nothing on screen. Each icon is built, and its construct run, as it is added.
 	local plain = fill(hud, ring, wheel.IconStyle, slots)
@@ -184,13 +184,13 @@ local function release()
 	hide()
 	pose.stop()
 	local slot = state and state.slots[index + 1]
-	if slot then point_aim_devices.select(state.weapon, slot.filled and slot.selection or nil) end
+	if slot then devices.select(state.weapon, slot.filled and slot.selection or nil) end
 end
 
 --- Define the Tactical Device action. Its held does nothing until the hold has opened the menu.
 function M.install()
 	registry.define("LikhosFlashlight", {
-		tap          = point_aim_devices.toggle,
+		tap          = devices.toggle,
 		hold         = hooks.guard(show),
 		held         = hooks.guard(held),
 		hold_release = hooks.guard(release),
