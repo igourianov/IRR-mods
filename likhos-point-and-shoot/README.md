@@ -11,6 +11,7 @@ Every mod feature, that isn't a new keybind, can be disabled in `config.lua`.
 - **Reload on full rig:** swap magazines if they're the same size instead of dropping used mag on the ground. Works in single player and as a co-op host only. On a co-op client the host runs the reload, out of the mod's reach.
 - `⌨` **Point Aim (Hold):** goes straight into the point aim pose, bypassing ADS. Optionally activates tac device selected below. Works best on a mouse side button.
 - `⌨` **Tactical Device (Tap/Hold):** tap to toggle the selected device, hold for a radial menu to select it: white light, vis laser, IR laser or IR laser + light, one at a time (you only have one thumb available). Each gun keeps its own choice.
+- `⌨` **White Light (Hold/Toggle):** tap to toggle the white light, hold for momentary activation, whatever device is selected above. A light toggled on stays on while you use a laser.
 - `⌨` **Cycle Fire Mode (Tap/Hold):** an enhanced version of the vanilla switch. Tap to switch, hold to see the selected fire mode without switching.
 - `⌨` **Select Fire Mode (Tap/Hold/Double Tap):** selects the desired fire mode directly: tap for semi, double tap for burst, hold for auto. Alternative to the above.
 - **Hold Breath:** enhances the vanilla binding with a hold mode. Releasing the key lets the breath out, and a tap still toggles.

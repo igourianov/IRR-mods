@@ -1,7 +1,7 @@
--- actions/point_aim_devices.lua : each gun's selection in the Tactical Device menu, and its activation by point aim, however the aim was started, and by Tactical Device's tap (docs/solutions/device-switch-bind.md).
+-- actions/point_aim_devices.lua : each gun's selection in the Tactical Device menu, and switching a selection by point aim, however the aim was started, by Tactical Device's tap and by the White Light key (docs/solutions/white-light-bind.md).
 --
--- Activating lights the selection and turns the gun's other tactical devices off. Deactivating turns them all off. Point aim and the tap switch the same activation.
--- A gun with nothing selected, or none of its selected devices, is never activated, so its devices are left alone.
+-- Each attachment has one button. Switching a selection on lights it and turns the same attachment's other devices off, switching it off turns the attachment off. Other attachments are left alone.
+-- Whether a selection is on is read off its devices, so it doesn't matter which key lit them.
 -- Holds no UObject between ticks.
 
 local log     = require("lib.log")
@@ -18,10 +18,13 @@ local VIS_LASER   = { "laser", "visible" }
 local IR_LASER    = { "laser", "ir" }
 local IR_LIGHT    = { "light", "ir" }
 
+--- The selection the White Light key works, whatever the gun has selected.
+M.WHITE_LIGHT = { key = "white_light", label = "White Light", types = { WHITE_LIGHT } }
+
 --- The selections in menu order, each with the device types it lights, the rarest first: the others must sit on the same attachment as it.
 --- One thumb button works one of them, as on a real gun with the laser unit's preset modes.
 M.SELECTIONS = {
-	{ key = "white_light", label = "White Light",      types = { WHITE_LIGHT } },
+	M.WHITE_LIGHT,
 	{ key = "vis_laser",   label = "Vis Laser",        types = { VIS_LASER } },
 	{ key = "ir_laser",    label = "IR Laser",         types = { IR_LASER } },
 	{ key = "ir_dual",     label = "IR Laser + Light", types = { IR_LIGHT, IR_LASER } },
@@ -65,85 +68,81 @@ function M.slots(wc)
 	return result, weapon
 end
 
---- Switch every tactical device on `wc` on when its full name is in `wanted`, off otherwise.
-local function set_devices(wc, wanted)
+--- The devices on `wc` of the weapon's own selection, none when it has no selection.
+local function selected_devices(wc)
+	local selection = selected[weapon_key(wc)]
+	if not selection then return {} end
+	return (find(wc, selection))
+end
+
+--- Whether `found` has devices and all of them are on.
+local function lit(found)
+	for _, dev in ipairs(found) do
+		if not devices.is_on(dev) then return false end
+	end
+	return #found > 0
+end
+
+--- Light the devices `on` and turn off every other device on the attachments carrying `on` and `off`.
+local function switch(wc, on, off)
+	local wanted, owners = {}, {}
+	for _, dev in ipairs(on) do
+		wanted[dev:GetFullName()] = true
+		owners[dev:GetOwner():GetFullName()] = true
+	end
+	for _, dev in ipairs(off) do owners[dev:GetOwner():GetFullName()] = true end
+	if not next(owners) then return end
+
 	-- Collected before any switch, so a failed read leaves nothing half done.
 	local all = {}
 	wc.TacticalAttachments:ForEach(function(_, element)
 		local dev = element:get()
-		if util.valid(dev) then all[#all + 1] = { dev = dev, on = wanted[dev:GetFullName()] == true } end
+		if util.valid(dev) and owners[dev:GetOwner():GetFullName()] then
+			all[#all + 1] = { dev = dev, on = wanted[dev:GetFullName()] == true }
+		end
 	end)
 	for _, entry in ipairs(all) do
 		if devices.is_on(entry.dev) ~= entry.on then devices.set(entry.dev, entry.on) end
 	end
 end
 
--- Full name of the weapon component the selection is active on, nil when inactive.
-local active = nil
--- Full name of the weapon component point aim was last seen on, nil out of point aim. Tells the tick when point aim starts and ends.
-local aimed = nil
-
---- Light the selection on `wc` and turn its other tactical devices off. Nothing when the weapon has no selection or none of its devices.
-local function activate(wc)
-	local selection = selected[weapon_key(wc)]
-	if not selection then return end
-	local found = find(wc, selection)
-	if #found == 0 then return end
-	local wanted = {}
-	for _, dev in ipairs(found) do wanted[dev:GetFullName()] = true end
-	active = wc:GetFullName()
-	set_devices(wc, wanted)
-end
-
-local function deactivate(wc)
-	active = nil
-	set_devices(wc, {})
-end
-
---- The equipped weapon component, when the selection is active on it.
-local function active_weapon()
-	if not active then return nil end
+--- Move the light from the weapon's `old` selection to its new one, if the weapon is equipped and the old one is on.
+local function relight(weapon, old)
 	local wc = player.weapon_component()
-	return (wc and wc:GetFullName() == active) and wc or nil
-end
-
---- Light the active weapon's new selection, or deactivate it when the selection was cleared.
-local function relight(weapon)
-	local wc = active_weapon()
 	if not (wc and weapon_key(wc) == weapon) then return end
-	if selected[weapon] then
-		activate(wc)
-	else
-		deactivate(wc)
-	end
+	local found = find(wc, old)
+	if lit(found) then switch(wc, selected_devices(wc), found) end
 end
 
 --- Make `selection` the selection of `weapon`, or clear it when it already is or `selection` is nil.
 function M.select(weapon, selection)
-	selected[weapon] = selected[weapon] ~= selection and selection or nil
+	local old = selected[weapon]
+	selected[weapon] = old ~= selection and selection or nil
 	log.info("Device menu: weapon %s selection %s", weapon, selected[weapon] and selected[weapon].key or "none")
-	devices.try(relight, weapon)
+	if old then devices.try(relight, weapon, old) end
 end
+
+-- Full name of the weapon component point aim was last seen on, nil out of point aim. Tells the tick when point aim starts and ends.
+local aimed = nil
 
 local function update()
 	local aiming = config.point_aim_devices and player.aiming()
-	if not (aiming or aimed or active) then return end
+	if not (aiming or aimed) then return end
 
 	local wc = player.weapon_component()
 	local weapon = wc and wc:GetFullName()
 	-- The old weapon's devices are out of reach, so they stay as they are.
-	if active ~= weapon then active = nil end
 	if aimed ~= weapon then aimed = nil end
 
 	-- The mode is sticky and stays on between aims.
 	local point_aim = aiming and wc and wc.bIsPointSight
 	if point_aim and not aimed then
-		-- Set before the activation, so one that raises isn't retried every frame.
+		-- Set before the switch, so one that raises isn't retried every frame.
 		aimed = weapon
-		if not active then activate(wc) end
+		switch(wc, selected_devices(wc), {})
 	elseif aimed and not point_aim then
 		aimed = nil
-		if active then deactivate(wc) end
+		switch(wc, {}, selected_devices(wc))
 	end
 end
 
@@ -152,28 +151,43 @@ function M.tick()
 	devices.try(update)
 end
 
-local function switch()
+local function toggle(selection)
 	local wc = player.weapon_component()
 	if not wc then
-		log.debug("Tactical Device: no pawn or equipped weapon right now")
-		return
+		log.debug("Tactical devices: no pawn or equipped weapon right now")
+		return nil
 	end
-	if active == wc:GetFullName() then
-		deactivate(wc)
-		return
+	local found = selection and find(wc, selection) or selected_devices(wc)
+	if #found == 0 then
+		log.debug("Tactical devices: %s", selection and "no " .. selection.label .. " on this weapon" or "nothing selected on this weapon, or none of its devices on it")
+		return nil
 	end
-	activate(wc)
-	if not active then log.debug("Tactical Device: nothing selected on this weapon, or none of its devices on it") end
+	if lit(found) then
+		switch(wc, {}, found)
+		return nil
+	end
+	switch(wc, found, {})
+	return wc:GetFullName()
 end
 
---- Deactivate the equipped weapon when active, activate it otherwise.
-function M.toggle()
-	devices.try(switch)
+--- Switch `selection` on the equipped weapon off when it is on, on otherwise. Without `selection`, the weapon's own.
+---@return string? # full name of the weapon component when this call lit the selection, nil otherwise
+function M.toggle(selection)
+	return devices.try(toggle, selection)
 end
 
---- Drop the activation state. Called on level load. The selections stay.
+local function turn_off(selection, weapon)
+	local wc = player.weapon_component()
+	if wc and wc:GetFullName() == weapon then switch(wc, {}, (find(wc, selection))) end
+end
+
+--- Switch `selection` off on the weapon component with full name `weapon`, if it is still equipped.
+function M.turn_off(selection, weapon)
+	devices.try(turn_off, selection, weapon)
+end
+
+--- Forget the point aim in progress. Called on level load. The selections stay.
 function M.reset()
-	active = nil
 	aimed = nil
 end
 

@@ -47,6 +47,16 @@ Tap to toggle the tactical device selected for the equipped gun. Point Aim activ
 Hold for a menu to choose it: white light, vis laser, IR laser or IR laser + light. Point at a slot and release to select it. Release on the selected or an empty slot to clear it. Each gun keeps its own choice.]],
 	},
 	{
+		name = "LikhosWhiteLight",
+		display = "White Light (Hold/Toggle)",
+		description = [[
+Works the white light on the equipped gun, whatever Tactical Device has selected.
+
+Tap: toggle the light.
+
+Hold: light it until release.]],
+	},
+	{
 		name = "LikhosSwitchFireMode",
 		display = "Cycle Fire Mode (Tap/Hold)",
 		description = [[
