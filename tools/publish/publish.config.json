@@ -4,6 +4,7 @@
 	},
 	"mods": {
 		"likhos-breach": { "mod_id": 446, "file_id": 8547000 },
+		"likhos-hotspot": { "mod_id": 507, "file_id": 8638338 },
 		"likhos-point-and-shoot": { "mod_id": 268, "file_id": 7995453 },
 		"likhos-rearmed": { "mod_id": 273, "file_id": 8016966 },
 		"likhos-rebalance": {
