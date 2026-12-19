@@ -1,6 +1,6 @@
 # Likho's Hotspot
 
-Weapon flashlights get a real beam: a bright hot spot in the middle of a wider flood that reaches further.
+Weapon flashlights get realistic beam and flood.
 
 Each flashlight has its own beam. How they compare in brightness follows the real lights:
 
@@ -10,7 +10,9 @@ Each flashlight has its own beam. How they compare in brightness follows the rea
 * **MP5 handguard flashlight**: a SureFire class beam with the shortest range.
 * **Inforce APLc**: the weakest, as the smallest light.
 
-NPCs use the same flashlights, so theirs get brighter too. IR illuminators are unchanged.
+The IR illuminators are an even flood without a hot spot. They reach 50 m on the **PEQ-15** and the **L3Harris NGAL**, instead of 20 m. The NGAL is twice as bright as the PEQ-15, like the real one on high power. Lasers are unchanged.
+
+NPCs use the same devices, so theirs get brighter too.
 
 ## Co-op
 
@@ -22,7 +24,7 @@ Extract the zip into `PROJECT QUARANTINE\Test_C\Content\Paks`. You should end up
 
 The mod doesn't need UE4SS or the IRR mod merger.
 
-It conflicts with other mods that change flashlights.
+It conflicts with other mods that change flashlights, the PEQ-15 or the NGAL.
 
 ## Uninstall
 

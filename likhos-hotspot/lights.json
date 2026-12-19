@@ -23,5 +23,13 @@
 		"hotspot": { "angle": 6, "candela": 15200 },
 		"flood": { "angle": 32, "candela": 650 },
 		"range": 50
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Tactical/PEQ-15_LA-5_Tactical_Device/BP_PEQ-15_LA-5_Tactical_Device": {
+		"flood": { "angle": 25, "candela": 500 },
+		"range": 50
+	},
+	"/Game/Blueprints/InventorySystem/Items/Attachments/Tactical/l3Harris_NGAL_Laser/BP_l3Harris_NGAL_Laser": {
+		"flood": { "angle": 25, "candela": 1000 },
+		"range": 50
 	}
 }

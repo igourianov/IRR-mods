@@ -21,7 +21,7 @@
 	Then it extracts every NPC loadout preset listed in loadouts.json and sets the weapons it picks from, each with its weight.
 	Then it extracts every loot container preset listed in loot.json and sets its loot generation settings, e.g. how many ammo stacks an ammo box holds.
 	Then it extracts every material instance listed in materials.json and sets scalar parameters it overrides, e.g. a scope's chromatic aberration amount.
-	Then it gives every flashlight Blueprint listed in lights.json its own beam: a light profile with a hot spot and a flood, made from the game's LEDBeam1, and the cone, range and intensity that go with it.
+	Then it gives every flashlight and IR illuminator Blueprint listed in lights.json its own beam: a light profile with a flood and, when listed, a hot spot, made from the game's LEDBeam1, and the cone, range and intensity that go with it.
 	Last, it extracts every Blueprint listed in defaults.json and sets values on its class default object, e.g. a grenade's damage, or on one of its default subobjects, e.g. a grenade's ProjectileMovement. A key is a dotted path that can reach into structs and arrays, e.g. a curve key's time. A float property only native code sets is created, vouched for by the usmap alone.
 	Every read of game data goes through the cache: the tag ini as extracted and each asset as UAssetGUI's JSON, stored only once its unedited round trip reproduces the game's bytes. A cached read runs neither repak nor UAssetGUI. Each edited asset UAssetGUI writes is kept there too, by the hash of its JSON, so an edit that gives the same JSON as before is copied into the staged tree instead of rebuilt.
 #>
@@ -1083,8 +1083,8 @@ for ($n = 0; $n -lt $entries.Count; $n++) {
 }
 
 # ---------------------------------------------------------------- lights
-# A flashlight Blueprint has a SpotLight, whose light profile shapes the beam, and a flashlight component, which holds the intensity.
-# Each listed one gets a profile of its own with a hot spot and a flood. Angles are half angles in degrees, brightness is in candela and range in metres.
+# A flashlight or IR illuminator Blueprint has a SpotLight, whose light profile shapes the beam, and a flashlight component, which holds a white and an infrared intensity.
+# Each listed one gets a profile of its own with a flood and an optional hot spot. Angles are half angles in degrees, brightness is in candela and range in metres.
 # The profile and the cone multiply, so the cone is kept just outside the flood and only the profile shapes the beam.
 $lights = Read-EditList 'lights'
 $entries = @($lights.PSObject.Properties)
@@ -1093,10 +1093,13 @@ foreach ($entry in $entries) {
 	foreach ($list in 'clone', 'retarget', 'stats', 'supported', 'containers', 'loadouts', 'loot', 'materials', 'defaults') {
 		if ((Read-EditList $list).PSObject.Properties[$entry.Name]) { Write-Error "$($entry.Name) is listed in lights.json and $list.json." }
 	}
-	foreach ($value in $beam.hotspot.angle, $beam.hotspot.candela, $beam.flood.angle, $beam.flood.candela, $beam.range) {
-		if (-not ($value -gt 0)) { Write-Error "$($entry.Name) in lights.json needs hotspot and flood, each with an angle and candela, and a range, all above 0." }
+	# A misspelled hotspot would otherwise read as a light without one.
+	$unknown = @($beam.PSObject.Properties.Name | Where-Object { $_ -notin 'hotspot', 'flood', 'range' })
+	if ($unknown.Count) { Write-Error "$($entry.Name) in lights.json has unknown keys: $($unknown -join ', '). Expected hotspot, flood and range." }
+	foreach ($value in @($beam.flood.angle, $beam.flood.candela, $beam.range) + @(if ($beam.hotspot) { $beam.hotspot.angle, $beam.hotspot.candela })) {
+		if (-not ($value -gt 0)) { Write-Error "$($entry.Name) in lights.json needs a flood and a range, and an angle and candela for the flood and for the hotspot if it has one, all above 0." }
 	}
-	if ($beam.hotspot.angle -ge $beam.flood.angle -or $beam.hotspot.candela -le $beam.flood.candela) { Write-Error "$($entry.Name) in lights.json has a hot spot wider or dimmer than its flood." }
+	if ($beam.hotspot -and ($beam.hotspot.angle -ge $beam.flood.angle -or $beam.hotspot.candela -le $beam.flood.candela)) { Write-Error "$($entry.Name) in lights.json has a hot spot wider or dimmer than its flood." }
 	if ($beam.flood.angle -gt 80) { Write-Error "$($entry.Name) in lights.json has a flood wider than 80 degrees, more than a spot light's cone can hold." }
 }
 $profileSource = '/Game/Environment/Tools/LightProfilePack/Lighting/Profiles/LEDBeam1'
@@ -1123,19 +1126,20 @@ for ($n = 0; $n -lt $entries.Count; $n++) {
 	# A profile is 256 samples over 0 to 180 degrees, relative to the peak. The hot spot's angle is where it falls to half. The flood is even up to 70% of its angle and fades out by it.
 	$step = 180 / 255
 	$flux = 0.0
+	$peak = if ($beam.hotspot) { $beam.hotspot.candela } else { $beam.flood.candela }
 	$curve = foreach ($i in 0..255) {
 		$angle = $i * $step
-		$core = [math]::Exp(-[math]::Log(2) * [math]::Pow($angle / $beam.hotspot.angle, 4))
+		$core = if ($beam.hotspot) { [math]::Exp(-[math]::Log(2) * [math]::Pow($angle / $beam.hotspot.angle, 4)) } else { 0.0 }
 		# Double bounds, since 0 and 1 make PowerShell pick an integer overload that rounds the fade away.
 		$fade = [math]::Clamp(($beam.flood.angle - $angle) / (0.3 * $beam.flood.angle), 0.0, 1.0)
-		$flood = $beam.flood.candela / $beam.hotspot.candela * $fade * $fade * (3 - 2 * $fade)
+		$flood = $beam.flood.candela / $peak * $fade * $fade * (3 - 2 * $fade)
 		$sample = $flood + (1 - $flood) * $core
 		$flux += $sample * [math]::Sin($angle * [math]::PI / 180) * $step * [math]::PI / 180 * 2 * [math]::PI
 		$sample
 	}
 	$outer = $beam.flood.angle + 3
 	# The engine spreads lumens evenly over the cone and scales them by the profile's TextureMultiplier. This pair gives the peak candela asked for, with the intensity equal to the lumens the beam really holds.
-	$lumens = $beam.hotspot.candela * $flux
+	$lumens = $peak * $flux
 	$multiplier = 2 * [math]::PI * (1 - [math]::Cos($outer * [math]::PI / 180)) / $flux
 
 	$profileName = "IES_$($name -replace '^BP_', '')"
@@ -1170,12 +1174,16 @@ for ($n = 0; $n -lt $entries.Count; $n++) {
 	(Get-LightProperty $light.Data 'AttenuationRadius' $asset).Value = [double] $beam.range * 100
 	# The component's value is the one meant for the lit light. The light's own is kept in step with it.
 	(Get-LightProperty $light.Data 'Intensity' $asset).Value = $lumens
-	(Get-LightProperty $settings.Value 'LightIntensities' $asset).Value = $lumens
+	# Only the IR illuminators set bHasInfraredMode. Their white intensity is zero and has to stay so, or they would light up without night vision.
+	$infrared = @($component[0].Data | Where-Object Name -eq 'bHasInfraredMode')
+	$intensityName = if ($infrared.Count -and $infrared[0].Value) { 'LightIntensitiesInfrared' } else { 'LightIntensities' }
+	(Get-LightProperty $settings.Value $intensityName $asset).Value = $lumens
 	# The light function dims the beam by its place in the cone, on top of the profile.
 	$light.Data = @($light.Data | Where-Object Name -ne 'LightFunctionMaterial')
 
 	Save-Asset $data (Join-Path $StageDir "$(Get-AssetPath $asset).uasset") -Parse
-	Write-Host ("  {0}: hot spot {1} deg {2} cd, flood {3} deg {4} cd, {5} m, {6:n0} lm" -f $name, $beam.hotspot.angle, $beam.hotspot.candela, $beam.flood.angle, $beam.flood.candela, $beam.range, $lumens)
+	$hotspot = if ($beam.hotspot) { "hot spot $($beam.hotspot.angle) deg $($beam.hotspot.candela) cd, " }
+	Write-Host ("  {0}: {1}flood {2} deg {3} cd, {4} m, {5:n0} lm" -f $name, $hotspot, $beam.flood.angle, $beam.flood.candela, $beam.range, $lumens)
 }
 # ---------------------------------------------------------------- defaults
 # A Blueprint's class default object holds the values its instances spawn with, e.g. a grenade's damage. A listed value is set there.
